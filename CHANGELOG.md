@@ -111,3 +111,4 @@ these lines (see docs/releasing.md).
 * v0.11.1 Refresh documentation, screenshots and C4 architecture guide.
 * v0.11.2 Record whole-project review and clarify release guidance.
 * v0.11.3 Protect unread and newer settings from being overwritten.
+* v0.11.4 Update the Markdown tooling glob matcher to fix security advisories.

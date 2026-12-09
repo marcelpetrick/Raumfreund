@@ -16,7 +16,7 @@
     "katex": "0.19.1",
     "markdown-it": "15.0.3",
     "smol-toml": "1.9.1",
-    "minimatch": "11.0.4",
+    "minimatch": "11.0.12",
     "re2js": "2.9.1"
   }
 }

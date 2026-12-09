@@ -226,14 +226,22 @@ except m.PackageNotFoundError:
 
 handle_node() {
 	local exe="${node_dir}/node_modules/.bin/markdownlint" pinned found=""
+	local marker="${node_dir}/node_modules/.raumfreund-lock.sha256" wanted installed
+	wanted="$(sha256sum "${node_dir}/package.json" "${node_dir}/package-lock.json")"
+	installed="$(cat "${marker}" 2>/dev/null || true)"
 	pinned="$(sed -n 's/.*"markdownlint-cli": *"\([^"]*\)".*/\1/p' "${node_dir}/package.json")"
 	if [[ -x "${exe}" ]]; then
 		found="$("${exe}" --version 2>/dev/null || true)"
 	fi
-	if [[ "${found}" != "${pinned}" && ${check_only} -eq 0 ]]; then
+	if [[ "${found}" != "${pinned}" || "${installed}" != "${wanted}" ]]; then
+		if [[ ${check_only} -eq 1 ]]; then
+			record "Node dependency lock" "current" "stale"
+			return
+		fi
 		echo "Installing markdownlint-cli ${pinned} (npm ci) …" >&2
 		npm ci --prefix "${node_dir}" --ignore-scripts --no-audit --no-fund >/dev/null
 		found="$("${exe}" --version)"
+		printf '%s\n' "${wanted}" >"${marker}"
 	fi
 	record "markdownlint-cli" "${pinned}" "${found}"
 }

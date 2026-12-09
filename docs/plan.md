@@ -10,6 +10,26 @@ is [`vision.md`](vision.md); the binding workflow is
 [`AGENTS.md`](../AGENTS.md). Every package lands as an atomic Conventional Commit,
 versioned with `tool/bump_version.sh`, after a green `./localPipeline.sh`.
 
+## Active: repository maintenance (2026-12-09)
+
+Verdict: repair the confirmed npm advisory against committed `main` first.
+The winter feature work remains in its existing checkout and worktrees.
+Local and remote started at `9077bce`, version `0.11.3+108`. CI and Docker
+passed on that SHA. The latest public debug release is `debug-v0.11.0-build105`
+from `12162e6`, with the APK, checksums and version file.
+
+| Package | Owner | Status |
+| --- | --- | --- |
+| Pipeline and security | Coordinator | OSV reproduced three minimatch advisories on 11.0.4. The 11.0.12 lockfile passes npm audit and OSV. A warm install was shown to refresh when its lock changes. Full gate pending. |
+| Stable dependency updates | Coordinator | Flutter 3.50.2 verified in the official stable registry. Wider candidate and full gate pending. |
+| Markdown, Mermaid and README | Documentation reviewer | Seven Markdown violations and a Mermaid parse failure reproduced. Fix verified in an isolated patch, pending integration. |
+| Coverage and mutation | Metrics reviewer | Existing CI gates Dart application lines at 95%. Baseline app Dart 3,653/3,662 lines and 1,197/1,223 branches, excluding generated localizations. Repository-wide metrics, gates and badges remain open. |
+| Production publication | Coordinator and owner | Requires passing maintenance gates, device acceptance and the four release environment signing secrets. |
+| Run artifacts | Coordinator | Isolated checkout and cache inventory recorded. Remove run-owned reproducible artifacts after verification. |
+
+Check the current remote before pushing. If a candidate fails the gate, keep
+it local. Roll back a pushed regression with a corrective commit.
+
 ## Active: whole-project review and fixes (2026-11-07)
 
 Verdict: review the complete current app, native host, tooling, CI,
