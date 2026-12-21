@@ -9,7 +9,7 @@
 # Icons, no emulator) for idle, green, yellow, red, Mia hiding, sleeping,
 # waking up and an error (overview.png, two rows of four), and for the
 # language choice in Settings plus the monitor in English, Croatian and
-# Chinese (languages.png, one row). Writes docs/screenshots/<name>.png
+# Chinese (languages.png, one row), and the winter edition (winter.png). Writes docs/screenshots/<name>.png
 # (540x1290 each). Chinese needs a CJK font: RAUMFREUND_CJK_FONT, default
 # /usr/share/fonts/noto-cjk/NotoSansCJK-Regular.ttc (Noto Sans CJK). Pixels
 # depend on the SDK's renderer, so re-run after a Flutter update instead of

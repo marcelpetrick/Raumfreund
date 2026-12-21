@@ -117,3 +117,4 @@ these lines (see docs/releasing.md).
 * v0.11.7 Preserve the winter edition requirements as supplied.
 * v0.11.8 Repair Markdown and Mermaid rendering and record maintenance deferrals.
 * v0.11.9 Add the reindeer design concepts and select the fawn.
+* v0.12.0 adds the winter edition for December: Rudi the reindeer, Christmas items for all companions, a decorated winter scene and a Christmas tree with its own ornaments

@@ -35,6 +35,12 @@ Open device acceptance work:
 - unlock Flocke at level 3, select each pet and restart; check all moods,
   accessories, alarm departure and return, sleep and wake, TalkBack and
   reduced motion on a physical device;
+- winter edition in December: buy, place and remove every item for all three
+  companions, with all scene items at once; watch smoothness and battery use on
+  an older phone and on a tablet; repeat with TalkBack and reduced motion; then
+  start once with the device date in January (Rudi and the scene are gone, the
+  earlier companion is back) and once in the next December (items still owned,
+  nothing switched on);
 - the four languages on a device (see below), and a read-through of the
   English, Croatian and Chinese texts by native speakers.
 

@@ -17,7 +17,7 @@ container. For exact signal and state-machine rules, see
 
 A teacher or other user starts a measurement on an Android phone or tablet.
 Children and adults in the room can see the changing traffic light and the
-selected companion, Mia or Flocke. The device supplies microphone input and,
+selected companion, Mia, Flocke or, in December, Rudi. The device supplies microphone input and,
 if enabled and available, alarm sound and vibration. Android asks for microphone
 permission. Settings and rewards stay on the device.
 
@@ -197,7 +197,8 @@ raise the shared level, and ten unlock Flocke; spending does not lower it.
 Wallet loading and writes are coordinated so that an unavailable or newer
 snapshot is not overwritten by an empty one. Failed loads or saves can be
 retried. The teacher's confirmed reset clears the wallet and returns selection
-to Mia. See [Architecture: Star shop](architecture.md#star-shop).
+to Mia. Winter items stay owned, while their use ends with each December
+([ADR 0007](adr/0007-seasonal-content.md)). See [Architecture: Star shop](architecture.md#star-shop).
 
 ## 5. Build, checks and distribution
 

@@ -75,6 +75,9 @@ const _languageNames = {
 
 /// Brand, units, numbers and language names stay as they are.
 const _sameEverywhere = {
+  'petNameFlocke',
+  'petNameMia',
+  'petNameRudi',
   'appTitle',
   'gaugeValue',
   'gaugeNoValue',

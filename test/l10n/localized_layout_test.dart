@@ -22,6 +22,7 @@ import 'package:raumfreund/features/shop/presentation/shop_page.dart';
 import '../fakes/in_memory_language_repository.dart';
 import '../fakes/in_memory_shop_repository.dart';
 import '../shared/widgets/test_app.dart';
+import '../support/winter_fixtures.dart';
 
 /// Every page in every language on a small phone, at normal and doubled
 /// text size: a longer translation must wrap, never overflow or clip.
@@ -46,7 +47,10 @@ void main() {
       });
 
       testWidgets('shop and about fit in $name', (tester) async {
-        final shop = ShopController(InMemoryShopRepository(_wallet));
+        final shop = ShopController(
+          InMemoryShopRepository(_wallet),
+          season: Winter.november,
+        );
         addTearDown(shop.dispose);
         await shop.load();
         await _pump(tester, locale, scale, ShopPage(controller: shop));

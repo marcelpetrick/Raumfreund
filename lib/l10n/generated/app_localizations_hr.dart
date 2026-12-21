@@ -705,4 +705,162 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get flockeShopEquip => 'Daj Flockeu';
+
+  @override
+  String get rudiIdle => 'Rudi mirno čeka';
+
+  @override
+  String get rudiHappy => 'Rudi je veseo';
+
+  @override
+  String get rudiUneasy => 'Rudi se trgnuo jer postaje glasno';
+
+  @override
+  String get rudiScared => 'Rudi se boji – preglasno je';
+
+  @override
+  String get rudiSleeping => 'Rudi spava dok se ne vratiš';
+
+  @override
+  String get rudiAwaySign => 'Preglasno je – Rudi je pobjegao';
+
+  @override
+  String rudiWearing(String items) {
+    return 'Kod Rudija: $items';
+  }
+
+  @override
+  String get rudiStatusSleeping => 'Rudi spava – mjerenje je pauzirano';
+
+  @override
+  String get rudiStatusWaking => 'Rudi se budi …';
+
+  @override
+  String get rudiSleepingHint =>
+      'Raumfreund ne sluša u pozadini. Kad se vratiš, Rudi se budi i nastavlja mjeriti.';
+
+  @override
+  String rudiLevelUpMessage(int level) {
+    return 'Rudi doseže razinu $level!';
+  }
+
+  @override
+  String rudiShopLevel(int level) {
+    return 'Rudijeva razina: $level';
+  }
+
+  @override
+  String get rudiDance => 'Rudi pleše!';
+
+  @override
+  String get rudiDanceLocked => 'Od razine 2 Rudi pleše za tebe.';
+
+  @override
+  String get rudiDanceReduced => 'Rudi pleše za tebe!';
+
+  @override
+  String get rudiWorn => 'Kod Rudija';
+
+  @override
+  String get rudiEquip => 'Daj Rudiju';
+
+  @override
+  String get shopPetRudi => 'Rudi, sob';
+
+  @override
+  String get shopPetRudiHint => 'U posjetu cijeli prosinac';
+
+  @override
+  String get winterShopTitle => 'Zimska čarolija';
+
+  @override
+  String get winterShopHint =>
+      'Samo u prosincu. Što kupiš, tvoje je i sljedeće godine.';
+
+  @override
+  String get winterNeedsTree => 'Najprije kupi božićno drvce';
+
+  @override
+  String get winterPlaceTree => 'Najprije postavi božićno drvce';
+
+  @override
+  String winterOnlyFor(String pet) {
+    return 'Samo za: $pet';
+  }
+
+  @override
+  String winterForPet(String pet) {
+    return 'za: $pet';
+  }
+
+  @override
+  String get winterNotForRudi => 'Nije za Rudija';
+
+  @override
+  String get winterPlace => 'Postavi';
+
+  @override
+  String get winterPlaced => 'Postavljeno';
+
+  @override
+  String get winterRemove => 'Ukloni';
+
+  @override
+  String winterSceneLabel(String items) {
+    return 'Zimski prizor: $items';
+  }
+
+  @override
+  String get winterSantaHat => 'Božićna kapa';
+
+  @override
+  String get winterScarf => 'Zimski šal';
+
+  @override
+  String get winterSweater => 'Božićni džemper';
+
+  @override
+  String get winterYarn => 'Božićno klupko';
+
+  @override
+  String get winterBandana => 'Božićna marama';
+
+  @override
+  String get winterBone => 'Blagdanska kost';
+
+  @override
+  String get winterNight => 'Zimska noć';
+
+  @override
+  String get winterSnow => 'Snijeg';
+
+  @override
+  String get winterBethlehemStar => 'Betlehemska zvijezda';
+
+  @override
+  String get winterNativity => 'Jaslice';
+
+  @override
+  String get winterCandles => 'Svijeće';
+
+  @override
+  String get winterTree => 'Božićno drvce';
+
+  @override
+  String get winterTreeCandles => 'Svijeće za drvce';
+
+  @override
+  String get winterTreeLights => 'Lampice za drvce';
+
+  @override
+  String get winterTreeTopper => 'Zvijezda za vrh drvca';
+
+  @override
+  String get petNameMia => 'Mia';
+
+  @override
+  String get petNameFlocke => 'Flocke';
+
+  @override
+  String get petNameRudi => 'Rudi';
 }

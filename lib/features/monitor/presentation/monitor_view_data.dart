@@ -3,6 +3,7 @@
 
 import '../../shop/domain/kitty_accessory.dart';
 import '../../shop/domain/pet_kind.dart';
+import '../../shop/domain/seasonal_item.dart';
 import '../domain/level_history_point.dart';
 import '../domain/thresholds.dart';
 import '../domain/zone.dart';
@@ -69,6 +70,7 @@ final class MonitorViewData {
     this.pet = PetKind.mia,
     this.kittyWalkedAway = false,
     this.kittyAccessories = const <KittyAccessory>{},
+    this.seasonal = const <SeasonalItem>{},
     this.stars = 0,
     this.walletStars,
     this.kittyLevel,
@@ -125,6 +127,9 @@ final class MonitorViewData {
 
   /// Shop items Mia currently wears.
   final Set<KittyAccessory> kittyAccessories;
+
+  /// Active winter items that fit the companion and the scene.
+  final Set<SeasonalItem> seasonal;
 
   /// Quiet stars earned in the running measurement (see [showsSessionStars]).
   final int stars;

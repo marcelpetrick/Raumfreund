@@ -195,7 +195,7 @@ first frame; anything unreadable means German.
 `lib/features/shop/` follows the settings pattern: an immutable, always-valid
 `StarWallet` (balance, earned-star total, selected pet, owned and equipped items; typed `PurchaseResult`),
 a `ShopRepository` port, `SharedPreferencesShopRepository` (own `shop.`
-namespace, one JSON snapshot, schema version 3, per-field repair, corrupt
+namespace, one JSON snapshot, schema version 4, per-field repair, corrupt
 data loads an empty wallet) and `ShopController`, which applies
 changes immediately, saves them serialized and coalesced, and reports save
 failures in `saveFailed` instead of throwing. Unavailable or unreadable
@@ -208,8 +208,8 @@ teacher reset waits for the save and reports a failure.
 
 Dependency direction: shop domain, application and infrastructure depend on
 nothing but the shared `PreferencesStore` abstraction of settings. The only
-shop types the monitor feature imports are the `KittyAccessory` and `PetKind`
-contracts, which select its companion and accessories; the shop page reuses the widgets and
+shop types the monitor feature imports are the `KittyAccessory`, `PetKind` and
+`SeasonalItem` contracts, which select its companion, accessories and scene; the shop page reuses the widgets and
 item names from the monitor presentation. Monitor domain and application
 never import shop. The monitor reports every earned quiet-minute star through the
 `StarEarnedSink` port (default no-op), and the composition root connects it
@@ -240,13 +240,60 @@ dance from level 2; reduced motion replaces movement with an acknowledgement.
 Flocke unlocks at level 3 (ten lifetime earned stars), without spending stars or
 automatically changing the selection. Wallet schemas 1 and 2 migrate to Mia;
 unknown or locked selections also fall back to Mia. Reset selects Mia. Both
-companions share levels, accessories and measurement behavior.
+companions share levels, accessories and measurement behavior. Rudi, the
+December guest, shares levels and measurement behavior but wears only his own
+winter items; the accessories of the others stay equipped for them.
+
+Winter edition ([ADR 0007](adr/0007-seasonal-content.md)): the app reads its
+injectable `clock` once at startup into a `SeasonSnapshot` (winter is 1–31
+December, `SeasonWindow` is reusable) and hands it to `ShopController`,
+which never re-evaluates it. `SeasonalItem` is the data-driven catalog
+(stable ids, prices, slot, optional pet and parent). `StarWallet` keeps
+seasonal ownership permanently. It also holds the selection (reindeer,
+`equippedSeasonal`) with its `seasonYear` and the reindeer's `priorPet`.
+A load is reconciled before it is published: off season or for a stale year,
+the selection is cleared and the prior pet restored, and the cleanup is
+saved. Purchases, equipment and the free reindeer are validated in the
+wallet against the same snapshot. Schema 4 stores the new fields, migrates
+schemas 1–3 and keeps unknown owned seasonal ids.
 
 Flocke's vector artwork uses matching blue eyes and a canine muzzle, paws and
 tail. Her shop dance adds a bounded dog-specific bounce, paw movement and tail
 wag inside the character transform; the stage and toy stay still. Mia retains
 her own sway. Reduced motion disables the dance, and the dog dance is ignored
 while sleeping, waking or away, so it cannot replace monitor state.
+
+### Winter edition
+
+The rules (season window, ownership, selection, clean-up at start) are in
+[ADR 0007](adr/0007-seasonal-content.md). The presentation only draws
+`StarWallet.visibleSeasonal`; it never looks at the date itself. The shop page
+reads `ShopController.season` to show or hide Rudi and `WinterShopSection`.
+
+- `PetCharacter` holds the animation shared by Flocke and Rudi (idle loop,
+  running away, walking back, waking up) and hands every frame to the painter
+  of the animal. The timing constants are Mia's. `PetTexts` picks the texts
+  that name the companion.
+- `ReindeerPainter` draws Rudi with the same poses, stage and effects as the
+  others, so both noise thresholds trigger the same reactions.
+- `winter/winter_wear.dart` draws the clothes and toys of Mia and Flocke. A
+  winter item covers the all-year item in the same place
+  (`SeasonalItemNames.covers`); that item stays equipped and shows again when
+  the winter item comes off. Toys stay on the stage while the animal is away,
+  clothes leave with it.
+- `WinterSky` replaces the page background (winter night, falling snow).
+  `WinterStage` puts tree, nativity scene and star behind the companion and
+  the candles in front of it. Both use the companion's design units, so the
+  scenery scales with it on phones and tablets.
+- Snow, the lights behind the companion and the candles in front of it each
+  run their own slow 12-second loop, and only while something in that layer
+  moves. The lights are painted 15 times a second in their own layer, so the
+  ground and the nativity scene are painted once. Lights fade, they never
+  flash. With reduced motion no loop runs.
+
+All artwork is drawn in code for this project; there are no third-party image
+files. The design options are kept in
+[`design/reindeer/`](design/reindeer/README.md).
 
 ## Composition and test seams
 

@@ -16,6 +16,7 @@ import 'package:raumfreund/l10n/generated/app_localizations.dart';
 
 import '../fakes/in_memory_shop_repository.dart';
 import '../shared/widgets/test_app.dart';
+import '../support/winter_fixtures.dart';
 
 void main() {
   for (final language in AppLanguage.values) {
@@ -70,6 +71,7 @@ void main() {
           InMemoryShopRepository(
             StarWallet(balance: 10).selectPet(PetKind.flocke),
           ),
+          season: Winter.november,
         );
         addTearDown(shop.dispose);
         await shop.load();

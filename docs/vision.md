@@ -51,6 +51,7 @@ Version 1 ist eine Android-App für Handy und Tablet. iOS, Desktop und Web gehö
 - Der Sternenladen bietet beiden Figuren rein kosmetische Gegenstände: Schleife (3), Schal (5), Partyhut (8), Kissen (10) und Spielmaus (12 Sterne). Ein Gegenstand wird nur einmal gekauft und kann danach kostenlos an- und abgelegt werden. Es gibt kein Echtgeld, keine Werbung und keine Netzverbindung.
 - Je fünf verdiente Sterne steigt das gemeinsame Level; Ausgeben senkt es nicht. Ab Level 2 ist ein Tanz verfügbar, ab Level 3 (zehn verdiente Sterne) wird Flocke kostenlos freigeschaltet. Die Auswahl zwischen Mia und Flocke sowie Gegenstände und Fortschritt bleiben lokal gespeichert; Zurücksetzen wählt Mia.
 - Öffnen des Sternenladens stoppt die Messung wie Einstellungen/About und startet sie bei Rückkehr nicht automatisch. Solange gespeicherte Wallet-Daten nicht erfolgreich geladen wurden, bleiben Kauf-, Ausrüstungs- und Reset-Aktionen gesperrt; zwischenzeitlich verdiente Sterne werden nach erfolgreichem Laden zusammengeführt und gespeichert.
+- Vom 1. bis 31. Dezember gibt es die Winter-Edition nach [`christmas-winter-edition-requirements.md`](christmas-winter-edition-requirements.md): das kostenlose Rentier Rudi, Weihnachtssachen je Figur, eine Winterszene und den Weihnachtsbaum mit eigenem Schmuck. Außerhalb dieser Zeit ist nichts davon sichtbar; Gekauftes bleibt erhalten. Maßgeblich ist das Datum beim App-Start.
 
 ### Verbindliche Alarmregeln
 

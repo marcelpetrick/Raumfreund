@@ -8,4 +8,8 @@ enum PetKind {
 
   /// Flocke, the husky unlocked through earned stars.
   flocke,
+
+  /// The reindeer of the winter edition: free, but selectable only while the
+  /// session's season is winter (see `SeasonSnapshot`).
+  reindeer,
 }

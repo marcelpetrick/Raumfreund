@@ -22,12 +22,12 @@ worktrees with separate file scopes. Local `main` was fast-forwarded to
 | --- | --- | --- |
 | Land the dependency refresh, working rules and raw winter requirements | Coordinator | done: `ca2ac5c`, `9a3cd1d`, `dca4f61`. Full gate without Docker passed (715 tests, 99.75 % lines) |
 | Land the prepared Markdown and Mermaid fixes of 2026-12-09 and the [deferrals register](maintenance-deferrals.md) | Coordinator | done in this update |
-| Enforce 99 % line and branch coverage where it can be measured | Subagent, then review in a fresh context | paused, work kept |
-| Update to releases published after 2026-12-08 | Coordinator and owner | approved by the owner, gate running: Flutter 3.50.3, Gradle 9.9.4, uv 0.14.0, OSV-Scanner 2.8.0 |
-| Review findings 4, 5, 15, 16 (monitor and timeline) | Subagent, then review in a fresh context | in progress |
-| Review findings 7, 8, 12, 13, 14, 20 (release tooling) | Subagent, then review in a fresh context | queued |
-| Review findings 3, 11, 17, 18, 19 and issue #21 (settings, permission, labels) | Subagent | queued |
-| Winter edition: rules and persistence in one package, concepts and scene in another | see the next section | in progress, first priority |
+| Enforce 99 % line and branch coverage where it can be measured | Subagent, then review in a fresh context | in progress |
+| Update to releases published after 2026-12-08 | Coordinator and owner | full gate without Docker passed, lands next: Flutter 3.50.3, Gradle 9.9.4, uv 0.14.0, OSV-Scanner 2.8.0 |
+| Review findings 4, 5, 15, 16 (monitor and timeline) | Subagent, then review in a fresh context | implemented and reviewed; one layout-switch defect left to fix |
+| Review findings 7, 8, 12, 13, 14, 20 (release tooling) | Subagent, then review in a fresh context | implemented and reviewed; review fixes in progress |
+| Review findings 3, 11, 17, 19 and issue #21 (settings, permission, labels) | Subagent | queued; finding 18 is fixed with the winter edition |
+| Winter edition: rules and persistence in one package, concepts and scene in another | see the next section | done in this update (0.12.0) |
 | Repository-wide coverage gates, production signing, real-device checks | Owner decisions | open, see the maintenance deferrals once landed |
 
 ## Active: winter edition and working rules (2026-12-08)
@@ -46,10 +46,10 @@ Google Play remains deferred.
 | Challenge and record the implementation and acceptance plan | Coordinator and reviewer | after raw commit |
 | Generate, review and save three labeled concept options | Coordinator | done, see the [concept sheets](design/reindeer/README.md) |
 | Select the final reindeer appearance | Owner | done 2026-12-21: option B, Kitz |
-| Implement date, wallet and catalog rules with tests | Domain agent | in progress |
-| Integrate the seasonal shop, translations and scene controls | Coordinator | in progress |
-| Implement approved reindeer and winter rendering | Coordinator | in progress |
-| Measure strict gates, review, bump minor and verify combined build | Coordinator and reviewers | after integration |
+| Implement date, wallet and catalog rules with tests | Subagent | done, [ADR 0007](adr/0007-seasonal-content.md) |
+| Integrate the seasonal shop, translations and scene controls | Coordinator | done |
+| Implement approved reindeer and winter rendering | Coordinator | done, see [`winter.png`](screenshots/winter.png) |
+| Measure strict gates, review, bump minor and verify combined build | Coordinator and reviewers | done except mutation testing, which the owner excluded; see the [acceptance evidence](reviews/2026-12-21-winter-edition-acceptance.md). A fresh-context review found two medium and six low defects, all fixed |
 | Check seasonal visuals, accessibility and performance on hardware | Owner | open |
 
 Guidance reconciliation: retain GPL-3.0-only, the approved local debug signing

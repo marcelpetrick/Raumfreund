@@ -23,6 +23,7 @@ import '../features/settings/infrastructure/shared_preferences_language_reposito
 import '../features/settings/infrastructure/shared_preferences_settings_repository.dart';
 import '../features/settings/presentation/settings_page.dart';
 import '../features/shop/application/shop_controller.dart';
+import '../features/shop/domain/season.dart';
 import '../features/shop/domain/shop_repository.dart';
 import '../features/shop/infrastructure/shared_preferences_shop_repository.dart';
 import '../features/shop/presentation/shop_page.dart';
@@ -42,6 +43,7 @@ class RaumfreundApp extends StatefulWidget {
     this.appInfoPort,
     this.shopRepository,
     this.monitorFactory,
+    this.clock,
     super.key,
   });
 
@@ -65,6 +67,11 @@ class RaumfreundApp extends StatefulWidget {
 
   /// Star wallet storage override used by integration and widget tests.
   final ShopRepository? shopRepository;
+
+  /// Local calendar date source (default [DateTime.now]). Read exactly once
+  /// when the app state is created to fix the session's [SeasonSnapshot];
+  /// a session crossing midnight keeps it (requirement S06). Test seam.
+  final DateTime Function()? clock;
 
   @override
   State<RaumfreundApp> createState() => _RaumfreundAppState();
@@ -100,6 +107,7 @@ class _RaumfreundAppState extends State<RaumfreundApp>
         LanguageController(SharedPreferencesLanguageRepository());
     _shop = ShopController(
       widget.shopRepository ?? SharedPreferencesShopRepository(),
+      season: SeasonSnapshot.fromDate((widget.clock ?? DateTime.now)()),
     );
     _monitor =
         widget.monitorController ??
@@ -288,6 +296,7 @@ MonitorViewData _viewData(
   pet: shop.wallet.selectedPet,
   kittyWalkedAway: state.kittyAway,
   kittyAccessories: shop.wallet.equipped,
+  seasonal: shop.wallet.visibleSeasonal,
   stars: state.stars,
   // Before a successful load the wallet only holds this session's stars, so
   // showing it as the total would be misleading.

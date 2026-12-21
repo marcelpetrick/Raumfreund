@@ -1184,6 +1184,294 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Für Flocke'**
   String get flockeShopEquip;
+
+  /// Winter edition text.
+  ///
+  /// In de, this message translates to:
+  /// **'Rudi steht gemütlich da und wartet'**
+  String get rudiIdle;
+
+  /// Winter edition text.
+  ///
+  /// In de, this message translates to:
+  /// **'Rudi ist fröhlich'**
+  String get rudiHappy;
+
+  /// Winter edition text.
+  ///
+  /// In de, this message translates to:
+  /// **'Rudi erschrickt, es wird zu laut'**
+  String get rudiUneasy;
+
+  /// Winter edition text.
+  ///
+  /// In de, this message translates to:
+  /// **'Rudi hat Angst – es ist viel zu laut'**
+  String get rudiScared;
+
+  /// Winter edition text.
+  ///
+  /// In de, this message translates to:
+  /// **'Rudi schläft, bis du zurückkommst'**
+  String get rudiSleeping;
+
+  /// Winter edition text.
+  ///
+  /// In de, this message translates to:
+  /// **'Zu laut – Rudi ist weggelaufen'**
+  String get rudiAwaySign;
+
+  /// Winter edition text.
+  ///
+  /// In de, this message translates to:
+  /// **'Bei Rudi: {items}'**
+  String rudiWearing(String items);
+
+  /// Winter edition text.
+  ///
+  /// In de, this message translates to:
+  /// **'Rudi schläft – Messung pausiert'**
+  String get rudiStatusSleeping;
+
+  /// Winter edition text.
+  ///
+  /// In de, this message translates to:
+  /// **'Rudi wacht auf …'**
+  String get rudiStatusWaking;
+
+  /// Winter edition text.
+  ///
+  /// In de, this message translates to:
+  /// **'Im Hintergrund hört Raumfreund nicht zu. Sobald du die App wieder öffnest, wacht Rudi auf und misst weiter.'**
+  String get rudiSleepingHint;
+
+  /// Winter edition text.
+  ///
+  /// In de, this message translates to:
+  /// **'Rudi erreicht Level {level}!'**
+  String rudiLevelUpMessage(int level);
+
+  /// Winter edition text.
+  ///
+  /// In de, this message translates to:
+  /// **'Rudis Level: {level}'**
+  String rudiShopLevel(int level);
+
+  /// Winter edition text.
+  ///
+  /// In de, this message translates to:
+  /// **'Rudi tanzt!'**
+  String get rudiDance;
+
+  /// Winter edition text.
+  ///
+  /// In de, this message translates to:
+  /// **'Ab Level 2 tanzt Rudi für dich.'**
+  String get rudiDanceLocked;
+
+  /// Winter edition text.
+  ///
+  /// In de, this message translates to:
+  /// **'Rudi tanzt für dich!'**
+  String get rudiDanceReduced;
+
+  /// Winter edition text.
+  ///
+  /// In de, this message translates to:
+  /// **'Bei Rudi'**
+  String get rudiWorn;
+
+  /// Winter edition text.
+  ///
+  /// In de, this message translates to:
+  /// **'Für Rudi'**
+  String get rudiEquip;
+
+  /// Winter edition text.
+  ///
+  /// In de, this message translates to:
+  /// **'Rudi, das Rentier'**
+  String get shopPetRudi;
+
+  /// Winter edition text.
+  ///
+  /// In de, this message translates to:
+  /// **'Zu Besuch im ganzen Dezember'**
+  String get shopPetRudiHint;
+
+  /// Winter edition text.
+  ///
+  /// In de, this message translates to:
+  /// **'Winterzauber'**
+  String get winterShopTitle;
+
+  /// Winter edition text.
+  ///
+  /// In de, this message translates to:
+  /// **'Nur im Dezember. Was du kaufst, gehört dir auch im nächsten Jahr.'**
+  String get winterShopHint;
+
+  /// Winter edition text.
+  ///
+  /// In de, this message translates to:
+  /// **'Kaufe zuerst den Weihnachtsbaum'**
+  String get winterNeedsTree;
+
+  /// Winter edition text.
+  ///
+  /// In de, this message translates to:
+  /// **'Stelle zuerst den Weihnachtsbaum auf'**
+  String get winterPlaceTree;
+
+  /// Winter edition text.
+  ///
+  /// In de, this message translates to:
+  /// **'Nur für {pet}'**
+  String winterOnlyFor(String pet);
+
+  /// Winter edition text.
+  ///
+  /// In de, this message translates to:
+  /// **'für {pet}'**
+  String winterForPet(String pet);
+
+  /// Winter edition text.
+  ///
+  /// In de, this message translates to:
+  /// **'Nicht für Rudi'**
+  String get winterNotForRudi;
+
+  /// Winter edition text.
+  ///
+  /// In de, this message translates to:
+  /// **'Aufstellen'**
+  String get winterPlace;
+
+  /// Winter edition text.
+  ///
+  /// In de, this message translates to:
+  /// **'Aufgestellt'**
+  String get winterPlaced;
+
+  /// Winter edition text.
+  ///
+  /// In de, this message translates to:
+  /// **'Wegräumen'**
+  String get winterRemove;
+
+  /// Winter edition text.
+  ///
+  /// In de, this message translates to:
+  /// **'Winterszene mit: {items}'**
+  String winterSceneLabel(String items);
+
+  /// Winter edition text.
+  ///
+  /// In de, this message translates to:
+  /// **'Weihnachtsmütze'**
+  String get winterSantaHat;
+
+  /// Winter edition text.
+  ///
+  /// In de, this message translates to:
+  /// **'Winterschal'**
+  String get winterScarf;
+
+  /// Winter edition text.
+  ///
+  /// In de, this message translates to:
+  /// **'Weihnachtspulli'**
+  String get winterSweater;
+
+  /// Winter edition text.
+  ///
+  /// In de, this message translates to:
+  /// **'Weihnachtliches Wollknäuel'**
+  String get winterYarn;
+
+  /// Winter edition text.
+  ///
+  /// In de, this message translates to:
+  /// **'Weihnachtstuch'**
+  String get winterBandana;
+
+  /// Winter edition text.
+  ///
+  /// In de, this message translates to:
+  /// **'Festlicher Knochen'**
+  String get winterBone;
+
+  /// Winter edition text.
+  ///
+  /// In de, this message translates to:
+  /// **'Winternacht'**
+  String get winterNight;
+
+  /// Winter edition text.
+  ///
+  /// In de, this message translates to:
+  /// **'Schneefall'**
+  String get winterSnow;
+
+  /// Winter edition text.
+  ///
+  /// In de, this message translates to:
+  /// **'Stern von Bethlehem'**
+  String get winterBethlehemStar;
+
+  /// Winter edition text.
+  ///
+  /// In de, this message translates to:
+  /// **'Weihnachtskrippe'**
+  String get winterNativity;
+
+  /// Winter edition text.
+  ///
+  /// In de, this message translates to:
+  /// **'Kerzen'**
+  String get winterCandles;
+
+  /// Winter edition text.
+  ///
+  /// In de, this message translates to:
+  /// **'Weihnachtsbaum'**
+  String get winterTree;
+
+  /// Winter edition text.
+  ///
+  /// In de, this message translates to:
+  /// **'Baumkerzen'**
+  String get winterTreeCandles;
+
+  /// Winter edition text.
+  ///
+  /// In de, this message translates to:
+  /// **'Lichterkette für den Baum'**
+  String get winterTreeLights;
+
+  /// Winter edition text.
+  ///
+  /// In de, this message translates to:
+  /// **'Stern für die Baumspitze'**
+  String get winterTreeTopper;
+
+  /// Short name of a companion, inserted into other texts.
+  ///
+  /// In de, this message translates to:
+  /// **'Mia'**
+  String get petNameMia;
+
+  /// Short name of a companion, inserted into other texts.
+  ///
+  /// In de, this message translates to:
+  /// **'Flocke'**
+  String get petNameFlocke;
+
+  /// Short name of a companion, inserted into other texts.
+  ///
+  /// In de, this message translates to:
+  /// **'Rudi'**
+  String get petNameRudi;
 }
 
 class _AppLocalizationsDelegate

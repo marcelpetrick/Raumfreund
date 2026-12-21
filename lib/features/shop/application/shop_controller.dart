@@ -5,6 +5,8 @@ import 'package:flutter/foundation.dart';
 
 import '../domain/kitty_accessory.dart';
 import '../domain/pet_kind.dart';
+import '../domain/season.dart';
+import '../domain/seasonal_item.dart';
 import '../domain/shop_repository.dart';
 import '../domain/star_wallet.dart';
 
@@ -26,11 +28,21 @@ import '../domain/star_wallet.dart';
 /// earned in memory; a later successful [load] merges them into the stored
 /// wallet and saves once. ([isLoading] is true only until the first attempt
 /// has finished.)
+///
+/// The [season] is fixed for the controller's lifetime (one app session). A
+/// successful load reconciles the stored wallet with it before anyone sees
+/// the wallet (expired or stale-year seasonal selections are cleared, see
+/// [StarWallet.reconciled]) and saves the cleanup.
 final class ShopController extends ChangeNotifier {
-  /// Creates a controller backed by [_repository].
-  ShopController(this._repository);
+  /// Creates a controller backed by [_repository] for [season] (default: the
+  /// season of the current local date, evaluated once here).
+  ShopController(this._repository, {SeasonSnapshot? season})
+    : season = season ?? SeasonSnapshot.fromDate(DateTime.now());
 
   final ShopRepository _repository;
+
+  /// Season of this session; never re-evaluated.
+  final SeasonSnapshot season;
 
   StarWallet _wallet = StarWallet.empty();
   bool _isLoading = true;
@@ -89,6 +101,27 @@ final class ShopController extends ChangeNotifier {
     return result;
   }
 
+  /// Buys seasonal [item]; the wallet rejects it off season, when already
+  /// owned, without its parent item or without enough stars.
+  PurchaseResult buySeasonal(SeasonalItem item) {
+    if (!_loaded) {
+      return PurchaseResult.failed(_wallet, PurchaseFailure.notReady);
+    }
+    final result = _wallet.buySeasonal(item, season);
+    if (result.isSuccess) _apply(result.wallet);
+    return result;
+  }
+
+  /// Switches seasonal [item] on or off (see [StarWallet.toggleSeasonal]).
+  /// Returns false if that is not allowed or the wallet is not loaded.
+  bool toggleSeasonal(SeasonalItem item) {
+    if (!_loaded) return false;
+    final next = _wallet.toggleSeasonal(item, season);
+    if (identical(next, _wallet)) return false;
+    _apply(next);
+    return true;
+  }
+
   /// Puts an owned [item] on or takes it off. Returns false if it is not
   /// owned (or the wallet is not loaded).
   bool toggleEquipped(KittyAccessory item) {
@@ -101,12 +134,11 @@ final class ShopController extends ChangeNotifier {
     return true;
   }
 
-  /// Selects an unlocked pet after the stored wallet has loaded.
+  /// Selects a pet that is selectable in [season] (the reindeer only in
+  /// winter, for free) after the stored wallet has loaded.
   bool selectPet(PetKind pet) {
-    if (!_loaded || (pet == PetKind.flocke && !_wallet.isFlockeUnlocked)) {
-      return false;
-    }
-    final next = _wallet.selectPet(pet);
+    if (!_loaded || !_wallet.canSelectPet(pet, season)) return false;
+    final next = _wallet.selectPet(pet, season: season);
     if (next != _wallet) _apply(next);
     return true;
   }
@@ -154,10 +186,14 @@ final class ShopController extends ChangeNotifier {
     var succeeded = false;
     try {
       final loaded = await _repository.load();
-      _wallet = _unsavedStars > 0 ? loaded.earn(_unsavedStars) : loaded;
+      // Reconcile before publishing, so no listener sees expired content.
+      final reconciled = loaded.reconciled(season);
+      _wallet = _unsavedStars > 0 ? reconciled.earn(_unsavedStars) : reconciled;
       _loaded = true;
       _loadFailed = false;
-      if (_unsavedStars > 0) _scheduleSave();
+      if (_unsavedStars > 0 || !identical(reconciled, loaded)) {
+        _scheduleSave();
+      }
       _unsavedStars = 0;
       succeeded = true;
     } on Exception {

@@ -13,8 +13,12 @@ import 'package:raumfreund/features/monitor/presentation/level_timeline.dart';
 import 'package:raumfreund/features/monitor/presentation/monitor_page.dart';
 import 'package:raumfreund/features/monitor/presentation/monitor_status_panel.dart';
 import 'package:raumfreund/features/monitor/presentation/monitor_view_data.dart';
+import 'package:raumfreund/features/monitor/presentation/reindeer/reindeer_character.dart';
+import 'package:raumfreund/features/monitor/presentation/winter/winter_scene.dart';
 import 'package:raumfreund/features/shop/domain/kitty_accessory.dart';
 import 'package:raumfreund/features/shop/domain/pet_kind.dart';
+import 'package:raumfreund/features/shop/domain/seasonal_item.dart';
+import 'package:raumfreund/l10n/generated/app_localizations.dart';
 
 import '../../../shared/widgets/test_app.dart';
 
@@ -46,6 +50,7 @@ MonitorViewData _data({
   Set<KittyAccessory> accessories = const {},
   bool waking = false,
   PetKind pet = PetKind.mia,
+  Set<SeasonalItem> seasonal = const {},
 }) => MonitorViewData(
   phase: phase,
   pet: pet,
@@ -63,12 +68,72 @@ MonitorViewData _data({
   alarmOutputFailed: alarmOutputFailed,
   kittyWalkedAway: zone == Zone.red && alarmFired,
   kittyAccessories: accessories,
+  seasonal: seasonal,
   stars: 2,
   starProgress: .5,
   starJustEarned: alarmPlaying,
   waking: waking,
   error: error,
 );
+
+void _winterTests() {
+  testWidgets('Rudi and the winter scene follow the measurement', (
+    tester,
+  ) async {
+    final items = SeasonalItem.values.toSet();
+    await _pumpPage(tester, _data(pet: PetKind.reindeer, seasonal: items));
+    ReindeerCharacter rudi() =>
+        tester.widget<ReindeerCharacter>(find.byType(ReindeerCharacter));
+    expect(rudi().mood, KittyMood.happy);
+    expect(rudi().seasonal, items);
+    expect(tester.widget<WinterSky>(find.byType(WinterSky)).items, items);
+    expect(tester.widget<WinterStage>(find.byType(WinterStage)).items, items);
+
+    await _pumpPage(
+      tester,
+      _data(pet: PetKind.reindeer, zone: Zone.red, alarmFired: true),
+    );
+    expect(rudi().walkedAway, isTrue);
+    expect(find.text(l10nDe.rudiAwaySign), findsOneWidget);
+
+    await _pumpPage(
+      tester,
+      _data(pet: PetKind.reindeer, phase: MonitorPhase.sleeping, zone: null),
+    );
+    expect(rudi().mood, KittyMood.sleeping);
+    expect(find.text(l10nDe.rudiStatusSleeping), findsOneWidget);
+    expect(find.text(l10nDe.rudiSleepingHint), findsOneWidget);
+  });
+
+  for (final locale in AppLocalizations.supportedLocales) {
+    testWidgets('$locale: the full scene fits small and large screens', (
+      tester,
+    ) async {
+      for (final size in const [Size(320, 640), Size(1280, 800)]) {
+        setScreenSize(tester, size);
+        for (final pet in PetKind.values) {
+          await tester.pumpWidget(
+            testApp(
+              MonitorPage(
+                data: _data(pet: pet, seasonal: SeasonalItem.values.toSet()),
+                onToggleMeasurement: () {},
+                onOpenSettings: () async {},
+                onOpenAbout: () async {},
+                onOpenShop: () async {},
+              ),
+              scaffold: false,
+              disableAnimations: true,
+              textScale: 1.6,
+              locale: locale,
+            ),
+          );
+          await tester.pump();
+          expect(tester.takeException(), isNull, reason: '$size $pet');
+        }
+      }
+    });
+  }
+}
 
 void _noReadingsTest() {
   testWidgets('a recorder without readings explains itself and can retry', (
@@ -166,6 +231,7 @@ void _flockeTest() {
 }
 
 void main() {
+  _winterTests();
   _flockeTest();
   _accessoryTest();
   _noReadingsTest();

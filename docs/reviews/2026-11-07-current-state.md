@@ -114,7 +114,7 @@ baseline; the list is not padded to twenty. Device-only behaviour remains open.
     `lib/features/monitor/presentation/kitty/kitty_character.dart:175`. The
     semantics label includes all equipped items after Mia leaves although only
     the mouse stays visible. Describe only visible items, as for Flocke.
-    **Status: open.**
+    **Status: fixed with the winter edition (0.12.0).**
 19. **LOW · Code · Threshold stepper endpoints remain enabled** —
     `lib/features/settings/presentation/settings_page.dart:503`. Red minus at
     1 dB and yellow plus at 129 dB remain enabled but setters clamp the result.

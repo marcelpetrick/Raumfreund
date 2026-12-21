@@ -685,4 +685,162 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get flockeShopEquip => 'Für Flocke';
+
+  @override
+  String get rudiIdle => 'Rudi steht gemütlich da und wartet';
+
+  @override
+  String get rudiHappy => 'Rudi ist fröhlich';
+
+  @override
+  String get rudiUneasy => 'Rudi erschrickt, es wird zu laut';
+
+  @override
+  String get rudiScared => 'Rudi hat Angst – es ist viel zu laut';
+
+  @override
+  String get rudiSleeping => 'Rudi schläft, bis du zurückkommst';
+
+  @override
+  String get rudiAwaySign => 'Zu laut – Rudi ist weggelaufen';
+
+  @override
+  String rudiWearing(String items) {
+    return 'Bei Rudi: $items';
+  }
+
+  @override
+  String get rudiStatusSleeping => 'Rudi schläft – Messung pausiert';
+
+  @override
+  String get rudiStatusWaking => 'Rudi wacht auf …';
+
+  @override
+  String get rudiSleepingHint =>
+      'Im Hintergrund hört Raumfreund nicht zu. Sobald du die App wieder öffnest, wacht Rudi auf und misst weiter.';
+
+  @override
+  String rudiLevelUpMessage(int level) {
+    return 'Rudi erreicht Level $level!';
+  }
+
+  @override
+  String rudiShopLevel(int level) {
+    return 'Rudis Level: $level';
+  }
+
+  @override
+  String get rudiDance => 'Rudi tanzt!';
+
+  @override
+  String get rudiDanceLocked => 'Ab Level 2 tanzt Rudi für dich.';
+
+  @override
+  String get rudiDanceReduced => 'Rudi tanzt für dich!';
+
+  @override
+  String get rudiWorn => 'Bei Rudi';
+
+  @override
+  String get rudiEquip => 'Für Rudi';
+
+  @override
+  String get shopPetRudi => 'Rudi, das Rentier';
+
+  @override
+  String get shopPetRudiHint => 'Zu Besuch im ganzen Dezember';
+
+  @override
+  String get winterShopTitle => 'Winterzauber';
+
+  @override
+  String get winterShopHint =>
+      'Nur im Dezember. Was du kaufst, gehört dir auch im nächsten Jahr.';
+
+  @override
+  String get winterNeedsTree => 'Kaufe zuerst den Weihnachtsbaum';
+
+  @override
+  String get winterPlaceTree => 'Stelle zuerst den Weihnachtsbaum auf';
+
+  @override
+  String winterOnlyFor(String pet) {
+    return 'Nur für $pet';
+  }
+
+  @override
+  String winterForPet(String pet) {
+    return 'für $pet';
+  }
+
+  @override
+  String get winterNotForRudi => 'Nicht für Rudi';
+
+  @override
+  String get winterPlace => 'Aufstellen';
+
+  @override
+  String get winterPlaced => 'Aufgestellt';
+
+  @override
+  String get winterRemove => 'Wegräumen';
+
+  @override
+  String winterSceneLabel(String items) {
+    return 'Winterszene mit: $items';
+  }
+
+  @override
+  String get winterSantaHat => 'Weihnachtsmütze';
+
+  @override
+  String get winterScarf => 'Winterschal';
+
+  @override
+  String get winterSweater => 'Weihnachtspulli';
+
+  @override
+  String get winterYarn => 'Weihnachtliches Wollknäuel';
+
+  @override
+  String get winterBandana => 'Weihnachtstuch';
+
+  @override
+  String get winterBone => 'Festlicher Knochen';
+
+  @override
+  String get winterNight => 'Winternacht';
+
+  @override
+  String get winterSnow => 'Schneefall';
+
+  @override
+  String get winterBethlehemStar => 'Stern von Bethlehem';
+
+  @override
+  String get winterNativity => 'Weihnachtskrippe';
+
+  @override
+  String get winterCandles => 'Kerzen';
+
+  @override
+  String get winterTree => 'Weihnachtsbaum';
+
+  @override
+  String get winterTreeCandles => 'Baumkerzen';
+
+  @override
+  String get winterTreeLights => 'Lichterkette für den Baum';
+
+  @override
+  String get winterTreeTopper => 'Stern für die Baumspitze';
+
+  @override
+  String get petNameMia => 'Mia';
+
+  @override
+  String get petNameFlocke => 'Flocke';
+
+  @override
+  String get petNameRudi => 'Rudi';
 }

@@ -6,7 +6,6 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/generated/app_localizations.dart';
-import '../../../shared/widgets/night_sky_background.dart';
 import '../../shop/domain/pet_kind.dart';
 import '../domain/zone.dart';
 import 'husky/husky_character.dart';
@@ -15,6 +14,9 @@ import 'level_gauge.dart';
 import 'level_timeline.dart';
 import 'monitor_status_panel.dart';
 import 'monitor_view_data.dart';
+import 'pet_texts.dart';
+import 'reindeer/reindeer_character.dart';
+import 'winter/winter_scene.dart';
 
 /// Callback that stops active measurement before opening a secondary page.
 typedef MonitorNavigationCallback = Future<void> Function();
@@ -57,7 +59,8 @@ class MonitorPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return NightSkyBackground(
+    return WinterSky(
+      items: data.seasonal,
       child: Scaffold(
         appBar: AppBar(
           title: Text(l10n.appTitle),
@@ -147,30 +150,40 @@ class MonitorPage extends StatelessWidget {
 
   Widget _companion(BuildContext context) {
     final reduced = MediaQuery.disableAnimationsOf(context);
-    if (data.pet == PetKind.mia) {
-      return KittyCharacter(
-        mood: _kittyMood,
-        walkedAway: data.kittyWalkedAway,
-        accessories: data.kittyAccessories,
-        reduceMotion: reduced,
-        wakeUp: data.isActive,
-      );
-    }
-    final l10n = AppLocalizations.of(context);
+    return WinterStage(
+      items: data.seasonal,
+      child: switch (data.pet) {
+        PetKind.mia => KittyCharacter(
+          mood: _kittyMood,
+          walkedAway: data.kittyWalkedAway,
+          accessories: data.kittyAccessories,
+          seasonal: data.seasonal,
+          reduceMotion: reduced,
+          wakeUp: data.isActive,
+        ),
+        PetKind.flocke => _husky(context, reduced),
+        PetKind.reindeer => ReindeerCharacter(
+          mood: _kittyMood,
+          walkedAway: data.kittyWalkedAway,
+          seasonal: data.seasonal,
+          reduceMotion: reduced,
+          wakeUp: data.isActive,
+        ),
+      },
+    );
+  }
+
+  Widget _husky(BuildContext context, bool reduced) {
+    final texts = PetTexts(PetKind.flocke, AppLocalizations.of(context));
     return HuskyCharacter(
       mood: _kittyMood,
       walkedAway: data.kittyWalkedAway,
       accessories: data.kittyAccessories,
+      seasonal: data.seasonal,
       reduceMotion: reduced,
       wakeUp: data.isActive,
-      awayLabel: l10n.flockeAwaySign,
-      semanticLabel: switch (_kittyMood) {
-        KittyMood.idle => l10n.flockeIdle,
-        KittyMood.happy => l10n.flockeHappy,
-        KittyMood.uneasy => l10n.flockeUneasy,
-        KittyMood.scared => l10n.flockeScared,
-        KittyMood.sleeping => l10n.flockeSleeping,
-      },
+      awayLabel: texts.awaySign,
+      semanticLabel: texts.mood(_kittyMood),
     );
   }
 

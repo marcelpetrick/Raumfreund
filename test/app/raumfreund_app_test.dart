@@ -20,6 +20,7 @@ import '../fakes/in_memory_settings_repository.dart';
 import '../fakes/in_memory_shop_repository.dart';
 import '../fakes/monitor_harness.dart';
 import '../shared/widgets/test_app.dart';
+import '../support/winter_fixtures.dart';
 
 void main() {
   testWidgets('measurement stays disabled until stored settings are applied', (
@@ -30,6 +31,7 @@ void main() {
     final monitor = MonitorHarness();
     await tester.pumpWidget(
       RaumfreundApp(
+        clock: () => Winter.nov30,
         settingsController: SettingsController(repository),
         monitorController: monitor.controller,
         appInfoPort: const _FakeAppInfoPort(),
@@ -45,10 +47,15 @@ void main() {
     expect(_measurementButton(tester).onPressed, isNotNull);
   });
 
+  _moreAppTests();
+}
+
+void _moreAppTests() {
   testWidgets('rapid secondary actions open only one route', (tester) async {
     final monitor = MonitorHarness();
     await tester.pumpWidget(
       RaumfreundApp(
+        clock: () => Winter.nov30,
         settingsController: SettingsController(InMemorySettingsRepository()),
         monitorController: monitor.controller,
         appInfoPort: const _FakeAppInfoPort(),
@@ -78,6 +85,7 @@ void main() {
     final monitor = MonitorHarness();
     await tester.pumpWidget(
       RaumfreundApp(
+        clock: () => Winter.nov30,
         settingsController: SettingsController(InMemorySettingsRepository()),
         monitorController: monitor.controller,
         appInfoPort: const _FakeAppInfoPort(),
@@ -104,6 +112,7 @@ void main() {
     final monitor = MonitorHarness();
     await tester.pumpWidget(
       RaumfreundApp(
+        clock: () => Winter.nov30,
         settingsController: SettingsController(
           InMemorySettingsRepository(quick),
         ),
@@ -132,6 +141,7 @@ void _sleepNavigationTest() {
     final monitor = MonitorHarness();
     await tester.pumpWidget(
       RaumfreundApp(
+        clock: () => Winter.nov30,
         settingsController: SettingsController(InMemorySettingsRepository()),
         monitorController: monitor.controller,
         appInfoPort: const _FakeAppInfoPort(),
@@ -179,6 +189,7 @@ void _sleepTest() {
     final monitor = MonitorHarness();
     await tester.pumpWidget(
       RaumfreundApp(
+        clock: () => Winter.nov30,
         settingsController: SettingsController(InMemorySettingsRepository()),
         monitorController: monitor.controller,
         appInfoPort: const _FakeAppInfoPort(),
@@ -226,6 +237,7 @@ void _shopTests() {
     final monitor = MonitorHarness();
     await tester.pumpWidget(
       RaumfreundApp(
+        clock: () => Winter.nov30,
         settingsController: SettingsController(InMemorySettingsRepository()),
         monitorController: monitor.controller,
         shopRepository: InMemoryShopRepository(),
@@ -262,6 +274,7 @@ void _shopTests() {
     late MonitorHarness monitor;
     await tester.pumpWidget(
       RaumfreundApp(
+        clock: () => Winter.nov30,
         settingsController: SettingsController(InMemorySettingsRepository()),
         monitorFactory: (onStarEarned) {
           monitor = MonitorHarness(onStarEarned: onStarEarned);
@@ -304,6 +317,7 @@ void _levelUpTests() {
     late MonitorHarness monitor;
     await tester.pumpWidget(
       RaumfreundApp(
+        clock: () => Winter.nov30,
         settingsController: SettingsController(InMemorySettingsRepository()),
         monitorFactory: (onStarEarned) {
           monitor = MonitorHarness(onStarEarned: onStarEarned);
@@ -331,6 +345,7 @@ void _walletFailureTests() {
       ..loadException = Exception('storage down');
     await tester.pumpWidget(
       RaumfreundApp(
+        clock: () => Winter.nov30,
         settingsController: SettingsController(InMemorySettingsRepository()),
         monitorFactory: (onStarEarned) =>
             MonitorHarness(onStarEarned: onStarEarned).controller,

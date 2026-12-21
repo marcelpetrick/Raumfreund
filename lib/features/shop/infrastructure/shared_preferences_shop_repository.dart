@@ -6,6 +6,7 @@ import 'dart:convert';
 import '../../settings/infrastructure/preferences_store.dart';
 import '../domain/kitty_accessory.dart';
 import '../domain/pet_kind.dart';
+import '../domain/seasonal_item.dart';
 import '../domain/shop_repository.dart';
 import '../domain/star_wallet.dart';
 
@@ -62,6 +63,14 @@ final class ShopNewerSchemaException extends ShopStorageException {
 ///   a total below the balance is repaired to the balance.
 /// * Version 3 stores the selected pet; earlier versions default to Mia.
 ///   Unknown or still-locked selections also fall back to Mia.
+/// * Version 4 adds the winter edition: owned and equipped seasonal item ids,
+///   the season year of the active seasonal selection and the regular pet
+///   to return to from the reindeer. Older versions load without seasonal
+///   content. Owned ids this version does not know are kept in the wallet
+///   and written back unchanged, so they are never lost silently; unknown
+///   equipped ids, non-string entries and inconsistent equipment are dropped
+///   (selection only, never ownership). A mistyped year or prior pet is
+///   ignored; the controller's reconciliation then clears the selection.
 /// * Unreadable JSON and a missing, non-integer or too old version are
 ///   genuinely corrupt and load an empty wallet (decided policy).
 final class SharedPreferencesShopRepository implements ShopRepository {
@@ -72,7 +81,7 @@ final class SharedPreferencesShopRepository implements ShopRepository {
   }) : _openStore = openStore ?? SharedPreferencesStore.open;
 
   /// Current schema version written by [save].
-  static const int schemaVersion = 3;
+  static const int schemaVersion = 4;
 
   /// Storage key of the snapshot.
   static const String snapshotKey = 'shop.snapshot';
@@ -129,6 +138,13 @@ final class SharedPreferencesShopRepository implements ShopRepository {
     'selectedPet': wallet.selectedPet.name,
     'owned': [for (final item in wallet.owned) item.name],
     'equipped': [for (final item in wallet.equipped) item.name],
+    'ownedSeasonal': [
+      for (final item in wallet.ownedSeasonal) item.id,
+      ...wallet.unknownSeasonalIds,
+    ],
+    'equippedSeasonal': [for (final item in wallet.equippedSeasonal) item.id],
+    'seasonYear': ?wallet.seasonYear,
+    if (wallet.priorPet case final pet?) 'priorPet': pet.name,
   };
 
   /// Builds a valid wallet from the raw stored value (see class comment);
@@ -144,6 +160,8 @@ final class SharedPreferencesShopRepository implements ShopRepository {
     final balance = data['balance'];
     final totalEarned = data['totalEarned'];
     final owned = _items(data['owned']);
+    final ownedSeasonalIds = _ids(data['ownedSeasonal']);
+    final seasonYear = data['seasonYear'];
     final safeBalance = balance is int && balance > 0 ? balance : 0;
     final migratedTotal = owned.fold<int>(
       safeBalance,
@@ -158,9 +176,14 @@ final class SharedPreferencesShopRepository implements ShopRepository {
           : totalEarned is int && totalEarned >= 0
           ? totalEarned
           : null,
-      selectedPet: version >= 3 && data['selectedPet'] == PetKind.flocke.name
-          ? PetKind.flocke
+      selectedPet: version >= 3
+          ? _pet(data['selectedPet']) ?? PetKind.mia
           : PetKind.mia,
+      ownedSeasonal: _seasonal(ownedSeasonalIds),
+      equippedSeasonal: _seasonal(_ids(data['equippedSeasonal'])),
+      unknownSeasonalIds: ownedSeasonalIds,
+      seasonYear: seasonYear is int ? seasonYear : null,
+      priorPet: _pet(data['priorPet']),
     );
   }
 
@@ -179,6 +202,15 @@ final class SharedPreferencesShopRepository implements ShopRepository {
     final byName = {for (final item in KittyAccessory.values) item.name: item};
     return {for (final name in raw) ?byName[name]};
   }
+
+  static Set<String> _ids(Object? raw) =>
+      raw is List<Object?> ? raw.whereType<String>().toSet() : {};
+
+  static Set<SeasonalItem> _seasonal(Set<String> ids) => {
+    for (final id in ids) ?SeasonalItem.byId(id),
+  };
+
+  static PetKind? _pet(Object? raw) => PetKind.values.asNameMap()[raw];
 
   Future<PreferencesStore> _storeOnce() async {
     final pending = _store ??= _openStore();

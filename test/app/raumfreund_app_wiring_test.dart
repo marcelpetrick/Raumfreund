@@ -16,6 +16,7 @@ import '../fakes/in_memory_settings_repository.dart';
 import '../fakes/in_memory_shop_repository.dart';
 import '../fakes/monitor_harness.dart';
 import '../shared/widgets/test_app.dart';
+import '../support/winter_fixtures.dart';
 
 /// How the app connects its pages to the controllers: About, saving
 /// settings, the teacher's star reset and the Android settings shortcut.
@@ -37,6 +38,7 @@ final class _App {
   Future<void> pump(WidgetTester tester, {AppInfoPort? appInfo}) async {
     await tester.pumpWidget(
       RaumfreundApp(
+        clock: () => Winter.nov30,
         settingsController: SettingsController(settings),
         monitorController: monitor.controller,
         shopRepository: shop,

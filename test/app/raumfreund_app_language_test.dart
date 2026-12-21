@@ -16,6 +16,7 @@ import '../fakes/in_memory_settings_repository.dart';
 import '../fakes/in_memory_shop_repository.dart';
 import '../fakes/monitor_harness.dart';
 import '../shared/widgets/test_app.dart';
+import '../support/winter_fixtures.dart';
 
 final AppLocalizations _en = lookupAppLocalizations(const Locale('en'));
 final AppLocalizations _hr = lookupAppLocalizations(const Locale('hr'));
@@ -33,6 +34,7 @@ final class _App {
     await language.load();
     await tester.pumpWidget(
       RaumfreundApp(
+        clock: () => Winter.nov30,
         settingsController: SettingsController(settings),
         languageController: language,
         monitorController: MonitorHarness().controller,

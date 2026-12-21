@@ -195,7 +195,8 @@ void equalityTests() {
     test('toString names the contents', () {
       expect(
         StarWallet(balance: 1, owned: {bow}, equipped: {bow}).toString(),
-        'StarWallet(1 stars, owned: (bow), equipped: (bow))',
+        'StarWallet(1 stars, owned: (bow), equipped: (bow), '
+        'seasonal: (), worn: ())',
       );
     });
   });

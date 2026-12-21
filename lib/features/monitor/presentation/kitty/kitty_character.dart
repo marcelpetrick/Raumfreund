@@ -7,6 +7,9 @@ import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/glow.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../shop/domain/kitty_accessory.dart';
+import '../../../shop/domain/pet_kind.dart';
+import '../../../shop/domain/seasonal_item.dart';
+import '../winter/seasonal_item_names.dart';
 import 'kitty_accessories.dart';
 import 'kitty_mood.dart';
 import 'kitty_painter.dart';
@@ -31,6 +34,7 @@ class KittyCharacter extends StatefulWidget {
     this.walkedAway = false,
     this.reduceMotion = false,
     this.accessories = const <KittyAccessory>{},
+    this.seasonal = const <SeasonalItem>{},
     this.wakeUp = false,
     super.key,
   });
@@ -46,6 +50,9 @@ class KittyCharacter extends StatefulWidget {
 
   /// Equipped shop items, drawn on or next to Mia.
   final Set<KittyAccessory> accessories;
+
+  /// Winter items Mia wears or plays with.
+  final Set<SeasonalItem> seasonal;
 
   /// Whether leaving [KittyMood.sleeping] plays the wake-up: true when the
   /// paused measurement runs again, false when it failed or was stopped.
@@ -171,11 +178,20 @@ class _KittyCharacterState extends State<KittyCharacter>
     );
   }
 
-  /// Appends what Mia wears, in catalog order, to the screen-reader label.
+  /// Appends the visible items, in catalog order, to the screen-reader
+  /// label. Only the toys stay behind while Mia is away.
   String _withAccessories(AppLocalizations l10n, String label) {
     final worn = [
       for (final item in KittyAccessory.values)
-        if (widget.accessories.contains(item)) item.describe(l10n),
+        if (widget.accessories.contains(item) &&
+            !widget.seasonal.any((other) => other.covers(item)) &&
+            (!widget.walkedAway || item == KittyAccessory.mouse))
+          item.describe(l10n),
+      for (final item in SeasonalItem.values)
+        if (widget.seasonal.contains(item) &&
+            item.pet == PetKind.mia &&
+            (!widget.walkedAway || item.slot == SeasonalSlot.toy))
+          item.describe(l10n),
     ];
     if (worn.isEmpty) return label;
     return '$label. ${l10n.kittyWearing(worn.join(', '))}';
@@ -190,6 +206,7 @@ class _KittyCharacterState extends State<KittyCharacter>
       walk: widget.walkedAway ? 1 : 0,
       running: false,
       accessories: widget.accessories,
+      seasonal: widget.seasonal,
       signText: l10n.kittyAwaySign,
     ),
   );
@@ -208,6 +225,7 @@ class _KittyCharacterState extends State<KittyCharacter>
           walk: Curves.easeInOut.transform(_walk.value),
           running: widget.walkedAway,
           accessories: widget.accessories,
+          seasonal: widget.seasonal,
           signText: l10n.kittyAwaySign,
           wake: _wakeProgress,
         ),
@@ -224,6 +242,7 @@ class _KittyScene extends StatelessWidget {
     required this.walk,
     required this.running,
     required this.accessories,
+    required this.seasonal,
     required this.signText,
     this.wake,
     super.key,
@@ -234,6 +253,7 @@ class _KittyScene extends StatelessWidget {
   final double walk;
   final bool running;
   final Set<KittyAccessory> accessories;
+  final Set<SeasonalItem> seasonal;
   final String signText;
   final double? wake;
 
@@ -251,6 +271,7 @@ class _KittyScene extends StatelessWidget {
             walk: walk,
             running: running,
             accessories: accessories,
+            seasonal: seasonal,
             wake: wake,
           ),
         ),

@@ -2,7 +2,7 @@
 // Copyright (C) 2026 Marcel Petrick <mail@marcelpetrick.it>
 
 // Renders the README screenshots of every monitor state and of the four UI
-// languages from the real widgets (Roboto and Material Icons of the pinned
+// languages, and the winter edition, from the real widgets (Roboto and Material Icons of the pinned
 // SDK, Noto Sans CJK for Chinese). Not part of the test suite: run it
 // through tool/render_screenshots.sh, which writes docs/screenshots/*.png.
 
@@ -24,10 +24,17 @@ import 'package:raumfreund/features/settings/application/language_controller.dar
 import 'package:raumfreund/features/settings/domain/app_language.dart';
 import 'package:raumfreund/features/settings/domain/app_settings.dart';
 import 'package:raumfreund/features/settings/presentation/settings_page.dart';
+import 'package:raumfreund/features/shop/application/shop_controller.dart';
 import 'package:raumfreund/features/shop/domain/kitty_accessory.dart';
+import 'package:raumfreund/features/shop/domain/pet_kind.dart';
+import 'package:raumfreund/features/shop/domain/season.dart';
+import 'package:raumfreund/features/shop/domain/seasonal_item.dart';
+import 'package:raumfreund/features/shop/domain/star_wallet.dart';
+import 'package:raumfreund/features/shop/presentation/shop_page.dart';
 import 'package:raumfreund/l10n/generated/app_localizations.dart';
 
 import '../../test/fakes/in_memory_language_repository.dart';
+import '../../test/fakes/in_memory_shop_repository.dart';
 import '../../test/goldens/golden_fonts.dart';
 
 /// Size of one screenshot in physical pixels.
@@ -79,6 +86,85 @@ void main() {
       for (final name in _languages) images[name]!,
     ], 'languages');
   });
+
+  testWidgets('renders the winter edition', (tester) async {
+    await loadGoldenFonts();
+    tester.view
+      ..physicalSize = _shotSize
+      ..devicePixelRatio = _ratio;
+    addTearDown(tester.view.reset);
+    final shop = await _winterShop();
+    addTearDown(shop.dispose);
+    final images = <ui.Image>[
+      for (final shot in _winterShots(shop)) await _render(tester, shot),
+    ];
+    await _writeOverview(tester, images, 'winter');
+  });
+}
+
+/// Rudi, Mia and Flocke in the decorated scene, and the December shop.
+List<_Shot> _winterShots(ShopController shop) {
+  const loop = Duration(milliseconds: 1500);
+  final all = SeasonalItem.values.toSet();
+  return [
+    _shot(
+      'winter-rudi',
+      _data(
+        MonitorPhase.measuring,
+        Zone.green,
+        pet: PetKind.reindeer,
+        seasonal: all,
+      ),
+      loop,
+    ),
+    _shot(
+      'winter-mia',
+      _data(MonitorPhase.measuring, Zone.green, seasonal: all),
+      loop,
+    ),
+    _shot(
+      'winter-flocke',
+      _data(
+        MonitorPhase.measuring,
+        Zone.yellow,
+        pet: PetKind.flocke,
+        seasonal: all,
+      ),
+      loop,
+    ),
+    (
+      name: 'winter-shop',
+      page: ShopPage(controller: shop),
+      before: null,
+      settle: loop,
+      locale: const Locale('de'),
+    ),
+  ];
+}
+
+Future<ShopController> _winterShop() async {
+  const season = SeasonSnapshot(isWinter: true, year: 2026);
+  const active = {
+    SeasonalItem.reindeerScarf,
+    SeasonalItem.winterNight,
+    SeasonalItem.tree,
+    SeasonalItem.treeTopper,
+  };
+  final controller = ShopController(
+    InMemoryShopRepository(
+      StarWallet(
+        balance: 12,
+        totalEarned: 94,
+        selectedPet: PetKind.reindeer,
+        ownedSeasonal: active,
+        equippedSeasonal: active,
+        seasonYear: season.year,
+      ),
+    ),
+    season: season,
+  );
+  await controller.load();
+  return controller;
 }
 
 Future<void> _loadCjkFont() async {
@@ -185,6 +271,8 @@ MonitorViewData _data(
   Zone? zone, {
   double? levelDb = 0,
   bool away = false,
+  PetKind pet = PetKind.mia,
+  Set<SeasonalItem> seasonal = const {},
 }) {
   final level = switch (zone) {
     Zone.green => 46.0,
@@ -205,6 +293,8 @@ MonitorViewData _data(
     },
     alarmFired: away,
     kittyWalkedAway: away,
+    pet: pet,
+    seasonal: seasonal,
     kittyAccessories: const {KittyAccessory.bow},
     stars: 3,
     walletStars: 12,

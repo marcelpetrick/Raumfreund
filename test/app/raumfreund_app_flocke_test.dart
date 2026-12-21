@@ -17,6 +17,7 @@ import 'package:raumfreund/features/shop/domain/star_wallet.dart';
 import '../fakes/in_memory_settings_repository.dart';
 import '../fakes/in_memory_shop_repository.dart';
 import '../fakes/monitor_harness.dart';
+import '../support/winter_fixtures.dart';
 
 void main() {
   testWidgets('a late wallet load preserves an away pet and recorder session', (
@@ -28,6 +29,7 @@ void main() {
     )..loadGate = Completer<void>();
     await tester.pumpWidget(
       RaumfreundApp(
+        clock: () => Winter.nov30,
         monitorController: monitor.controller,
         shopRepository: repo,
       ),
@@ -71,6 +73,7 @@ void main() {
       )..loadGate = Completer<void>();
       await tester.pumpWidget(
         RaumfreundApp(
+          clock: () => Winter.nov30,
           monitorController: monitor.controller,
           settingsController: SettingsController(InMemorySettingsRepository()),
           shopRepository: repo,

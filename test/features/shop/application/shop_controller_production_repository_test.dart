@@ -10,6 +10,7 @@ import 'package:raumfreund/features/shop/domain/star_wallet.dart';
 import 'package:raumfreund/features/shop/infrastructure/shared_preferences_shop_repository.dart';
 
 import '../../../fakes/fake_preferences_store.dart';
+import '../../../support/winter_fixtures.dart';
 
 typedef Repo = SharedPreferencesShopRepository;
 
@@ -34,6 +35,7 @@ void main() {
           return store;
         },
       ),
+      season: Winter.november,
     );
     addTearDown(controller.dispose);
     await controller.load();
@@ -53,7 +55,10 @@ void main() {
   test('newer stored data is never overwritten', () async {
     final raw = data({'schemaVersion': Repo.schemaVersion + 1, 'balance': 50});
     final store = FakePreferencesStore(raw);
-    final controller = ShopController(Repo(openStore: () async => store));
+    final controller = ShopController(
+      Repo(openStore: () async => store),
+      season: Winter.november,
+    );
     addTearDown(controller.dispose);
     await controller.load();
     controller.earn(1);
@@ -66,7 +71,10 @@ void main() {
 
   test('corrupt data loads an empty wallet that may be saved', () async {
     final store = FakePreferencesStore({Repo.snapshotKey: '{broken'});
-    final controller = ShopController(Repo(openStore: () async => store));
+    final controller = ShopController(
+      Repo(openStore: () async => store),
+      season: Winter.november,
+    );
     addTearDown(controller.dispose);
     await controller.load();
     expect(controller.loadFailed, isFalse);

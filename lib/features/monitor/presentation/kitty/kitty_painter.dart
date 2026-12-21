@@ -7,6 +7,9 @@ import 'package:flutter/foundation.dart' show setEquals;
 import 'package:flutter/rendering.dart';
 
 import '../../../shop/domain/kitty_accessory.dart';
+import '../../../shop/domain/seasonal_item.dart';
+import '../winter/seasonal_item_names.dart';
+import '../winter/winter_wear.dart';
 import 'kitty_accessories.dart';
 import 'kitty_body.dart';
 import 'kitty_effects.dart';
@@ -37,6 +40,7 @@ class KittyPainter extends CustomPainter {
     required this.walk,
     this.running = false,
     this.accessories = const <KittyAccessory>{},
+    this.seasonal = const <SeasonalItem>{},
     this.wake,
   });
 
@@ -56,6 +60,13 @@ class KittyPainter extends CustomPainter {
   ///
   /// Everything she wears moves with her; the toy mouse stays on the stage.
   final Set<KittyAccessory> accessories;
+
+  /// Winter items; one covers the all-year item in the same place.
+  final Set<SeasonalItem> seasonal;
+
+  bool _wears(KittyAccessory item) =>
+      accessories.contains(item) &&
+      !seasonal.any((other) => other.covers(item));
 
   /// Progress (0..1) of waking up from sleep into [mood], including the
   /// sleeping lead of [kKittyWakeLead]; null otherwise.
@@ -112,6 +123,7 @@ class KittyPainter extends CustomPainter {
     paintStage(canvas, _shown.glowColor);
     if (walk > 0) paintPawPrints(canvas, walkDx);
     if (accessories.contains(KittyAccessory.mouse)) paintMouse(canvas);
+    if (seasonal.contains(SeasonalItem.miaYarn)) paintChristmasYarn(canvas);
     canvas
       ..save()
       ..translate(walkDx + pose.shakeDx, pose.bobDy);
@@ -164,13 +176,16 @@ class KittyPainter extends CustomPainter {
     paintTail(canvas, pose, layer);
     paintBody(canvas, layer);
     paintPaws(canvas, pose, layer);
-    if (accessories.contains(KittyAccessory.scarf)) paintScarf(canvas, layer);
+    if (_wears(KittyAccessory.scarf)) paintScarf(canvas, layer);
     paintHead(canvas, pose, layer);
     if (accessories.contains(KittyAccessory.bow)) {
       paintBow(canvas, pose, layer);
     }
-    if (accessories.contains(KittyAccessory.hat)) {
+    if (_wears(KittyAccessory.hat)) {
       paintHat(canvas, pose, layer);
+    }
+    if (seasonal.contains(SeasonalItem.miaSantaHat)) {
+      paintSantaHat(canvas, pose, layer);
     }
   }
 
@@ -188,5 +203,6 @@ class KittyPainter extends CustomPainter {
       oldDelegate.walk != walk ||
       oldDelegate.running != running ||
       oldDelegate.wake != wake ||
-      !setEquals(oldDelegate.accessories, accessories);
+      !setEquals(oldDelegate.accessories, accessories) ||
+      !setEquals(oldDelegate.seasonal, seasonal);
 }

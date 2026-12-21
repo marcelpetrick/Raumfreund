@@ -10,6 +10,7 @@ import 'package:raumfreund/features/monitor/presentation/kitty/kitty_character.d
 import 'package:raumfreund/features/shop/application/shop_controller.dart';
 import 'package:raumfreund/features/shop/domain/kitty_accessory.dart';
 import 'package:raumfreund/features/shop/domain/pet_kind.dart';
+import 'package:raumfreund/features/shop/domain/season.dart';
 import 'package:raumfreund/features/shop/domain/star_wallet.dart';
 import 'package:raumfreund/features/shop/presentation/shop_page.dart';
 
@@ -25,7 +26,10 @@ Future<ShopController> _pump(
   bool disableAnimations = true,
 }) async {
   final repo = repository ?? InMemoryShopRepository(wallet);
-  final controller = ShopController(repo);
+  final controller = ShopController(
+    repo,
+    season: const SeasonSnapshot(isWinter: false, year: 2026),
+  );
   addTearDown(controller.dispose);
   if (load) await controller.load();
   await tester.pumpWidget(

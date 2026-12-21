@@ -13,6 +13,7 @@ import 'package:raumfreund/features/shop/infrastructure/shared_preferences_shop_
 
 import '../../fakes/fake_preferences_store.dart';
 import '../../fakes/in_memory_shop_repository.dart';
+import '../../support/winter_fixtures.dart';
 
 void main() {
   _walletTests();
@@ -92,7 +93,10 @@ void _persistenceTests() {
   test('v3 stores selected pet and sanitizes invalid or locked values', () {
     final selected = StarWallet(balance: 10).selectPet(PetKind.flocke);
     final encoded = SharedPreferencesShopRepository.encode(selected);
-    expect(encoded['schemaVersion'], 3);
+    expect(
+      encoded['schemaVersion'],
+      SharedPreferencesShopRepository.schemaVersion,
+    );
     expect(encoded['selectedPet'], 'flocke');
     expect(
       SharedPreferencesShopRepository.decode(jsonEncode(encoded)),
@@ -126,7 +130,10 @@ void _persistenceTests() {
       await repo.save(wallet);
       expect(store.values.keys, [SharedPreferencesShopRepository.snapshotKey]);
       expect(await repo.load(), wallet);
-      final newer = jsonEncode({'schemaVersion': 4, 'selectedPet': 'flocke'});
+      final newer = jsonEncode({
+        'schemaVersion': SharedPreferencesShopRepository.schemaVersion + 1,
+        'selectedPet': 'flocke',
+      });
       store.values[SharedPreferencesShopRepository.snapshotKey] = newer;
       await expectLater(repo.load(), throwsA(isA<ShopNewerSchemaException>()));
       expect(store.values[SharedPreferencesShopRepository.snapshotKey], newer);
@@ -139,7 +146,7 @@ void _controllerTests() {
     'loading, locked selection and failed loads cannot modify the wallet',
     () async {
       final repo = InMemoryShopRepository(StarWallet(balance: 9));
-      final controller = ShopController(repo);
+      final controller = ShopController(repo, season: Winter.november);
       addTearDown(controller.dispose);
       expect(controller.selectPet(PetKind.flocke), isFalse);
       expect(controller.selectPet(PetKind.mia), isFalse);
@@ -166,7 +173,7 @@ void _controllerTests() {
       final original = StarWallet(balance: 10).selectPet(PetKind.flocke);
       final repo = InMemoryShopRepository(original)
         ..loadGate = Completer<void>();
-      final controller = ShopController(repo);
+      final controller = ShopController(repo, season: Winter.november);
       addTearDown(controller.dispose);
       final loading = controller.load();
       controller.earn(2);
@@ -185,7 +192,7 @@ void _controllerTests() {
     'a failed save retries the current selection and keeps earnings',
     () async {
       final repo = InMemoryShopRepository(StarWallet(balance: 10));
-      final controller = ShopController(repo);
+      final controller = ShopController(repo, season: Winter.november);
       addTearDown(controller.dispose);
       await controller.load();
       repo.saveException = const FormatException('storage');

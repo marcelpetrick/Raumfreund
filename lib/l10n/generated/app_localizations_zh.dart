@@ -650,4 +650,160 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get flockeShopEquip => '给 Flocke';
+
+  @override
+  String get rudiIdle => 'Rudi 舒适地等待着';
+
+  @override
+  String get rudiHappy => 'Rudi 很开心';
+
+  @override
+  String get rudiUneasy => '声音变大了，Rudi 吓了一跳';
+
+  @override
+  String get rudiScared => '声音太大了，Rudi 害怕了';
+
+  @override
+  String get rudiSleeping => 'Rudi 睡着了，等你回来';
+
+  @override
+  String get rudiAwaySign => '太吵了——Rudi 跑开了';
+
+  @override
+  String rudiWearing(String items) {
+    return 'Rudi 身边：$items';
+  }
+
+  @override
+  String get rudiStatusSleeping => 'Rudi 睡着了——测量已暂停';
+
+  @override
+  String get rudiStatusWaking => 'Rudi 正在醒来……';
+
+  @override
+  String get rudiSleepingHint => 'Raumfreund 在后台不会听声音。你回来后，Rudi 会醒来并继续测量。';
+
+  @override
+  String rudiLevelUpMessage(int level) {
+    return 'Rudi 达到 $level 级！';
+  }
+
+  @override
+  String rudiShopLevel(int level) {
+    return 'Rudi 的等级：$level';
+  }
+
+  @override
+  String get rudiDance => 'Rudi 跳舞！';
+
+  @override
+  String get rudiDanceLocked => '达到 2 级后，Rudi 会为你跳舞。';
+
+  @override
+  String get rudiDanceReduced => 'Rudi 为你跳舞！';
+
+  @override
+  String get rudiWorn => 'Rudi 正在用';
+
+  @override
+  String get rudiEquip => '给 Rudi';
+
+  @override
+  String get shopPetRudi => 'Rudi，驯鹿';
+
+  @override
+  String get shopPetRudiHint => '整个十二月都来做客';
+
+  @override
+  String get winterShopTitle => '冬日魔法';
+
+  @override
+  String get winterShopHint => '仅限十二月。你买的东西明年仍然属于你。';
+
+  @override
+  String get winterNeedsTree => '请先购买圣诞树';
+
+  @override
+  String get winterPlaceTree => '请先摆放圣诞树';
+
+  @override
+  String winterOnlyFor(String pet) {
+    return '仅限 $pet';
+  }
+
+  @override
+  String winterForPet(String pet) {
+    return '适合 $pet';
+  }
+
+  @override
+  String get winterNotForRudi => '不适合 Rudi';
+
+  @override
+  String get winterPlace => '摆放';
+
+  @override
+  String get winterPlaced => '已摆放';
+
+  @override
+  String get winterRemove => '收起';
+
+  @override
+  String winterSceneLabel(String items) {
+    return '冬日场景：$items';
+  }
+
+  @override
+  String get winterSantaHat => '圣诞帽';
+
+  @override
+  String get winterScarf => '冬季围巾';
+
+  @override
+  String get winterSweater => '圣诞毛衣';
+
+  @override
+  String get winterYarn => '圣诞毛线球';
+
+  @override
+  String get winterBandana => '圣诞领巾';
+
+  @override
+  String get winterBone => '节日骨头';
+
+  @override
+  String get winterNight => '冬夜';
+
+  @override
+  String get winterSnow => '飘雪';
+
+  @override
+  String get winterBethlehemStar => '伯利恒之星';
+
+  @override
+  String get winterNativity => '耶稣诞生场景';
+
+  @override
+  String get winterCandles => '蜡烛';
+
+  @override
+  String get winterTree => '圣诞树';
+
+  @override
+  String get winterTreeCandles => '圣诞树蜡烛';
+
+  @override
+  String get winterTreeLights => '圣诞树彩灯';
+
+  @override
+  String get winterTreeTopper => '树顶星';
+
+  @override
+  String get petNameMia => 'Mia';
+
+  @override
+  String get petNameFlocke => 'Flocke';
+
+  @override
+  String get petNameRudi => 'Rudi';
 }

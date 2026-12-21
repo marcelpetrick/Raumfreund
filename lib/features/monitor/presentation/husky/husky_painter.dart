@@ -7,12 +7,15 @@ import 'package:flutter/foundation.dart' show setEquals;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../shop/domain/kitty_accessory.dart';
+import '../../../shop/domain/seasonal_item.dart';
 import '../kitty/kitty_accessories.dart';
 import '../kitty/kitty_body.dart' show KittyLayer, paintStage;
 import '../kitty/kitty_effects.dart';
 import '../kitty/kitty_mood.dart';
 import '../kitty/kitty_painter.dart' show kKittyDesignSize, kKittyWakeLead;
 import '../kitty/kitty_pose.dart';
+import '../winter/seasonal_item_names.dart';
+import '../winter/winter_wear.dart';
 import 'husky_shapes.dart';
 
 /// Draws Flocke using Mia's stage, animation timing and accessory coordinates.
@@ -24,6 +27,7 @@ class HuskyPainter extends CustomPainter {
     required this.walk,
     this.running = false,
     this.accessories = const <KittyAccessory>{},
+    this.seasonal = const <SeasonalItem>{},
     this.wake,
     this.danceProgress,
   });
@@ -42,6 +46,13 @@ class HuskyPainter extends CustomPainter {
 
   /// Cosmetic items shown with Flocke.
   final Set<KittyAccessory> accessories;
+
+  /// Winter items; one covers the all-year item in the same place.
+  final Set<SeasonalItem> seasonal;
+
+  bool _wears(KittyAccessory item) =>
+      accessories.contains(item) &&
+      !seasonal.any((other) => other.covers(item));
 
   /// Wake-up progress, including the initial sleeping interval.
   final double? wake;
@@ -93,6 +104,7 @@ class HuskyPainter extends CustomPainter {
     paintStage(canvas, shown.glowColor);
     if (walk > 0) paintPawPrints(canvas, dx);
     if (accessories.contains(KittyAccessory.mouse)) paintMouse(canvas);
+    if (seasonal.contains(SeasonalItem.flockeBone)) paintFestiveBone(canvas);
     canvas
       ..save()
       ..translate(dx + pose.shakeDx, pose.bobDy)
@@ -151,7 +163,10 @@ class HuskyPainter extends CustomPainter {
     }
     paintHuskyTail(canvas, pose, layer);
     paintHuskyBody(canvas, pose, layer);
-    if (accessories.contains(KittyAccessory.scarf)) paintScarf(canvas, layer);
+    if (_wears(KittyAccessory.scarf)) paintScarf(canvas, layer);
+    if (seasonal.contains(SeasonalItem.flockeBandana)) {
+      paintBandana(canvas, layer);
+    }
     paintHuskyHead(canvas, pose, layer);
     if (accessories.contains(KittyAccessory.bow)) {
       // Mia's ears fold much farther than Flocke's upright ears.
@@ -161,7 +176,7 @@ class HuskyPainter extends CustomPainter {
       paintBow(canvas, pose, layer);
       canvas.restore();
     }
-    if (accessories.contains(KittyAccessory.hat)) paintHat(canvas, pose, layer);
+    if (_wears(KittyAccessory.hat)) paintHat(canvas, pose, layer);
   }
 
   void _paintEffects(Canvas canvas, KittyMood shown, KittyPose pose) {
@@ -193,5 +208,6 @@ class HuskyPainter extends CustomPainter {
       oldDelegate.running != running ||
       oldDelegate.wake != wake ||
       oldDelegate.danceProgress != danceProgress ||
-      !setEquals(oldDelegate.accessories, accessories);
+      !setEquals(oldDelegate.accessories, accessories) ||
+      !setEquals(oldDelegate.seasonal, seasonal);
 }

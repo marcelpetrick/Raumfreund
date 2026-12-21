@@ -8,14 +8,19 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../shared/widgets/glow_panel.dart';
-import '../../../shared/widgets/night_sky_background.dart';
 import '../../monitor/presentation/husky/husky_character.dart';
 import '../../monitor/presentation/kitty/kitty_accessories.dart';
 import '../../monitor/presentation/kitty/kitty_character.dart';
+import '../../monitor/presentation/pet_texts.dart';
+import '../../monitor/presentation/reindeer/reindeer_character.dart';
+import '../../monitor/presentation/winter/seasonal_item_names.dart';
+import '../../monitor/presentation/winter/winter_scene.dart';
 import '../application/shop_controller.dart';
 import '../domain/kitty_accessory.dart';
 import '../domain/pet_kind.dart';
 import '../domain/star_wallet.dart';
+import 'shop_item_parts.dart';
+import 'winter_shop_section.dart';
 
 /// The star shop: children spend quiet-minute stars on items for Mia.
 ///
@@ -32,7 +37,10 @@ class ShopPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return NightSkyBackground(
+    return ListenableBuilder(
+      listenable: controller,
+      builder: (context, page) =>
+          WinterSky(items: controller.wallet.visibleSeasonal, child: page!),
       child: Scaffold(
         appBar: AppBar(title: Text(l10n.shopTitle)),
         body: SafeArea(
@@ -88,6 +96,7 @@ class _ShopBody extends StatelessWidget {
           actionLabel: l10n.shopDismiss,
           onAction: controller.clearSaveError,
         ),
+      if (controller.season.isWinter) WinterShopSection(controller: controller),
       const SizedBox(height: 16),
       for (final item in KittyAccessory.values) ...[
         _ItemCard(controller: controller, item: item),
@@ -131,6 +140,13 @@ class _PetSelector extends StatelessWidget {
             value: PetKind.flocke,
             enabled: controller.isReady && wallet.isFlockeUnlocked,
           ),
+          if (controller.season.isWinter)
+            RadioListTile<PetKind>(
+              title: Text(l10n.shopPetRudi),
+              subtitle: Text(l10n.shopPetRudiHint),
+              value: PetKind.reindeer,
+              enabled: controller.isReady,
+            ),
         ],
       ),
     );
@@ -180,9 +196,10 @@ class _HeaderState extends State<_Header> with SingleTickerProviderStateMixin {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            widget.wallet.selectedPet == PetKind.flocke
-                ? AppLocalizations.of(context).flockeDanceReduced
-                : AppLocalizations.of(context).shopDanceReduced,
+            PetTexts(
+              widget.wallet.selectedPet,
+              AppLocalizations.of(context),
+            ).danceReduced,
           ),
         ),
       );
@@ -195,6 +212,7 @@ class _HeaderState extends State<_Header> with SingleTickerProviderStateMixin {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final wallet = widget.wallet;
+    final texts = PetTexts(wallet.selectedPet, l10n);
     final unlocked = widget.isReady && wallet.level >= 2;
     return GlowPanel(
       color: AppColors.yellow,
@@ -219,9 +237,7 @@ class _HeaderState extends State<_Header> with SingleTickerProviderStateMixin {
           if (widget.isReady) ...[
             const SizedBox(height: 12),
             Text(
-              wallet.selectedPet == PetKind.flocke
-                  ? l10n.flockeShopLevel(wallet.level)
-                  : l10n.shopLevel(wallet.level),
+              texts.shopLevel(wallet.level),
               style: Theme.of(context).textTheme.titleMedium,
             ),
             Text(
@@ -242,18 +258,9 @@ class _HeaderState extends State<_Header> with SingleTickerProviderStateMixin {
             OutlinedButton.icon(
               onPressed: unlocked ? _startDance : null,
               icon: const Icon(Icons.celebration_outlined),
-              label: Text(
-                wallet.selectedPet == PetKind.flocke
-                    ? l10n.flockeDance
-                    : l10n.shopDance,
-              ),
+              label: Text(texts.dance),
             ),
-            if (!unlocked)
-              Text(
-                wallet.selectedPet == PetKind.flocke
-                    ? l10n.flockeDanceLocked
-                    : l10n.shopDanceLocked,
-              ),
+            if (!unlocked) Text(texts.danceLocked),
           ],
         ],
       ),
@@ -262,22 +269,49 @@ class _HeaderState extends State<_Header> with SingleTickerProviderStateMixin {
 
   Widget _dancingKitty(BuildContext context) => SizedBox(
     height: 220,
-    child: AnimatedBuilder(
-      animation: _dance,
-      builder: (context, _) {
-        final reduceMotion = MediaQuery.disableAnimationsOf(context);
-        if (widget.wallet.selectedPet == PetKind.flocke) {
-          return HuskyCharacter(
-            mood: KittyMood.idle,
-            semanticLabel: AppLocalizations.of(context).flockeIdle,
-            awayLabel: AppLocalizations.of(context).flockeAwaySign,
-            accessories: widget.wallet.equipped,
+    child: WinterStage(
+      items: widget.wallet.visibleSeasonal,
+      child: AnimatedBuilder(
+        animation: _dance,
+        builder: (context, _) {
+          final reduceMotion = MediaQuery.disableAnimationsOf(context);
+          return _pet(
+            context,
             reduceMotion: reduceMotion,
-            danceProgress: !reduceMotion && _dance.isAnimating
-                ? _dance.value
-                : null,
+            progress: !reduceMotion && _dance.isAnimating ? _dance.value : null,
           );
-        }
+        },
+      ),
+    ),
+  );
+
+  Widget _pet(
+    BuildContext context, {
+    required bool reduceMotion,
+    required double? progress,
+  }) {
+    final wallet = widget.wallet;
+    final seasonal = wallet.visibleSeasonal;
+    switch (wallet.selectedPet) {
+      case PetKind.flocke:
+        final texts = PetTexts(PetKind.flocke, AppLocalizations.of(context));
+        return HuskyCharacter(
+          mood: KittyMood.idle,
+          semanticLabel: texts.mood(KittyMood.idle),
+          awayLabel: texts.awaySign,
+          accessories: wallet.equipped,
+          seasonal: seasonal,
+          reduceMotion: reduceMotion,
+          danceProgress: progress,
+        );
+      case PetKind.reindeer:
+        return ReindeerCharacter(
+          mood: KittyMood.idle,
+          seasonal: seasonal,
+          reduceMotion: reduceMotion,
+          danceProgress: progress,
+        );
+      case PetKind.mia:
         final value = _dance.value;
         final envelope = math.sin(math.pi * value);
         final wobble = math.sin(value * math.pi * 8) * envelope;
@@ -285,13 +319,13 @@ class _HeaderState extends State<_Header> with SingleTickerProviderStateMixin {
           angle: 0.13 * wobble,
           child: KittyCharacter(
             mood: KittyMood.idle,
-            accessories: widget.wallet.equipped,
+            accessories: wallet.equipped,
+            seasonal: seasonal,
             reduceMotion: reduceMotion,
           ),
         );
-      },
-    ),
-  );
+    }
+  }
 }
 
 /// Non-blocking notice; never hides the shop itself.
@@ -346,88 +380,34 @@ class _ItemCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final wallet = controller.wallet;
+    // Worn means visible: a winter item may cover this one, and Rudi wears
+    // none of the all-year items.
+    final worn =
+        wallet.equipped.contains(item) &&
+        wallet.selectedPet != PetKind.reindeer &&
+        !wallet.visibleSeasonal.any((other) => other.covers(item));
     return GlowPanel(
-      color: wallet.equipped.contains(item)
-          ? AppColors.green
-          : AppColors.lavender,
+      color: worn ? AppColors.green : AppColors.lavender,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _ItemSummary(item: item, wallet: wallet),
+          ShopItemSummary(
+            name: item.describe(l10n),
+            price: item.price,
+            state: worn
+                ? PetTexts(wallet.selectedPet, l10n).worn
+                : wallet.owned.contains(item)
+                ? l10n.shopOwned
+                : null,
+          ),
           const SizedBox(height: 12),
           _ItemAction(controller: controller, item: item),
         ],
       ),
     );
   }
-}
-
-/// Name, price and state as one spoken sentence; the visible parts are
-/// excluded from semantics so nothing is announced twice.
-class _ItemSummary extends StatelessWidget {
-  const _ItemSummary({required this.item, required this.wallet});
-
-  final KittyAccessory item;
-  final StarWallet wallet;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final name = item.describe(l10n);
-    final price = l10n.shopPrice(item.price);
-    final state = _stateText(l10n);
-    return Semantics(
-      container: true,
-      label: [name, price, ?state].join(', '),
-      child: ExcludeSemantics(
-        child: Wrap(
-          spacing: 12,
-          runSpacing: 4,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            Text(name, style: Theme.of(context).textTheme.titleMedium),
-            _IconText(
-              icon: Icons.star_rounded,
-              text: price,
-              color: AppColors.yellow,
-            ),
-            if (state != null)
-              _IconText(icon: Icons.check_circle_outline_rounded, text: state),
-          ],
-        ),
-      ),
-    );
-  }
-
-  // A text next to the icon keeps the state readable without colour.
-  String? _stateText(AppLocalizations l10n) {
-    if (wallet.equipped.contains(item)) {
-      return wallet.selectedPet == PetKind.flocke
-          ? l10n.flockeShopWorn
-          : l10n.shopWorn;
-    }
-    if (wallet.owned.contains(item)) return l10n.shopOwned;
-    return null;
-  }
-}
-
-class _IconText extends StatelessWidget {
-  const _IconText({required this.icon, required this.text, this.color});
-
-  final IconData icon;
-  final String text;
-  final Color? color;
-
-  @override
-  Widget build(BuildContext context) => Row(
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      Icon(icon, size: 20, color: color),
-      const SizedBox(width: 4),
-      Flexible(child: Text(text)),
-    ],
-  );
 }
 
 class _ItemAction extends StatelessWidget {
@@ -440,58 +420,46 @@ class _ItemAction extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final wallet = controller.wallet;
-    const size = Size(48, 48);
+    final style = FilledButton.styleFrom(minimumSize: const Size(48, 48));
+    if (wallet.owned.contains(item) && wallet.selectedPet == PetKind.reindeer) {
+      // Mia's and Flocke's things stay equipped for them, but do not fit Rudi.
+      return FilledButton(
+        style: style,
+        onPressed: null,
+        child: Text(l10n.winterNotForRudi),
+      );
+    }
     if (wallet.equipped.contains(item)) {
       return OutlinedButton(
-        style: OutlinedButton.styleFrom(minimumSize: size),
+        style: OutlinedButton.styleFrom(minimumSize: const Size(48, 48)),
         onPressed: () => controller.toggleEquipped(item),
         child: Text(l10n.shopUnequip),
       );
     }
     if (wallet.owned.contains(item)) {
       return FilledButton(
-        style: FilledButton.styleFrom(minimumSize: size),
+        style: style,
         onPressed: () => controller.toggleEquipped(item),
-        child: Text(
-          wallet.selectedPet == PetKind.flocke
-              ? l10n.flockeShopEquip
-              : l10n.shopEquip,
-        ),
+        child: Text(PetTexts(wallet.selectedPet, l10n).equip),
       );
     }
     final missing = item.price - wallet.balance;
     final canBuy = controller.isReady && missing <= 0;
     return FilledButton(
-      style: FilledButton.styleFrom(minimumSize: size),
+      style: style,
       onPressed: canBuy ? () => _confirmAndBuy(context) : null,
       child: Text(missing > 0 ? l10n.shopMissing(missing) : l10n.shopBuy),
     );
   }
 
   Future<void> _confirmAndBuy(BuildContext context) async {
-    final l10n = AppLocalizations.of(context);
-    final title = l10n.shopConfirmTitle(
-      item.describe(l10n),
-      l10n.shopPrice(item.price),
-    );
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(title),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text(l10n.shopConfirmCancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(l10n.shopConfirmBuy),
-          ),
-        ],
-      ),
+    final confirmed = await confirmPurchase(
+      context,
+      name: item.describe(AppLocalizations.of(context)),
+      price: item.price,
     );
     // The controller refuses a purchase that is no longer possible; the page
     // then simply keeps showing the unchanged wallet.
-    if (confirmed ?? false) controller.buy(item);
+    if (confirmed) controller.buy(item);
   }
 }

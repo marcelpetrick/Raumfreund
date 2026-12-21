@@ -13,6 +13,7 @@ import '../../settings/domain/app_settings.dart';
 import '../../shop/domain/pet_kind.dart';
 import '../domain/zone.dart';
 import 'monitor_view_data.dart';
+import 'pet_texts.dart';
 import 'stable_text.dart';
 
 /// Status, alarm detail, error recovery and primary measurement action.
@@ -55,9 +56,7 @@ class MonitorStatusPanel extends StatelessWidget {
           if (data.phase == MonitorPhase.sleeping) ...[
             const SizedBox(height: 8),
             Text(
-              data.pet == PetKind.flocke
-                  ? l10n.flockeSleepingHint
-                  : l10n.sleepingHint,
+              PetTexts(data.pet, l10n).sleepingHint,
               style: Theme.of(context).textTheme.bodyMedium,
             ),
           ],
@@ -246,9 +245,7 @@ class _QuietStarsState extends State<_QuietStars> {
     final progress = l10n.starsProgress(percent);
     final celebration = _celebratedLevel == null
         ? null
-        : data.pet == PetKind.flocke
-        ? l10n.flockeLevelUpMessage(_celebratedLevel!)
-        : l10n.levelUpMessage(_celebratedLevel!);
+        : PetTexts(data.pet, l10n).levelUp(_celebratedLevel!);
     return Semantics(
       liveRegion: celebration != null,
       label: [?celebration, ?starText, progress].join('. '),
@@ -268,8 +265,8 @@ class _QuietStarsState extends State<_QuietStars> {
                           ? l10n.starsJustEarned
                           : starText ?? ''),
                   variants: [
-                    l10n.levelUpMessage(999),
-                    l10n.flockeLevelUpMessage(999),
+                    for (final pet in PetKind.values)
+                      PetTexts(pet, l10n).levelUp(999),
                     l10n.starsJustEarned,
                     ?starText,
                     // Longest realistic texts: no stars yet with a 3-digit
@@ -321,10 +318,10 @@ class _StatusHeadline extends StatelessWidget {
               l10n.statusIdle,
               l10n.statusStarting,
               l10n.statusStopping,
-              l10n.statusSleeping,
-              l10n.statusWaking,
-              l10n.flockeStatusSleeping,
-              l10n.flockeStatusWaking,
+              for (final pet in PetKind.values) ...[
+                PetTexts(pet, l10n).statusSleeping,
+                PetTexts(pet, l10n).statusWaking,
+              ],
               l10n.statusGreen,
               l10n.statusYellow,
               l10n.statusRed,
@@ -349,16 +346,9 @@ class _StatusHeadline extends StatelessWidget {
   String _status(AppLocalizations l10n) => switch (data.phase) {
     MonitorPhase.idle => l10n.statusIdle,
     MonitorPhase.starting =>
-      data.waking
-          ? (data.pet == PetKind.flocke
-                ? l10n.flockeStatusWaking
-                : l10n.statusWaking)
-          : l10n.statusStarting,
+      data.waking ? PetTexts(data.pet, l10n).statusWaking : l10n.statusStarting,
     MonitorPhase.stopping => l10n.statusStopping,
-    MonitorPhase.sleeping =>
-      data.pet == PetKind.flocke
-          ? l10n.flockeStatusSleeping
-          : l10n.statusSleeping,
+    MonitorPhase.sleeping => PetTexts(data.pet, l10n).statusSleeping,
     MonitorPhase.error => _errorTitle(l10n, data.error),
     MonitorPhase.measuring => switch (data.zone) {
       null => l10n.statusStarting,

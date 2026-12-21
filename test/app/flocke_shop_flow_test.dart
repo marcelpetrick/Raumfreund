@@ -16,6 +16,7 @@ import '../fakes/in_memory_settings_repository.dart';
 import '../fakes/in_memory_shop_repository.dart';
 import '../fakes/monitor_harness.dart';
 import '../shared/widgets/test_app.dart';
+import '../support/winter_fixtures.dart';
 
 Future<void> _pumpWork(WidgetTester tester) async {
   await tester.pump();
@@ -37,6 +38,7 @@ void main() {
       late MonitorHarness monitor;
       await tester.pumpWidget(
         RaumfreundApp(
+          clock: () => Winter.nov30,
           settingsController: SettingsController(
             InMemorySettingsRepository(
               AppSettings.defaults.copyWith(quickStarModeEnabled: true),
@@ -89,6 +91,7 @@ void main() {
       final restartedMonitor = MonitorHarness();
       await tester.pumpWidget(
         RaumfreundApp(
+          clock: () => Winter.nov30,
           settingsController: SettingsController(InMemorySettingsRepository()),
           monitorController: restartedMonitor.controller,
           shopRepository: shopRepository,

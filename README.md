@@ -42,8 +42,8 @@ owner's Android signing secrets and physical-device acceptance evidence. The
 living status and external blockers are in [`docs/plan.md`](docs/plan.md).
 
 The coverage badge shows the enforced minimum of 95% line coverage for the
-first-party Dart code; `./localPipeline.sh` prints the measured value (99.86%
-with 713 tests for `0.11.0+105`, verified 2026-11-06). Neither is a claim that
+first-party Dart code; `./localPipeline.sh` prints the measured value (99.90%
+with the winter edition, `0.12.0`, verified 2026-12-21). Neither is a claim that
 every platform path or product requirement is already covered. Real microphone and lifecycle tests on two
 Android devices remain mandatory before a production release.
 
@@ -58,6 +58,11 @@ measurement resumes, and an error with its explanation.
 Languages: Settings with the language choice, then the app in English
 (green), Croatian (yellow) and Chinese (red). The screenshots are rendered
 from the real widgets with `tool/render_screenshots.sh`.
+
+![The winter edition: Rudi, Mia and Flocke in the decorated winter night, and the star shop in December](docs/screenshots/winter.png)
+
+Winter edition (1 to 31 December): Rudi the reindeer, Mia and Flocke with
+their Christmas things in the fully decorated scene, and the star shop.
 
 Earlier demo videos (4:5, 1080x1350, under 30 s, for social media): a chronological
 [walkthrough](docs/video/raumfreund_A_story_4x5.mp4) and a
@@ -82,6 +87,11 @@ build.
 - Mia or Flocke is happy in green, uneasy in yellow and scared in red. If it
   stays too loud until the alarm, the companion hides until the room is calm
   again or the measurement ends.
+- A winter edition returns every December: Rudi the reindeer visits for free,
+  and stars buy Christmas clothes and toys, falling snow, a winter night, a
+  nativity scene, candles and a Christmas tree with its own decorations.
+  Purchases stay owned for the next December
+  ([ADR 0007](docs/adr/0007-seasonal-content.md)).
 - Zone hysteresis: peaks switch the light quickly, but it cools down slowly,
   so the colour does not flicker at a threshold and the text does not jump.
 - Configurable alarm delay (3–60 s, default 10 s): the alarm never comes

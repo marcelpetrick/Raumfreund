@@ -10,6 +10,7 @@ import 'package:raumfreund/features/shop/domain/kitty_accessory.dart';
 import 'package:raumfreund/features/shop/domain/star_wallet.dart';
 
 import '../../../fakes/in_memory_shop_repository.dart';
+import '../../../support/winter_fixtures.dart';
 
 const bow = KittyAccessory.bow;
 const scarf = KittyAccessory.scarf;
@@ -21,7 +22,7 @@ late int notifications;
 void main() {
   setUp(() {
     repository = InMemoryShopRepository(StarWallet(balance: 4));
-    controller = ShopController(repository);
+    controller = ShopController(repository, season: Winter.november);
     notifications = 0;
     controller.addListener(() => notifications++);
   });
