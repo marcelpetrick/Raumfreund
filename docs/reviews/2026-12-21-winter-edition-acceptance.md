@@ -13,7 +13,7 @@ section 12. Rules: [ADR 0007](../adr/0007-seasonal-content.md). Design:
 | ID | Evidence |
 | --- | --- |
 | S01 | `raumfreund_app_winter_test` (30 November); `winter_shop_section_test` (nothing shows outside December) |
-| S02 | `raumfreund_app_winter_test` (1 December); `winter_shop_section_test` (every item listed) |
+| S02 | `raumfreund_app_winter_test` (1 December); `winter_shop_section_test` (the items of the selected companion and the shared decorations are listed) |
 | S03 | `season_test` (window ends); `raumfreund_app_winter_test` (kept to 31 December) |
 | S04, S08 | `raumfreund_app_winter_test` (1 January, later restarts); `star_wallet_seasonal_test` |
 | S05 | `star_wallet_seasonal_test` (cat keeps regular items) |

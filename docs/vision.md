@@ -204,7 +204,7 @@ Integration/native Tests: Mikrofonfreigabe und Ablehnung, dauerhaft verweigerter
 
 Gerätetests: mindestens zwei reale Android-Geräte unterschiedlicher Hersteller. Prüfe 30 Minuten Dauerbetrieb auf Crash, Ressourcenleck und ungewöhnliche Wärmeentwicklung. Owner-Entscheidung vom 2026-10-08: keine weiteren Emulator-Abnahmetests oder instrumentierten Emulator-Suites; offene Plattformfälle prüft der Owner auf realen Geräten. Emulatoren dienen nur noch der Demoaufnahme (siehe `AGENTS.md` und `docs/testing.md`).
 
-Coverage-Gate: mindestens 95 % Line-Coverage über den eigenen messbaren Dart-Code (siehe `AGENTS.md`). Native Logik zusätzlich separat testen; kritische Szenarien sind unabhängig von Coverage verpflichtend. Keine Garantie „hohe Qualität“ allein aus Prozentzahlen ableiten.
+Coverage-Gate: mindestens 99 % Line- und 99 % Branch-Coverage über den eigenen messbaren Code (Owner-Entscheidung vom 2026-12-21, siehe `AGENTS.md`). Native Logik zusätzlich separat testen; kritische Szenarien sind unabhängig von Coverage verpflichtend. Keine Garantie „hohe Qualität“ allein aus Prozentzahlen ableiten.
 
 ## 12. CI/CD auf GitHub
 

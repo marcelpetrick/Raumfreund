@@ -5,10 +5,11 @@ Copyright (C) 2026 Marcel Petrick <mail@marcelpetrick.it>
 
 # Third-party licenses
 
-This is the inventory of third-party software in Raumfreund `0.6.32+77`
+This is the inventory of third-party software in Raumfreund
 (Flutter `3.50.3`, Dart `3.14.3`). Raumfreund itself is GPL-3.0-only. All
 listed licenses are permissive (BSD-3-Clause, Apache-2.0, MIT for the
-`yaml` package, CC-BY-4.0 for the Material Icons font) and compatible with
+`yaml` package, CC-BY-4.0 for the Material Icons font, CC0 1.0 for the two
+alarm-sound recordings) and compatible with
 distribution under GPLv3 (see [GPL compatibility](#gpl-compatibility)).
 
 How it was determined (so it can be reproduced and re-checked):

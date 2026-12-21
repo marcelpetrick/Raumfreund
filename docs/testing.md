@@ -108,7 +108,7 @@ follows the phone's alarm-vibration setting, also in silent mode.
    to 3 seconds, switch **Vibration** on (optionally **Alarmton** off to feel
    only the vibration) and save.
 2. Start the measurement and speak loudly or clap for more than three
-   seconds until "Alarm!" appears and Mia hides.
+   seconds until "Alarm läuft" appears and Mia hides.
 3. Expected: three distinct pulses. If nothing vibrates, check the Android
    setting for alarm vibration (Settings, Sound and vibration, Vibration and
    haptics) and whether the device has a vibrator at all.

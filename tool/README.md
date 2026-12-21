@@ -18,6 +18,8 @@ globally. Supported platform for downloads: **Linux x86_64** only.
 | `install_tools.sh` | Installs the pinned lint/security tools (table below) into `.toolchain/bin`, the Python venv into `.toolchain/venv` and markdownlint-cli into `tool/node/node_modules`. Idempotent; prints a version table. `--check` only verifies. | 0 ok; 1 `--check` found a missing/wrong version; 2 usage, platform, download or checksum error |
 | `check_function_length.sh` | Enforces max. 100 physical lines per function (`--max N` to override) with both parser-based checkers over `lib/`, `test/`, `integration_test/`, `tool/`, `android/app/src/` and every `*.sh`. | 0 ok; 1 violations; 2 usage, setup or parse error |
 | `check_secrets.sh` | Scans Git history and the source worktree with gitleaks without copying ignored SDK/build caches. | gitleaks status; 2 if the pinned tool is absent |
+| `bump_version.sh` | Bumps the version and build number in `pubspec.yaml` and adds the changelog line. Usage: `bump_version.sh <patch\|minor\|major> "<changelog text>"`; `--current` prints the version. | 0 ok; 2 usage error or unparsable version |
+| `generate_coverage_imports.sh` | Writes the git-ignored `test/coverage_imports_test.dart`, which imports every hand-written library below `lib/`, so untested files count in the coverage. Pipeline step `test`. | 0 ok; 1 write error |
 | `jacoco_to_lcov.sh` | Converts the JaCoCo XML report of the Kotlin JVM tests to LCOV for `coverage_gate.sh`. Usage: `jacoco_to_lcov.sh <report.xml> <source-root>`. Pipeline step `native`. | 0 converted; 1 no source lines; 2 usage or missing file |
 | `kotlin_lint.sh` | Runs pinned ktlint and detekt over the Android Kotlin sources. | tool status; 2 if a tool is absent |
 | `check_privacy.sh` | Privacy gate: release APK permissions against an allowlist (`aapt2 dump badging`), forbidden audio-persisting/network APIs in Kotlin and Dart, network/analytics dependencies in `pubspec.yaml`. `--source-only`, `--apk-only`, `--apk FILE`. Pipeline step `privacy`. | 0 ok; 1 violation; 2 usage/missing APK or aapt2 |
@@ -101,7 +103,7 @@ To update a tool: change version, URL and SHA-256 in the `tools` array of
 ## Node tooling
 
 `node/package.json` and `node/package-lock.json` pin markdownlint-cli 0.50.1
-(lock file carries integrity hashes; requires Node.js ≥ 22). Configuration:
+(lock file carries integrity hashes; requires Node.js 24). Configuration:
 `/config/markdownlint.jsonc` and `/config/markdownlintignore`
 (passed explicitly by the `docs` step of `localPipeline.sh`).
 
@@ -122,7 +124,7 @@ no regular expressions decide what a function is.
 
 | Checker | Languages | Parser | Measured constructs |
 | --- | --- | --- | --- |
-| `function_length/dart/` (`dart run bin/check.dart --max 100 <paths…>`) | Dart | `package:analyzer` 14.4.0 AST | functions, methods, constructors (incl. factory and primary constructor bodies), getters, setters, local functions, closures (e.g. in widget `build`) |
+| `function_length/dart/` (`dart run bin/check.dart --max 100 <paths…>`) | Dart | `package:analyzer` 14.8.0 AST | functions, methods, constructors (incl. factory and primary constructor bodies), getters, setters, local functions, closures (e.g. in widget `build`) |
 | `function_length/fnlen.py` (`fnlen.py --max 100 <paths…>`) | Kotlin, Bash, Python | tree-sitter-kotlin 1.1.0, tree-sitter-bash 0.25.1, stdlib `ast` | Kotlin: `fun` (incl. local), lambdas, anonymous functions, `init` blocks, secondary constructors, property accessors; Bash: function definitions; Python: `def`/`async def`, lambdas |
 
 Excluded: `*.g.dart`, `*.freezed.dart`, `lib/l10n/generated/**` and the

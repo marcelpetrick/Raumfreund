@@ -29,7 +29,9 @@
   BRH summaries. Aggregate the branch entries directly. Android Gradle
   Plugin supplies a JaCoCo unit-test XML report, including untested app
   sources. Coverage.py can report lines and branches for all four Python
-  modules. The existing CI gate covers application Dart lines only.
+  modules. The pipeline and CI gate 99 % line and branch coverage for the
+  Dart app, the Python tooling, the Dart checker and the Kotlin host; shell
+  coverage and the 80 % mutation gate remain open.
 - **Attempts** Evaluated kcov, Bashcov and coverage-sh for shell branches.
   The first two lack branch counts and coverage-sh tracks branch support as
   an open feature. The evaluated shell mutation runner gives a kill for any

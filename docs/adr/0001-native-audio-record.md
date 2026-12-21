@@ -65,7 +65,8 @@ minimal-permission design.
 
 ## Consequences
 
-The repository owns more Kotlin code and must test it with JVM, instrumented,
-emulator and real-device scenarios. In return, buffer lifetime, errors, session
+The repository owns more Kotlin code and must test it with JVM tests
+(Robolectric) and real-device checks by the owner; emulator suites were dropped
+on 2026-10-08. In return, buffer lifetime, errors, session
 identity and cleanup are explicit and auditable. The module remains Android-only,
 which matches the product scope.

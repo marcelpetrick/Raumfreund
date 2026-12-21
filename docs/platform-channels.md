@@ -14,14 +14,15 @@ All methods run on the Android main thread and answer exactly once.
 | `permissionStatus` | – | `"granted"` \| `"denied"` \| `"permanentlyDenied"` | – |
 | `requestPermission` | – | same as above | `busy` (a request is already running) |
 | `openAppSettings` | – | `null` | `unavailable` |
-| `startLevels` | `{"sessionId": int}` | `null` once `AudioRecord` is recording | `permissionMissing`, `microphoneBusy`, `unavailable` |
+| `startLevels` | `{"sessionId": int}` | `null` once `AudioRecord` is recording | `permissionMissing`, `microphoneBusy`, `unavailable`, `invalidArguments` |
 | `stopLevels` | – | `null` (idempotent) | – |
-| `playAlarm` | `{"sound": bool, "vibrate": bool}` | `null` **after** the sound and vibration have ended (a sound without a reported end is cut off after 1.7 s) | `unavailable` |
-| `setKeepScreenOn` | `{"enabled": bool}` | `null` | – |
+| `playAlarm` | `{"sound": bool, "vibrate": bool}` | `null` **after** the sound and vibration have ended (a sound without a reported end is cut off after 1.7 s) | `unavailable`, `invalidArguments` |
+| `setKeepScreenOn` | `{"enabled": bool}` | `null` | `invalidArguments` |
 | `appInfo` | – | `{"versionName": String, "versionCode": int}` | – |
 
 Notes:
 
+- `invalidArguments` is defensive: a conforming Dart side never triggers it.
 - `permanentlyDenied` is reported when the permission was requested before,
   is not granted and `shouldShowRequestPermissionRationale` is false. Before
   the first request the status is `denied`.

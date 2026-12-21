@@ -133,3 +133,4 @@ these lines (see docs/releasing.md).
 * v0.13.4 records that the owner reset stars once and that the bundled CC0 sound is allowed
 * v0.13.5 runs the Android host code in JVM tests and holds it to 99 % line and branch coverage as well
 * v0.13.6 corrects the alarm rule in Settings: switching between yellow and red no longer restarts the time; names the whistle and hush
+* v0.13.7 brings all documents in line with the current behaviour, versions and coverage gates

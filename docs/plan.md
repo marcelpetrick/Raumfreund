@@ -34,8 +34,8 @@ worktrees with separate file scopes. Local `main` was fast-forwarded to
 | Owner request: all stars start afresh with this release (stars, levels, items and unlocks) | Coordinator | done in 0.12.8, wallet schema 5; replaces winter acceptance P02 for stars |
 | Owner request: a real CC0 warning sound instead of the beep | Coordinator | done in 0.13.0: whistle and hush; listening on a device is open for the owner; 0.13.3 answers after the real end of the sound |
 | Kotlin host code to 99 % lines and branches with a gate | Coordinator, then review in a fresh context | done in 0.13.5: 100 % lines, 99.58 % branches (from 32 % and 42 %), gated in the `native` step; review follows |
-| Second review of code and documentation since 0.12.2 | Coordinator | in progress; the findings so far are the five above |
-| Repository-wide coverage gates, production signing, real-device checks | Owner decisions | open, see the maintenance deferrals once landed |
+| Second review of code and documentation since 0.12.2 | Coordinator | done. In the main session and in fresh contexts: the findings on the alarm are listed above; a comparison of all documents with the code found 17 mismatches, fixed in 0.13.6 (the alarm rule shown in Settings) and 0.13.7 |
+| Repository-wide coverage gates, production signing, real-device checks | Owner decisions | open, see the [maintenance deferrals](maintenance-deferrals.md) |
 
 ## Active: winter edition and working rules (2026-12-08)
 
@@ -382,9 +382,10 @@ at the next legitimate change rather than by an endless chain of status commits.
   **scared** in red (trembling, wide eyes, whimpering). If it stays red until
   the alarm fires, Mia **runs away**; she comes back only once the room is
   confirmed green again.
-- **Hysteresis is the key concept** against flicker: zone changes are confirmed
-  only after the new zone has held for 1 s; the alarm phase is measured from
-  the first sample of the confirmed zone, so the alarm delay stays exact.
+- **Hysteresis is the key concept** against flicker: a zone is entered
+  when it covers 50 % of the last second and left only below 15 % of the last
+  3 s. One alarm phase covers yellow and red and runs from the first sample of
+  the loud run that led to it, so the alarm delay stays exact.
 - The alarm delay ("how long it may be too loud", default 10 s) is
   configurable in Settings.
 - The timeline shows the **last 10 minutes** as one point per 10 s. A
