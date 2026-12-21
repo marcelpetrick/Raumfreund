@@ -58,21 +58,20 @@ final class ShopNewerSchemaException extends ShopStorageException {
 /// * Every field is validated on its own: a missing, mistyped or negative
 ///   balance becomes 0; unknown item names are ignored; equipped items that
 ///   are not owned are dropped.
-/// * Version 1 predates the lifetime total, so its balance and owned item
-///   prices reconstruct it. A malformed version 2 total is reconstructed;
-///   a total below the balance is repaired to the balance.
-/// * Version 3 stores the selected pet; earlier versions default to Mia.
-///   Unknown or still-locked selections also fall back to Mia.
-/// * Version 4 adds the winter edition: owned and equipped seasonal item ids,
-///   the season year of the active seasonal selection and the regular pet
-///   to return to from the reindeer. Older versions load without seasonal
-///   content. Owned ids this version does not know are kept in the wallet
+/// * A malformed lifetime total is reconstructed from the balance and the
+///   prices of owned items; a total below the balance is repaired to it.
+/// * Unknown or still-locked pet selections fall back to Mia.
+/// * Owned seasonal ids this version does not know are kept in the wallet
 ///   and written back unchanged, so they are never lost silently; unknown
 ///   equipped ids, non-string entries and inconsistent equipment are dropped
 ///   (selection only, never ownership). A mistyped year or prior pet is
 ///   ignored; the controller's reconciliation then clears the selection.
-/// * Unreadable JSON and a missing, non-integer or too old version are
-///   genuinely corrupt and load an empty wallet (decided policy).
+/// * An *older* version loads an empty wallet on purpose: with version 5 all
+///   children start afresh (owner decision 2026-12-21). The first change
+///   then replaces the old snapshot. A later version that must keep the
+///   stars has to migrate version 5 explicitly.
+/// * Unreadable JSON and a missing or non-integer version are genuinely
+///   corrupt and load an empty wallet as well (decided policy).
 final class SharedPreferencesShopRepository implements ShopRepository {
   /// Creates the repository; [openStore] defaults to the real
   /// SharedPreferences.
@@ -81,20 +80,10 @@ final class SharedPreferencesShopRepository implements ShopRepository {
   }) : _openStore = openStore ?? SharedPreferencesStore.open;
 
   /// Current schema version written by [save].
-  static const int schemaVersion = 4;
+  static const int schemaVersion = 5;
 
   /// Storage key of the snapshot.
   static const String snapshotKey = 'shop.snapshot';
-
-  // Version 1 stored no purchase prices. Freeze the original catalog here so
-  // future price changes cannot alter the migration of existing wallets.
-  static const Map<KittyAccessory, int> _versionOnePrices = {
-    KittyAccessory.bow: 3,
-    KittyAccessory.scarf: 5,
-    KittyAccessory.hat: 8,
-    KittyAccessory.cushion: 10,
-    KittyAccessory.mouse: 12,
-  };
 
   final Future<PreferencesStore> Function() _openStore;
   Future<PreferencesStore>? _store;
@@ -156,29 +145,18 @@ final class SharedPreferencesShopRepository implements ShopRepository {
     if (version is int && version > schemaVersion) {
       throw ShopNewerSchemaException(version);
     }
-    if (version is! int || version < 1) return StarWallet.empty();
+    // Corrupt, or stored before the fresh start of version 5.
+    if (version != schemaVersion) return StarWallet.empty();
     final balance = data['balance'];
     final totalEarned = data['totalEarned'];
-    final owned = _items(data['owned']);
     final ownedSeasonalIds = _ids(data['ownedSeasonal']);
     final seasonYear = data['seasonYear'];
-    final safeBalance = balance is int && balance > 0 ? balance : 0;
-    final migratedTotal = owned.fold<int>(
-      safeBalance,
-      (total, item) => total + (_versionOnePrices[item] ?? 0),
-    );
     return StarWallet.sanitized(
-      balance: safeBalance,
-      owned: owned,
+      balance: balance is int && balance > 0 ? balance : 0,
+      owned: _items(data['owned']),
       equipped: _items(data['equipped']),
-      totalEarned: version == 1
-          ? migratedTotal
-          : totalEarned is int && totalEarned >= 0
-          ? totalEarned
-          : null,
-      selectedPet: version >= 3
-          ? _pet(data['selectedPet']) ?? PetKind.mia
-          : PetKind.mia,
+      totalEarned: totalEarned is int && totalEarned >= 0 ? totalEarned : null,
+      selectedPet: _pet(data['selectedPet']) ?? PetKind.mia,
       ownedSeasonal: _seasonal(ownedSeasonalIds),
       equippedSeasonal: _seasonal(_ids(data['equippedSeasonal'])),
       unknownSeasonalIds: ownedSeasonalIds,

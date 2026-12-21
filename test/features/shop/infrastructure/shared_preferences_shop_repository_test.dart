@@ -61,76 +61,49 @@ void loadTests() {
 }
 
 void migrationTests() {
-  group('wallet migration', () {
-    test(
-      'version one reconstructs earned stars and version two keeps them',
-      () async {
-        final wallet = await loadRaw(
-          snapshot({
-            'schemaVersion': 1,
-            'balance': 2,
-            'owned': ['bow', 'hat'],
-            'equipped': ['hat'],
-          }),
-        );
-        expect(wallet.totalEarned, 13);
-        final store = FakePreferencesStore();
-        final repo = Repo(openStore: () async => store);
-        await repo.save(wallet);
-        final json =
-            jsonDecode(store.values[Repo.snapshotKey]! as String) as Map;
-        expect(json['schemaVersion'], Repo.schemaVersion);
-        expect(json['totalEarned'], 13);
-        expect((await repo.load()).totalEarned, 13);
-      },
-    );
+  test('stars of every earlier version start afresh', () async {
+    for (final version in [1, 2, 3, 4]) {
+      final store = FakePreferencesStore({
+        Repo.snapshotKey: snapshot({
+          'schemaVersion': version,
+          'balance': 12,
+          'totalEarned': 60,
+          'owned': ['bow', 'hat'],
+          'equipped': ['hat'],
+          'selectedPet': 'flocke',
+          'ownedSeasonal': ['tree'],
+          'equippedSeasonal': ['tree'],
+          'seasonYear': 2026,
+        }),
+      });
+      final repo = Repo(openStore: () async => store);
+      expect(await repo.load(), StarWallet.empty(), reason: 'v$version');
+      // Stars earned after the fresh start are kept again.
+      await repo.save(StarWallet(balance: 2));
+      expect(await repo.load(), StarWallet(balance: 2));
+    }
+  });
 
-    test('version one migration uses the original catalog prices', () async {
+  test('invalid totals recover without reducing the known balance', () async {
+    for (final total in [-1, 'bad', null]) {
       final wallet = await loadRaw(
         snapshot({
-          'schemaVersion': 1,
-          'balance': 2,
-          'owned': ['bow', 'scarf', 'hat', 'cushion', 'mouse'],
+          'schemaVersion': Repo.schemaVersion,
+          'balance': 4,
+          'totalEarned': total,
+          'owned': ['bow'],
         }),
       );
-      expect(wallet.totalEarned, 2 + 3 + 5 + 8 + 10 + 12);
-    });
-
-    test(
-      'version two preserves the recorded total across price changes',
-      () async {
-        final wallet = await loadRaw(
-          snapshot({
-            'schemaVersion': 2,
-            'balance': 2,
-            'totalEarned': 4,
-            'owned': ['hat'],
-            'equipped': <String>[],
-          }),
-        );
-        expect(wallet.totalEarned, 4);
-        expect(wallet.equip(KittyAccessory.hat).totalEarned, 4);
-        expect(wallet.earn(2).totalEarned, 6);
-      },
+      expect(wallet.totalEarned, 7);
+    }
+    final wallet = await loadRaw(
+      snapshot({
+        'schemaVersion': Repo.schemaVersion,
+        'balance': 4,
+        'totalEarned': 1,
+      }),
     );
-
-    test('invalid totals recover without reducing the known balance', () async {
-      for (final total in [-1, 'bad', null]) {
-        final wallet = await loadRaw(
-          snapshot({
-            'schemaVersion': 2,
-            'balance': 4,
-            'totalEarned': total,
-            'owned': ['bow'],
-          }),
-        );
-        expect(wallet.totalEarned, 7);
-      }
-      final wallet = await loadRaw(
-        snapshot({'schemaVersion': 2, 'balance': 4, 'totalEarned': 1}),
-      );
-      expect(wallet.totalEarned, 4);
-    });
+    expect(wallet.totalEarned, 4);
   });
 }
 
@@ -139,7 +112,7 @@ void _loadValidationTests() {
     for (final balance in [-3, 'x', 1.5, null]) {
       final wallet = await loadRaw(
         snapshot({
-          'schemaVersion': 1,
+          'schemaVersion': Repo.schemaVersion,
           'balance': balance,
           'owned': ['bow'],
           'equipped': <String>[],
@@ -152,7 +125,7 @@ void _loadValidationTests() {
   test('unknown, mistyped and duplicate items are ignored', () async {
     final wallet = await loadRaw(
       snapshot({
-        'schemaVersion': 1,
+        'schemaVersion': Repo.schemaVersion,
         'balance': 2,
         'owned': ['bow', 'dragon', 5, 'bow'],
         'equipped': 'scarf',
@@ -164,7 +137,7 @@ void _loadValidationTests() {
   test('equipped but not owned is dropped', () async {
     final wallet = await loadRaw(
       snapshot({
-        'schemaVersion': 1,
+        'schemaVersion': Repo.schemaVersion,
         'balance': 2,
         'owned': ['bow'],
         'equipped': ['bow', 'hat'],

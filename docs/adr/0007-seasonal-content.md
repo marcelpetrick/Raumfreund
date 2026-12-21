@@ -91,7 +91,9 @@ and a running session must not change when midnight crosses a season boundary.
   restart reconciles again from the unchanged stored data.
 - Schema 4 adds `ownedSeasonal`, `equippedSeasonal` (ids), `seasonYear` and
   `priorPet` (written only when set). Schemas 1–3 load without seasonal
-  content and keep all existing data (P02). A newer schema is still refused
+  content and keep all existing data (P02). Superseded 2026-12-21: schema 5
+  has the same fields, but the owner decided that everyone starts afresh, so
+  schemas 1–4 load an empty wallet. A newer schema is still refused
   and never overwritten.
 - Unknown owned ids are kept in `StarWallet.unknownSeasonalIds` and written
   back unchanged, so a purchase known to a later build of the same schema is

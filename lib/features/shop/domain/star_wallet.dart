@@ -173,7 +173,7 @@ final class StarWallet {
   /// Stars earned since the last reset, including those spent on items.
   ///
   /// When omitted on construction, the total is reconstructed from the
-  /// balance and item prices for migration from the original wallet format.
+  /// balance and item prices, which also repairs a malformed stored total.
   /// Purchases never change it, so spending stars on seasonal items cannot
   /// lower the level or lock Flocke again.
   final int totalEarned;

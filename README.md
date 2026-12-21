@@ -162,6 +162,9 @@ shared decorations. Bought items can be put on and taken off at any time. If
 the stars cannot be stored, the shop says so and keeps working in memory. Opening and closing the
 shop follows the same stop and no-auto-restart rule.
 
+Version 0.12.8 starts everyone afresh once: stars, levels, bought items and
+Flocke's unlock from earlier versions are gone, all other settings stay.
+
 Every five earned stars the companions gain a shared level. Spending stars does
 not lower it; the shop shows progress and unlocks a replayable dance at level 2.
 Quick-star test mode advances levels too. At level 3 (10 earned stars), Flocke

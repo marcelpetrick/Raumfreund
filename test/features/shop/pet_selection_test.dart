@@ -70,57 +70,44 @@ void _walletTests() {
 }
 
 void _persistenceTests() {
-  test('v1 and v2 migrate to Mia and preserve existing inventory', () {
-    for (final version in [1, 2]) {
-      final wallet = SharedPreferencesShopRepository.decode(
+  test(
+    'the selected pet is stored and invalid or locked values fall back to Mia',
+    () {
+      final selected = StarWallet(balance: 10).selectPet(PetKind.flocke);
+      final encoded = SharedPreferencesShopRepository.encode(selected);
+      expect(
+        encoded['schemaVersion'],
+        SharedPreferencesShopRepository.schemaVersion,
+      );
+      expect(encoded['selectedPet'], 'flocke');
+      expect(
+        SharedPreferencesShopRepository.decode(jsonEncode(encoded)),
+        selected,
+      );
+      for (final raw in [null, 'unknown', 42, true]) {
+        final repaired = SharedPreferencesShopRepository.decode(
+          jsonEncode({
+            'schemaVersion': SharedPreferencesShopRepository.schemaVersion,
+            'balance': 10,
+            'selectedPet': raw,
+          }),
+        );
+        expect(repaired.selectedPet, PetKind.mia);
+      }
+      final locked = SharedPreferencesShopRepository.decode(
         jsonEncode({
-          'schemaVersion': version,
-          'balance': 10,
-          'totalEarned': 20,
-          'owned': ['bow'],
-          'equipped': ['bow'],
+          'schemaVersion': SharedPreferencesShopRepository.schemaVersion,
+          'balance': 9,
+          'totalEarned': 9,
           'selectedPet': 'flocke',
         }),
       );
-      expect(wallet.selectedPet, PetKind.mia);
-      expect(wallet.balance, 10);
-      expect(wallet.owned, {KittyAccessory.bow});
-      expect(wallet.equipped, {KittyAccessory.bow});
-      expect(wallet.totalEarned, version == 1 ? 13 : 20);
-    }
-  });
-
-  test('v3 stores selected pet and sanitizes invalid or locked values', () {
-    final selected = StarWallet(balance: 10).selectPet(PetKind.flocke);
-    final encoded = SharedPreferencesShopRepository.encode(selected);
-    expect(
-      encoded['schemaVersion'],
-      SharedPreferencesShopRepository.schemaVersion,
-    );
-    expect(encoded['selectedPet'], 'flocke');
-    expect(
-      SharedPreferencesShopRepository.decode(jsonEncode(encoded)),
-      selected,
-    );
-    for (final raw in [null, 'unknown', 42, true]) {
-      final repaired = SharedPreferencesShopRepository.decode(
-        jsonEncode({'schemaVersion': 3, 'balance': 10, 'selectedPet': raw}),
-      );
-      expect(repaired.selectedPet, PetKind.mia);
-    }
-    final locked = SharedPreferencesShopRepository.decode(
-      jsonEncode({
-        'schemaVersion': 3,
-        'balance': 9,
-        'totalEarned': 9,
-        'selectedPet': 'flocke',
-      }),
-    );
-    expect(locked.selectedPet, PetKind.mia);
-  });
+      expect(locked.selectedPet, PetKind.mia);
+    },
+  );
 
   test(
-    'v3 round-trip writes selection atomically and future data is rejected',
+    'a round-trip writes selection atomically and future data is rejected',
     () async {
       final store = FakePreferencesStore();
       final repo = SharedPreferencesShopRepository(

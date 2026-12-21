@@ -31,7 +31,7 @@ worktrees with separate file scopes. Local `main` was fast-forwarded to
 | Winter edition: rules and persistence in one package, concepts and scene in another | see the next section | done, `bb0bbd7`; CI and Docker passed; published as [0.12.2](https://github.com/marcelpetrick/Raumfreund/releases/tag/debug-v0.12.2-build117) |
 | Owner request of 2026-12-21: crossing the other threshold must not restart the countdown | Coordinator, then review in a fresh context | done in 0.12.6; the full gate runs on the last commit of this batch |
 | Owner request: the shop offers only what fits the selected companion | Coordinator | done in 0.12.7 |
-| Owner request: all stars start afresh with this release | Coordinator | next |
+| Owner request: all stars start afresh with this release (stars, levels, items and unlocks) | Coordinator | done in 0.12.8, wallet schema 5; replaces winter acceptance P02 for stars |
 | Owner request: a real CC0 warning sound instead of the beep | Coordinator | next |
 | Repository-wide coverage gates, production signing, real-device checks | Owner decisions | open, see the maintenance deferrals once landed |
 

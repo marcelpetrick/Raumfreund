@@ -203,7 +203,7 @@ first frame; anything unreadable means German.
 `lib/features/shop/` follows the settings pattern: an immutable, always-valid
 `StarWallet` (balance, earned-star total, selected pet, owned and equipped items; typed `PurchaseResult`),
 a `ShopRepository` port, `SharedPreferencesShopRepository` (own `shop.`
-namespace, one JSON snapshot, schema version 4, per-field repair, corrupt
+namespace, one JSON snapshot, schema version 5, per-field repair, corrupt
 data loads an empty wallet) and `ShopController`, which applies
 changes immediately, saves them serialized and coalesced, and reports save
 failures in `saveFailed` instead of throwing. Unavailable or unreadable
@@ -237,17 +237,17 @@ were earned in memory, so a button never offers an operation the controller
 must refuse.
 
 Five earned stars raise the shared level by one, starting at level 1; purchases
-never reduce the stored earned-star total. Schema 1 wallets migrate using their
-balance and the original prices of the one-time owned items. The teacher reset
+never reduce the stored earned-star total. Wallets of
+schemas 1–4 load empty: with schema 5 everyone starts afresh (owner decision
+2026-12-21), and the first change replaces the old snapshot. The teacher reset
 clears levels along with the wallet. A live crossing after a successful load
-announces the new level on the monitor; loading, migration and reset do not
+announces the new level on the monitor; loading and reset do not
 emit an announcement. Stars earned while loading has failed are merged after
 recovery without a belated announcement; the resulting level is visible in
 the shop. The shop shows progress and offers a silent, replayable
 dance from level 2; reduced motion replaces movement with an acknowledgement.
 Flocke unlocks at level 3 (ten lifetime earned stars), without spending stars or
-automatically changing the selection. Wallet schemas 1 and 2 migrate to Mia;
-unknown or locked selections also fall back to Mia. Reset selects Mia. Both
+automatically changing the selection. Unknown or locked selections also fall back to Mia. Reset selects Mia. Both
 companions share levels, accessories and measurement behavior. Rudi, the
 December guest, shares levels and measurement behavior but wears only his own
 winter items; the accessories of the others stay equipped for them.
@@ -262,8 +262,7 @@ seasonal ownership permanently. It also holds the selection (reindeer,
 A load is reconciled before it is published: off season or for a stale year,
 the selection is cleared and the prior pet restored, and the cleanup is
 saved. Purchases, equipment and the free reindeer are validated in the
-wallet against the same snapshot. Schema 4 stores the new fields, migrates
-schemas 1–3 and keeps unknown owned seasonal ids.
+wallet against the same snapshot. The snapshot stores these fields and keeps unknown owned seasonal ids.
 
 Flocke's vector artwork uses matching blue eyes and a canine muzzle, paws and
 tail. Her shop dance adds a bounded dog-specific bounce, paw movement and tail

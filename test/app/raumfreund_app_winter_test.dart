@@ -225,7 +225,7 @@ void _robustnessTests() {
     tester,
   ) async {
     final device = _Device.raw({
-      'schemaVersion': 4,
+      'schemaVersion': Repo.schemaVersion,
       'balance': 5,
       'totalEarned': 30,
       'selectedPet': 'reindeer',
@@ -242,10 +242,10 @@ void _robustnessTests() {
     expect(json['balance'], 5);
   });
 
-  testWidgets('every older schema starts on both sides of the season (P02)', (
+  testWidgets('wallets of earlier versions start afresh, with Mia', (
     tester,
   ) async {
-    for (final version in [1, 2, 3]) {
+    for (final version in [1, 2, 3, 4]) {
       for (final date in [Winter.dec1, Winter.jan1]) {
         final snapshot = {
           'schemaVersion': version,
@@ -257,8 +257,9 @@ void _robustnessTests() {
         };
         final device = _Device.raw(snapshot);
         await device.start(tester, [date]);
-        expect(_shownStars(tester), 12);
-        expect(_shownPet(tester), version == 3 ? PetKind.flocke : PetKind.mia);
+        expect(_shownStars(tester), 0);
+        expect(_shownPet(tester), PetKind.mia);
+        // Merely starting the app writes nothing.
         expect(device.raw, jsonEncode(snapshot));
       }
     }

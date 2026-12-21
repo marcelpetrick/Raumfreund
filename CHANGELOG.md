@@ -125,3 +125,4 @@ these lines (see docs/releasing.md).
 * v0.12.5 updates Flutter to 3.50.3, Gradle to 9.9.4 and the pinned packages and tools to their newest stable releases
 * v0.12.6 fixes the alarm countdown: it keeps running when the room changes between yellow and red instead of starting over
 * v0.12.7 shows only the items of the selected companion in the star shop, plus the shared winter decorations in December
+* v0.12.8 starts the star shop afresh once: stars, levels, items and unlocks of earlier versions are reset, all other settings stay
