@@ -149,30 +149,68 @@ void phaseChangeTests() {
     late AlarmStateMachine machine;
     setUp(() => machine = defaultMachine());
 
-    test('yellow to red starts a new, backdated phase and timer', () {
-      feed(machine, yellow, fromMs: 0, toMs: 5000);
-      final pending = feed(machine, red, fromMs: 5100, toMs: 5400);
-      expect(pending.every((s) => s.zone == Zone.yellow), isTrue);
-      final red0 = machine.onSample(timestamp: ms(5500), levelDb: red);
-      expect(red0.zone, Zone.red);
-      expect(red0.phaseElapsed, ms(400));
-      expect(red0.alarmFiredInPhase, isFalse);
-      feed(machine, red, fromMs: 5600, toMs: 6100);
-      final snapshots = feed(machine, red, fromMs: 6200, toMs: 15000);
-      expect(fireCount(snapshots), 0);
-      expect(
-        machine.onSample(timestamp: ms(15100), levelDb: red).shouldFireAlarm,
-        isTrue,
+    for (final (name, first, second) in [
+      ('yellow to red', yellow, red),
+      ('red to yellow', red, yellow),
+    ]) {
+      test('$name keeps the countdown running', () {
+        feed(machine, first, fromMs: 0, toMs: 5000);
+        final rest = feed(machine, second, fromMs: 5100, toMs: 9900);
+        expect(rest.last.zone, second == red ? Zone.red : Zone.yellow);
+        for (final (i, snapshot) in rest.indexed) {
+          expect(snapshot.phaseElapsed, ms(5100 + 100 * i));
+          expect(snapshot.remainingUntilAlarm, ms(4900 - 100 * i));
+        }
+        expect(fireCount(rest), 0);
+        final at10 = machine.onSample(timestamp: ms(10000), levelDb: second);
+        expect(at10.shouldFireAlarm, isTrue);
+      });
+    }
+
+    test('three seconds of noise across both zones alarm at 3 s', () {
+      machine = AlarmStateMachine(
+        thresholds: Thresholds.defaults,
+        alarmDelay: const Duration(seconds: 3),
       );
+      feed(machine, green, fromMs: 0, toMs: 1000);
+      final noise = [
+        ...feed(machine, yellow, fromMs: 1100, toMs: 2500),
+        ...feed(machine, red, fromMs: 2600, toMs: 4100),
+      ];
+      expect(fireCount(noise), 1);
+      expect(noise.last.shouldFireAlarm, isTrue);
+      expect(noise.last.phaseElapsed, ms(3000));
     });
 
-    test('yellow ↔ red after an alarm gets a new fired flag', () {
-      final yellowRun = feed(machine, yellow, fromMs: 0, toMs: 10000);
-      expect(fireCount(yellowRun), 1);
-      final redRun = feed(machine, red, fromMs: 10100, toMs: 20100);
-      expect(fireCount(redRun), 1);
-      final backToYellow = feed(machine, yellow, fromMs: 20200, toMs: 30200);
-      expect(fireCount(backToYellow), 1);
+    test('changing zones many times never restarts the countdown', () {
+      var fired = 0;
+      for (var second = 0; second < 10; second += 2) {
+        final level = second % 4 == 0 ? yellow : red;
+        final from = second * 1000;
+        fired += fireCount(
+          feed(machine, level, fromMs: from, toMs: from + 1900),
+        );
+      }
+      expect(fired, 0);
+      final at10 = machine.onSample(timestamp: ms(10000), levelDb: red);
+      expect(at10.shouldFireAlarm, isTrue);
+    });
+
+    test('yellow ↔ red after an alarm does not alarm again', () {
+      expect(fireCount(feed(machine, yellow, fromMs: 0, toMs: 10000)), 1);
+      final redRun = feed(machine, red, fromMs: 10100, toMs: 25000);
+      expect(fireCount(redRun), 0);
+      expect(redRun.last.zone, Zone.red);
+      expect(redRun.last.alarmFiredInPhase, isTrue);
+      final yellowRun = feed(machine, yellow, fromMs: 25100, toMs: 40000);
+      expect(fireCount(yellowRun), 0);
+    });
+
+    test('a gap at a zone change still starts a new phase', () {
+      feed(machine, yellow, fromMs: 0, toMs: 9000);
+      final after = machine.onSample(timestamp: ms(10100), levelDb: red);
+      expect(after.phaseElapsed, Duration.zero);
+      expect(after.remainingUntilAlarm, ms(10000));
     });
 
     test('confirmed return to green resets time and fired flag', () {

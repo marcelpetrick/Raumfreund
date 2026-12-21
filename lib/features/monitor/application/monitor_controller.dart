@@ -445,8 +445,9 @@ final class MonitorController extends ChangeNotifier {
     if (snapshot.shouldFireAlarm) unawaited(_playAlarm(session));
   }
 
-  /// "Mia is away" latch: she leaves when the alarm of a confirmed red
-  /// phase fires and stays away (also in yellow, and across the reset after
+  /// "Mia is away" latch: she leaves once the alarm has fired and the room is
+  /// red (at the alarm, or when a room that alarmed silently in yellow turns
+  /// red later) and stays away (also in yellow, and across the reset after
   /// the own alarm tone) until green is confirmed *and settled*: after the
   /// post-tone reset the first sample is adopted immediately, and a single
   /// green sample must not bring her back. Stop, reset and errors clear the

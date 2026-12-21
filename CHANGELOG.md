@@ -123,3 +123,4 @@ these lines (see docs/releasing.md).
 * v0.12.3 fixes a leaked level subscription when a measurement is stopped at the very moment it starts
 * v0.12.4 raises the coverage gates to 99 % of lines and branches for the app, the Python tooling and the function-length checker
 * v0.12.5 updates Flutter to 3.50.3, Gradle to 9.9.4 and the pinned packages and tools to their newest stable releases
+* v0.12.6 fixes the alarm countdown: it keeps running when the room changes between yellow and red instead of starting over

@@ -154,8 +154,9 @@ The snapshot also exposes the alarm's evidence rule (a usable release window
 and the start of a new zone run), so quiet stars are earned only from readings
 dense enough for an alarm.
 
-A phase starts at the first sample of the loud run that led to its confirmed
-zone. Dips inside the phase count, a quiet tail does not, and the alarm fires
+One phase covers yellow and red: it starts at the first sample of the loud run
+that led to the first confirmed loud zone, and a change between yellow and red
+keeps its countdown. Dips inside the phase count, a quiet tail does not, and the alarm fires
 only on a loud sample once the configured delay (3–60 s, default 10 s) has
 passed, at most once per phase. Because the end of the alarm output resets
 the machine, a room that stays loud alarms again after another delay; with
@@ -168,7 +169,7 @@ While the app's own tone/vibration is active, readings are dropped entirely:
 they neither advance the alarm nor reach the gauge, timeline or stars.
 Completion resets continuity, and a new phase can begin only on a later valid
 sample. This keeps the alarm from retriggering on its own sound. The selected
-companion leaves when a red phase alarms and returns on settled green, or when
+companion leaves once the alarm has fired and the room is red, and returns on settled green, or when
 the measurement ends.
 
 ## Settings and persistence

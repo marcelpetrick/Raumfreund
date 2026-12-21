@@ -33,9 +33,10 @@ quiet room with occasional clicks (one in eight samples) becomes green. The
 first sample after start, reset or a gap over one second is adopted immediately
 and held for one second.
 
-A yellow or red phase is measured from the first sample of the contiguous loud
-run that led to its confirmation to the latest sample that is still at least
-as loud as the phase's zone. Pauses between loud samples count (a classroom
+One noise phase covers yellow and red: once the room is too loud, the countdown
+keeps running when the other threshold is crossed (owner decision 2026-12-21).
+The phase is measured from the first sample of the contiguous loud run that led
+to its confirmation to the latest yellow or red sample. Pauses between loud samples count (a classroom
 with a shout every few seconds is loud), but a quiet tail does not: 8 s of
 shouting followed by silence never alarms (default delay). The alarm fires only on a loud
 sample, at least the configured alarm delay after the phase start (Settings,
@@ -52,7 +53,7 @@ alarm decision (ADR 0004). If readings stop altogether, or only digital
 silence at the -100 dBFS floor arrives (a muted microphone), for 3 s (5 s
 right after the start), the measurement ends with
 the headline "Keine Messwerte" and an explanation instead of keeping the last zone on screen; the own alarm
-tone pauses this check (ADR 0003). Confirmed green, a confirmed zone change, a gap
+tone pauses this check (ADR 0003). Confirmed green, a gap
 over one second, session stop or the end of the app's own alarm output
 starts a new phase. Each phase alarms at most once. With sound or vibration
 on, the output ends the phase, so a room that stays loud gets the alarm
@@ -61,7 +62,7 @@ only shown and stays shown for the rest of that phase. While the alarm tone
 plays, readings are ignored:
 the displayed zone stays frozen and gauge and timeline do not show the tone.
 
-When the alarm of a red phase fires, the selected companion walks away. The
+Once the alarm has fired and the room is red, the selected companion walks away. The
 companion stays away, even if
 the room drops to yellow, until green is settled (confirmed by the hysteresis,
 or, right after the alarm tone, backed by at least 1.5 s with less than 15 %

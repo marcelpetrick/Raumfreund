@@ -11,8 +11,7 @@
 /// * Only *valid* samples (finite, see `Calibration.estimate`) are fed in.
 ///   Time is measured exclusively between samples: the start of a phase is
 ///   the timestamp of its first valid sample, and the elapsed phase time is
-///   `latest sample in the phase's zone - first sample` (raw zone >= the
-///   phase zone). Dips between such samples count; a quiet tail after the
+///   `latest loud sample (yellow or red) - first sample`. Dips between such samples count; a quiet tail after the
 ///   last one does not. No time is counted without samples.
 /// * Phases follow the *confirmed* zone of a [ZoneDebouncer] (ADR 0004),
 ///   not the raw per-sample zone: fast attack (a zone is entered when it
@@ -20,23 +19,23 @@
 ///   slow release (it is left when it covers less than 15 % of the last
 ///   3 s). Pauses and dips while the zone holds neither change the zone nor
 ///   restart the phase.
-/// * The phase of a newly confirmed zone starts at the first sample of the
-///   contiguous loud run that led to the confirmation (never at a sample
-///   below that zone). The alarm therefore never fires before
-///   [AlarmStateMachine.alarmDelay] of such samples; after confirmation,
-///   dips are tolerated by the hysteresis.
+/// * One phase covers the whole noise zone, yellow and red (owner decision
+///   2026-12-21): it starts at the first sample of the contiguous loud run
+///   that led to the first confirmed loud zone (never at a green sample). The
+///   alarm therefore never fires before [AlarmStateMachine.alarmDelay] of
+///   such samples; after confirmation, dips are tolerated by the hysteresis.
 /// * Two consecutive valid samples more than [AlarmStateMachine.maxGap]
 ///   (default 1 s) apart break continuity; the later sample is adopted
 ///   immediately as the confirmed zone and starts a new phase. A gap of
 ///   exactly `maxGap` is still continuous. The same holds for the first
 ///   sample after construction or [AlarmStateMachine.reset].
-/// * The alarm fires once per yellow/red phase when the elapsed phase time
+/// * The alarm fires once per phase when the elapsed phase time
 ///   reaches [AlarmStateMachine.alarmDelay] (default 10 s): never earlier,
-///   only on a sample in the phase's zone, and only while the debouncer's
+///   only on a loud sample, and only while the debouncer's
 ///   release window is usable ([ZoneDecision.usable]); otherwise with the
 ///   first such sample at or after 10 s.
 /// * Confirmed green resets the phase and the fired flag. A confirmed
-///   yellow ↔ red change starts a new phase with a new fired flag.
+///   yellow ↔ red change keeps both: the countdown runs on.
 ///
 /// Own alarm tone: the tone can reach the microphone and would otherwise keep
 /// the room "loud". Between [AlarmStateMachine.onAlarmOutputStarted] and
@@ -204,6 +203,7 @@ final class AlarmStateMachine {
     }
     final raw = thresholds.classify(levelDb);
     final decision = _debouncer.onSample(timestamp: timestamp, zone: raw);
+    final wasLoud = _phaseStart != null;
     _zone = decision.zone;
     _settled = decision.settled;
     _signalThin = decision.signalThin;
@@ -215,19 +215,19 @@ final class AlarmStateMachine {
       _fired = false;
       return _snapshot = _build(shouldFire: false);
     }
-    if (decision.started || _phaseStart == null) {
-      // Start of the loud run that led to the confirmation.
-      _phaseStart = decision.since;
+    if (!wasLoud || decision.runStarted) {
+      // Start of the loud run that led to the confirmation. A change between
+      // yellow and red keeps the phase: the room has been too loud all along.
+      _phaseStart = decision.loudSince ?? decision.since;
       _lastLoud = null;
       _fired = false;
     }
-    // Only samples in the phase's zone advance it: dips between them count,
-    // a quiet tail after the last of them does not.
-    final inZone = raw.index >= decision.zone.index;
-    if (inZone) _lastLoud = timestamp;
+    // Only loud samples advance the phase: dips between them count, a quiet
+    // tail after the last of them does not.
+    final loud = raw != Zone.green;
+    if (loud) _lastLoud = timestamp;
     final elapsed = _elapsed();
-    final fireNow =
-        !_fired && inZone && decision.usable && elapsed >= alarmDelay;
+    final fireNow = !_fired && loud && decision.usable && elapsed >= alarmDelay;
     if (fireNow) _fired = true;
     return _snapshot = _build(shouldFire: fireNow);
   }

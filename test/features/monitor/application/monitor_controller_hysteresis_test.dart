@@ -92,6 +92,26 @@ void kittyTests() {
       expect(h.state.kittyAway, isFalse);
     });
 
+    test(
+      'leaves when a room that alarmed silently in yellow turns red',
+      () async {
+        final h = MonitorHarness(
+          settings: AppSettings.defaults.copyWith(
+            alarmSoundEnabled: false,
+            vibrationEnabled: false,
+          ),
+        );
+        await h.controller.start();
+        h.readings(yellowDbfs, 101);
+        expect(h.state.alarmFiredInPhase, isTrue);
+        expect(h.state.kittyAway, isFalse);
+        h.readings(redDbfs, 10);
+        expect(h.state.zone, Zone.red);
+        expect(h.state.alarmFiredInPhase, isTrue);
+        expect(h.state.kittyAway, isTrue);
+      },
+    );
+
     test('leaves at the red alarm and stays away after the tone', () async {
       final h = await redAlarm();
       expect(h.state.kittyAway, isTrue);

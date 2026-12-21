@@ -86,6 +86,8 @@ final class ZoneDecision {
     required this.started,
     required this.settled,
     required this.usable,
+    required this.runStarted,
+    this.loudSince,
     this.signalThin = false,
   });
 
@@ -98,6 +100,16 @@ final class ZoneDecision {
   /// True if this sample began a new confirmed zone (run start or a
   /// confirmed change). Consumers restart their phase then.
   final bool started;
+
+  /// True if this sample began a new run (first sample, gap, or too sparse
+  /// samples), so nothing before it is connected to it. A confirmed zone
+  /// change inside a run is [started] without being [runStarted].
+  final bool runStarted;
+
+  /// First sample of the current contiguous raw run at yellow or above, null
+  /// if this sample is green. A noise phase that begins here includes yellow
+  /// samples before a direct step to red.
+  final Duration? loudSince;
 
   /// Whether [zone] is backed by the windows: always after a confirmed
   /// change; for an immediately adopted zone only once a usable release
@@ -403,7 +415,7 @@ final class ZoneDebouncer {
     _trackRuns(zone, timestamp);
     _confirmed = zone;
     _since = timestamp;
-    return _decision(started: true);
+    return _decision(started: true, runStarted: true);
   }
 
   void _trackRuns(Zone zone, Duration t) {
@@ -449,12 +461,15 @@ final class ZoneDebouncer {
     return _decision(started: true);
   }
 
-  ZoneDecision _decision({required bool started}) => ZoneDecision(
-    zone: _confirmed!,
-    since: _since!,
-    started: started,
-    settled: _settled,
-    usable: _usable,
-    signalThin: _density.thin,
-  );
+  ZoneDecision _decision({required bool started, bool runStarted = false}) =>
+      ZoneDecision(
+        zone: _confirmed!,
+        since: _since!,
+        started: started,
+        settled: _settled,
+        usable: _usable,
+        runStarted: runStarted,
+        loudSince: _atLeastYellowSince,
+        signalThin: _density.thin,
+      );
 }

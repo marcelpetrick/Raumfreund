@@ -95,10 +95,10 @@ watches for their absence:
   start, reset or a gap is adopted immediately and held for one second.
 - The phase start is the monotonic timestamp of the first sample of the
   contiguous loud run that led to the confirmation (after a reset or gap:
-  the adopted sample). No sample between phase start and confirmation is
-  below the phase's zone.
+  the adopted sample). One phase covers yellow and red; no sample between
+  phase start and confirmation is green.
 - The phase time is measured from the phase start to the latest sample whose
-  raw zone is at least the phase's zone: dips between such samples count, a
+  raw zone is yellow or red: dips between such samples count, a
   quiet tail after the last one does not. The alarm fires only on such a
   sample, once the phase time reaches the configured alarm delay (default
   10.0 seconds), and only while the
@@ -113,8 +113,9 @@ watches for their absence:
   The machine itself still rejects a delay shorter than the hysteresis window
   (1 s); the 3 s lower bound keeps a margin above it and avoids a nervous
   alarm, the 60 s upper bound keeps the feedback connected to its cause.
-- A confirmed yellow-to-red or red-to-yellow transition creates a new phase
-  and timer.
+- A confirmed yellow-to-red or red-to-yellow transition keeps the phase, its
+  timer and its fired flag (owner decision 2026-12-21; before, each change
+  restarted the countdown, so a room getting louder was warned later).
 - Confirmed green, stop, background, error or a sample gap greater than one
   second resets the phase. Pauses while the zone holds do not. Time with no valid samples is
   never accumulated.
@@ -133,7 +134,7 @@ watches for their absence:
   keep readings ignored and the no-reading watchdog paused for every later
   session, showing "measuring" with no zone indefinitely.
 
-Mia (the kitty) walks away when the alarm of a confirmed red phase fires.
+Mia (the kitty) walks away once the alarm has fired and the room is red.
 The controller latches this as `MonitorState.kittyAway`: it survives the
 reset after the alarm tone and a drop to yellow, and clears on *settled*
 green (a confirmed change, or an adopted green backed by a full window),

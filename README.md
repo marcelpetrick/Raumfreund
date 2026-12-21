@@ -97,8 +97,8 @@ build.
   ([ADR 0007](docs/adr/0007-seasonal-content.md)).
 - Zone hysteresis: peaks switch the light quickly, but it cools down slowly,
   so the colour does not flicker at a threshold and the text does not jump.
-- Configurable alarm delay (3–60 s, default 10 s): the alarm never comes
-  before the delay and is protected against retriggering on the app's own
+- Configurable alarm delay (3–60 s, default 10 s): the countdown runs through
+  yellow and red alike, the alarm never comes before the delay and is protected against retriggering on the app's own
   sound. Each alarm with sound or vibration starts the count over, so a room
   that stays loud gets it again after another delay; with both off it is only
   shown, once per loud phase

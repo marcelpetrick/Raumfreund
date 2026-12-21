@@ -29,6 +29,10 @@ worktrees with separate file scopes. Local `main` was fast-forwarded to
 | Review findings 7, 8, 12, 13, 14, 20 (release tooling) | Subagent, then review in a fresh context | done, `138e274`; five review defects fixed; published as 0.12.2 |
 | Review findings 3, 11, 17, 19 and issue #21 (settings, permission, labels) | Subagent | in progress; finding 18 is fixed with the winter edition |
 | Winter edition: rules and persistence in one package, concepts and scene in another | see the next section | done, `bb0bbd7`; CI and Docker passed; published as [0.12.2](https://github.com/marcelpetrick/Raumfreund/releases/tag/debug-v0.12.2-build117) |
+| Owner request of 2026-12-21: crossing the other threshold must not restart the countdown | Coordinator, then review in a fresh context | done in 0.12.6; the full gate runs on the last commit of this batch |
+| Owner request: the shop offers only what fits the selected companion | Coordinator | next |
+| Owner request: all stars start afresh with this release | Coordinator | next |
+| Owner request: a real CC0 warning sound instead of the beep | Coordinator | next |
 | Repository-wide coverage gates, production signing, real-device checks | Owner decisions | open, see the maintenance deferrals once landed |
 
 ## Active: winter edition and working rules (2026-12-08)

@@ -142,12 +142,13 @@ void patternTests() {
       expect(fireCount(run), 0);
     });
 
-    test('P5: red, 0.9 s green, steady yellow from 2.9 s → alarm 12.9 s', () {
+    test('P5: red, 0.9 s green, steady yellow from 2.9 s → alarm 10 s', () {
       feed(machine, red, fromMs: 0, toMs: 2000);
       feed(machine, green, fromMs: 2100, toMs: 2800);
       final run = feed(machine, yellow, fromMs: 2900, toMs: 14000);
       expect(fireCount(run), 1);
-      expect(firedAtMs(run, 2900), 12900);
+      // Yellow continues the noise phase that began with the red samples.
+      expect(firedAtMs(run, 2900), 10000);
     });
   });
 }
@@ -157,14 +158,14 @@ void flickerTests() {
     late AlarmStateMachine machine;
     setUp(() => machine = defaultMachine());
 
-    test('yellow/red flicker from green → red, alarm 10 s after its run', () {
+    test('yellow/red flicker from green → red, alarm 10 s after its start', () {
       feed(machine, green, fromMs: 0, toMs: 1000);
       final run = cycle(machine, [yellow, red], fromMs: 1100, toMs: 20000);
       final confirmedAt = run.indexWhere((s) => s.zone == Zone.red);
-      final runStartMs = 1100 + 100 * confirmedAt; // single red sample
-      expect(run[confirmedAt].phaseElapsed, Duration.zero);
+      // The first yellow sample started the noise phase, not the red one.
+      expect(run[confirmedAt].phaseElapsed, ms(100 * confirmedAt));
       expect(run.skip(confirmedAt).every((s) => s.zone == Zone.red), isTrue);
-      expect(firedAtMs(run, 1100), runStartMs + 10000);
+      expect(firedAtMs(run, 1100), 11100);
     });
 
     test('confirmed red + yellow/red flicker stays red, alarms at 10 s', () {
@@ -220,14 +221,14 @@ void dipTests() {
       expect(firedAtMs(again, 7700), 17700);
     });
 
-    test('steady yellow after red: yellow phase from the first yellow', () {
+    test('steady yellow after red continues the phase without a new alarm', () {
       feed(machine, red, fromMs: 0, toMs: 12000);
       final run = feed(machine, yellow, fromMs: 12100, toMs: 25000);
       expect(run[24].zone, Zone.red);
       expect(run[25].zone, Zone.yellow); // t = 14600
-      expect(run[25].phaseElapsed, ms(2500));
-      expect(run[25].alarmFiredInPhase, isFalse);
-      expect(firedAtMs(run, 12100), 22100);
+      expect(run[25].phaseElapsed, ms(14600));
+      expect(run[25].alarmFiredInPhase, isTrue);
+      expect(fireCount(run), 0);
     });
 
     test('red phase survives a 0.8 s stall with one green sample', () {

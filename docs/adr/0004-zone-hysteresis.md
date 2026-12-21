@@ -9,6 +9,8 @@ Copyright (C) 2026 Marcel Petrick <mail@marcelpetrick.it>
   before release
 - Date: 2026-10-04
 - Amends: [ADR 0003](0003-alarm-and-lifecycle-semantics.md) alarm rules
+- Amended 2026-12-21 (owner decision): yellow and red form one noise phase.
+  Crossing the other threshold no longer restarts the countdown.
 
 ## Context
 
@@ -54,13 +56,18 @@ sliding windows:
 - The first sample after start, reset or a gap (more than 1 s, or a timestamp
   going backwards) is adopted immediately and held for 1 s (no decisions
   before).
-- Phase start of a newly confirmed zone Z: the first sample of the current
+- One alarm phase covers yellow and red. It starts when a loud zone is
+  confirmed after green, a gap or a reset, at the first sample of the
+  contiguous yellow-or-red run (`ZoneDecision.loudSince`), and ends with
+  confirmed green, a gap or a reset. A yellow ↔ red change keeps its time and
+  fired flag.
+- Start of a newly confirmed zone Z itself (`ZoneDecision.since`): the first sample of the current
   contiguous run of raw samples in Z's range (`>= Z` going up; yellow going
   down from red). Because the confirming sample itself must be in that range,
-  every sample from phase start to confirmation is `>= Z`, and the alarm can
-  never fire before `alarmDelay` of such samples.
-- Phase time runs from the phase start to the latest sample whose raw zone is
-  `>= Z`; the alarm fires only on such a sample. Dips inside the phase count,
+  every sample from that start to confirmation is `>= Z`, and the alarm can
+  never fire before `alarmDelay` of loud samples.
+- Phase time runs from the phase start to the latest yellow or red sample;
+  the alarm fires only on such a sample. Dips inside the phase count,
   a quiet tail does not (8 s of red followed by silence never alarms).
 - Thin data: if the release window stays less than half covered for more than
   `releaseTime` while samples continue (e.g. one sample per second, each
@@ -113,8 +120,8 @@ sliding windows:
 - `AlarmSnapshot.zone` is the confirmed zone; the controller uses it for the UI
   and quiet stars. While the own alarm tone plays, the controller ignores
   readings completely (no gauge, timeline or star update).
-- Mia: `MonitorState.kittyAway` is set when the alarm of a confirmed red phase
-  fires and cleared on *settled* green, stop, reset or error. A confirmed
+- Mia: `MonitorState.kittyAway` is set once the alarm of the phase has fired
+  and the zone is red, and cleared on *settled* green, stop, reset or error. A confirmed
   change is settled; an adopted zone (after the reset that follows the alarm
   tone, or after a gap) settles once a usable release window shows it as the
   highest holding zone. A single green sample after the tone cannot bring Mia
@@ -134,8 +141,10 @@ accordingly.
 | Red 0.8 s / green 0.2 s | red, alarm 10 s after the red run start |
 | Green/yellow alternating per sample | yellow; yellow alarm |
 | Confirmed yellow, 7 green : 1 red | green after about 2.8 s, never red |
-| Red, 0.9 s green, steady yellow from 2.9 s | alarm not before 12.9 s |
-| Yellow/red flicker from green | red |
+| Red, 0.9 s green, steady yellow from 2.9 s | alarm at 10 s after the first red sample |
+| Yellow for 1.5 s, then red, delay 3 s | alarm 3 s after the first yellow sample |
+| Alarm in yellow, both outputs off, then red | no second alarm; the companion leaves |
+| Yellow/red flicker from green | red; alarm 10 s after the first loud sample |
 | Confirmed red, yellow/red flicker | stays red, one alarm at 10 s |
 | Confirmed yellow, 1 red : 2 yellow | stays yellow, yellow alarm at 10 s |
 | 0.6 s stall + one red sample | stays green |
