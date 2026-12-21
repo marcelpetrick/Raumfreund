@@ -286,10 +286,10 @@ Liefere Repository bzw. vollständiges Archiv, kurze Funktionsübersicht, konkre
 
 Diese URLs sind Quellen für die Umsetzung; die tatsächlich aktuellen Versionen sind beim Start erneut zu prüfen.
 
-- Flutter SDK und mitgelieferte Dart-Version: https://docs.flutter.dev/install/archive
-- Flutter aktualisieren: https://docs.flutter.dev/install/upgrade
-- Dart-Analyse: https://dart.dev/tools/analysis
-- Dart-Lintregeln: https://dart.dev/tools/linter-rules
-- GitHub Actions sicher einsetzen: https://docs.github.com/en/actions/reference/security/secure-use
-- Android AudioRecord: https://developer.android.com/reference/android/media/AudioRecord
-- Aktuelle Android-Ziel-API-Vorgaben: https://developer.android.com/google/play/requirements/target-sdk
+- Flutter SDK und mitgelieferte Dart-Version: <https://docs.flutter.dev/install/archive>
+- Flutter aktualisieren: <https://docs.flutter.dev/install/upgrade>
+- Dart-Analyse: <https://dart.dev/tools/analysis>
+- Dart-Lintregeln: <https://dart.dev/tools/linter-rules>
+- GitHub Actions sicher einsetzen: <https://docs.github.com/en/actions/reference/security/secure-use>
+- Android AudioRecord: <https://developer.android.com/reference/android/media/AudioRecord>
+- Aktuelle Android-Ziel-API-Vorgaben: <https://developer.android.com/google/play/requirements/target-sdk>

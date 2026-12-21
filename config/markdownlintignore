@@ -2,6 +2,5 @@
 **/build/**
 **/.dart_tool/**
 **/node_modules/**
-docs/vision.md
 # Preserve the owner's winter requirements verbatim as the source specification.
 docs/christmas-winter-edition-requirements.md

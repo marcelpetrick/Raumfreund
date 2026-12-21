@@ -12,21 +12,22 @@ versioned with `tool/bump_version.sh`, after a green `./localPipeline.sh`.
 
 ## Active: maintenance continuation and open work (2026-12-21)
 
-Owner instruction: run the repository maintenance first, without mutation
-testing and without Docker, then finish the remaining work and check for
-leftover tasks. At most two subagents run at the same time, in isolated
+Owner instruction, final order of 2026-12-21: the winter edition comes
+first, starting with its design. Everything else is secondary. Skip mutation
+testing and Docker. Publish a debug release before 2026-12-22 07:10. At most two subagents run at the same time, in isolated
 worktrees with separate file scopes. Local `main` was fast-forwarded to
 `1073715` and the uncommitted dependency refresh reconciled with it.
 
 | Work | Owner | Status |
 | --- | --- | --- |
-| Land the dependency refresh, working rules and raw winter requirements | Coordinator | in progress, local gate without the Docker step |
-| Land the prepared Markdown, Mermaid and coverage test fixes of 2026-12-09 | Coordinator | next |
-| Update to releases published after 2026-12-08 | Coordinator and owner | needs downloads: Flutter 3.50.3, Gradle 9.9.4, uv 0.14.0, OSV-Scanner 2.8.0 |
+| Land the dependency refresh, working rules and raw winter requirements | Coordinator | done: `ca2ac5c`, `9a3cd1d`, `dca4f61`. Full gate without Docker passed (715 tests, 99.75 % lines) |
+| Land the prepared Markdown and Mermaid fixes of 2026-12-09 and the [deferrals register](maintenance-deferrals.md) | Coordinator | done in this update |
+| Enforce 99 % line and branch coverage where it can be measured | Subagent, then review in a fresh context | paused, work kept |
+| Update to releases published after 2026-12-08 | Coordinator and owner | approved by the owner, gate running: Flutter 3.50.3, Gradle 9.9.4, uv 0.14.0, OSV-Scanner 2.8.0 |
 | Review findings 4, 5, 15, 16 (monitor and timeline) | Subagent, then review in a fresh context | in progress |
-| Review findings 7, 8, 12, 13, 14, 20 (release tooling) | Subagent, then review in a fresh context | in progress |
+| Review findings 7, 8, 12, 13, 14, 20 (release tooling) | Subagent, then review in a fresh context | queued |
 | Review findings 3, 11, 17, 18, 19 and issue #21 (settings, permission, labels) | Subagent | queued |
-| Winter edition | see the next section | after the findings |
+| Winter edition: rules and persistence in one package, concepts and scene in another | see the next section | in progress, first priority |
 | Repository-wide coverage gates, production signing, real-device checks | Owner decisions | open, see the maintenance deferrals once landed |
 
 ## Active: winter edition and working rules (2026-12-08)

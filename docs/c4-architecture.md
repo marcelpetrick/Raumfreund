@@ -124,7 +124,7 @@ sequenceDiagram
     participant Rules as Dart domain
     User->>UI: Start measurement
     UI->>Controller: start
-    Controller->>Host: Check permission; request if needed
+    Controller->>Host: Check permission and request it if needed
     Host-->>Controller: Permission result
     alt Granted, current session and foreground
         Controller->>Host: Start levels with session ID
@@ -136,7 +136,7 @@ sequenceDiagram
             Controller-->>UI: Updated monitor state
         end
     else Denied, stale or not foreground
-        Controller-->>UI: Appropriate state; no recording start
+        Controller-->>UI: Show the current state without recording
     end
     User->>UI: Stop or open another page
     UI->>Controller: Stop and await cleanup
