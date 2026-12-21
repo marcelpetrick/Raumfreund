@@ -116,3 +116,4 @@ these lines (see docs/releasing.md).
 * v0.11.6 Record requirement, evidence and commit message rules.
 * v0.11.7 Preserve the winter edition requirements as supplied.
 * v0.11.8 Repair Markdown and Mermaid rendering and record maintenance deferrals.
+* v0.11.9 Add the reindeer design concepts and select the fawn.

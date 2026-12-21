@@ -42,13 +42,13 @@ Google Play remains deferred.
 | --- | --- | --- |
 | Reconcile the supplied instructions with project rules and record the queue | Coordinator | first, in this update |
 | Complete the existing dependency refresh and verify it | Coordinator and agents | in progress |
-| Commit the raw winter requirements without edits | Coordinator | first winter commit |
+| Commit the raw winter requirements without edits | Coordinator | done, `dca4f61` |
 | Challenge and record the implementation and acceptance plan | Coordinator and reviewer | after raw commit |
-| Generate, review and save three labeled concept options | Design and review agents | after planning |
-| Select the final reindeer appearance | Owner | after concepts are available |
-| Implement date, wallet and catalog rules with tests | Domain agent | independent of design choice |
-| Integrate the seasonal shop, translations and scene controls | UI agent | independent of final art |
-| Implement approved reindeer and winter rendering | Art agent | final character depends on selection |
+| Generate, review and save three labeled concept options | Coordinator | done, see the [concept sheets](design/reindeer/README.md) |
+| Select the final reindeer appearance | Owner | done 2026-12-21: option B, Kitz |
+| Implement date, wallet and catalog rules with tests | Domain agent | in progress |
+| Integrate the seasonal shop, translations and scene controls | Coordinator | in progress |
+| Implement approved reindeer and winter rendering | Coordinator | in progress |
 | Measure strict gates, review, bump minor and verify combined build | Coordinator and reviewers | after integration |
 | Check seasonal visuals, accessibility and performance on hardware | Owner | open |
 
