@@ -126,3 +126,4 @@ these lines (see docs/releasing.md).
 * v0.12.6 fixes the alarm countdown: it keeps running when the room changes between yellow and red instead of starting over
 * v0.12.7 shows only the items of the selected companion in the star shop, plus the shared winter decorations in December
 * v0.12.8 starts the star shop afresh once: stars, levels, items and unlocks of earlier versions are reset, all other settings stay
+* v0.13.0 replaces the alarm beep with a sound children understand: a short whistle, then a hushing "sch-sch-schhh"

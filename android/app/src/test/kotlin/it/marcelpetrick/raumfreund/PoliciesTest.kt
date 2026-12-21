@@ -8,6 +8,9 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
 
 class PermissionPolicyTest {
     @Test
@@ -52,7 +55,17 @@ class AlarmDurationPolicyTest {
 
     @Test
     fun `tone waits for tone plus output latency`() {
-        assertEquals(500L, AlarmDurationPolicy.completionDelayMs(sound = true, vibrate = false))
+        assertEquals(1300L, AlarmDurationPolicy.completionDelayMs(sound = true, vibrate = false))
+    }
+
+    @Test
+    fun `the microphone stays ignored for the whole alarm sound`() {
+        // The granule position in the header of the last Ogg page is the length in samples (48 kHz).
+        val bytes = File("src/main/res/raw/alarm_too_loud.ogg").readBytes()
+        val lastPage = String(bytes, Charsets.ISO_8859_1).lastIndexOf("OggS")
+        val samples = ByteBuffer.wrap(bytes, lastPage + 6, 8).order(ByteOrder.LITTLE_ENDIAN).long
+        val lengthMs = samples / 48
+        assertEquals(true, lengthMs in (AlarmDurationPolicy.TONE_MS - 100)..AlarmDurationPolicy.TONE_MS)
     }
 
     @Test
@@ -72,7 +85,7 @@ class AlarmDurationPolicyTest {
 
     @Test
     fun `both wait for the longer output`() {
-        assertEquals(1140L, AlarmDurationPolicy.completionDelayMs(sound = true, vibrate = true))
+        assertEquals(1300L, AlarmDurationPolicy.completionDelayMs(sound = true, vibrate = true))
     }
 }
 

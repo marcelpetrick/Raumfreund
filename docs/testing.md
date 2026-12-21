@@ -89,7 +89,11 @@ or a mocking library, none of which the project uses), the one-line entry point
 `dart test` reports only `lib/`), and the shell scripts, for which no tool
 measures branches reliably.
 
-## Checking the alarm vibration on a device
+## Checking the alarm sound and vibration on a device
+
+The sound is a short whistle and a hushing "sch-sch-schhh" (about 1.2 s) on
+the phone's alarm volume, so it plays in silent mode too. Listen once in a
+noisy room: the hush must stay audible, and the whistle must not startle.
 
 The alarm vibrates in three pulses (about 1.1 s) with alarm usage, so it
 follows the phone's alarm-vibration setting, also in silent mode.

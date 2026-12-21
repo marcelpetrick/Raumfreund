@@ -284,6 +284,18 @@ None of these are linked into or redistributed inside the APK. Their licenses
 are listed for completeness; per-tool license verification for the
 lint/security tooling is an open point.
 
+## Alarm sound
+
+`android/app/src/main/res/raw/alarm_too_loud.ogg` is cut and mixed by
+`tool/build_alarm_sound.sh` from two recordings by Joseph Sardin, released
+under CC0 1.0 (public domain, no attribution required) and downloaded on
+2026-12-21:
+
+| Part | Source | SHA-256 of the FLAC file |
+| --- | --- | --- |
+| whistle | [Plastic Whistle #1](https://bigsoundbank.com/plastic-whistle-s1017.html) | `90e5a14ae2ab860a003f533a04a5e044b132c22cc60fdc1f329854d8e7fcf9f3` |
+| hush | [Hush, long man](https://bigsoundbank.com/hush-long-man-s1077.html) | `30b20c9eeccee94d2b18c30b5ef75ae44ac75bf914cac6bb4e8722e1d3982e7b` |
+
 ## How the app shows licenses to users
 
 The About page (`lib/features/about/presentation/about_page.dart`) shows the

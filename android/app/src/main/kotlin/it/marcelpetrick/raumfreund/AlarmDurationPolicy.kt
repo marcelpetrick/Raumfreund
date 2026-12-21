@@ -7,8 +7,8 @@ import kotlin.math.max
 
 /** Durations of the alarm output and when `playAlarm` may answer. */
 object AlarmDurationPolicy {
-    /** Length of the beep. */
-    const val TONE_MS = 400
+    /** Length of the alarm sound res/raw/alarm_too_loud.ogg, rounded up. */
+    const val TONE_MS = 1200
 
     /**
      * Vibration as off/on timings in ms: three pulses. A single 300 ms pulse
@@ -32,7 +32,7 @@ object AlarmDurationPolicy {
     val VIBRATION_MS = VIBRATION_PATTERN_MS.sum()
 
     /**
-     * ToneGenerator.startTone returns before the audio reaches the speaker.
+     * MediaPlayer.start returns before the audio reaches the speaker.
      * The margin covers typical output latency, so the answer really comes
      * after the tone has ended and the microphone is no longer influenced.
      */

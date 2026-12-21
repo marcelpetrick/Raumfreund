@@ -6,7 +6,7 @@ package it.marcelpetrick.raumfreund
 import android.content.Context
 import android.media.AudioAttributes
 import android.media.AudioManager
-import android.media.ToneGenerator
+import android.media.MediaPlayer
 import android.os.Build
 import android.os.Handler
 import android.os.VibrationAttributes
@@ -17,13 +17,15 @@ import android.util.Log
 import androidx.annotation.RequiresApi
 
 /**
- * Short alarm: a beep of [AlarmDurationPolicy.TONE_MS] and, if the device has
- * a vibrator, the pulse pattern [AlarmDurationPolicy.VIBRATION_PATTERN_MS].
+ * Short alarm: a whistle followed by a hushing "sch-sch-schhh"
+ * ([AlarmDurationPolicy.TONE_MS]) and, if the device has a vibrator, the pulse
+ * pattern [AlarmDurationPolicy.VIBRATION_PATTERN_MS]. The whistle cuts through
+ * the noise; the hush tells children in any language that it is too loud.
  *
- * The tone uses STREAM_ALARM: the user switched the alarm tone on explicitly
+ * The sound has the alarm usage: the user switched the alarm tone on explicitly
  * in the app, so it must stay audible when the ringer is muted or set to
  * vibrate (typical in classrooms), and the alarm volume is independent of
- * media/notification volume. STREAM_NOTIFICATION would silently drop the
+ * media/notification volume. The notification usage would silently drop the
  * alarm in exactly those situations. The in-app switch is the way to mute it.
  * The vibration carries the alarm usage for the same reason: without
  * attributes Android 13+ treats it as "unknown" usage, which the system may
@@ -55,26 +57,20 @@ class AlarmPlayer(
         }, delay)
     }
 
-    /**
-     * Starts the beep; null if the tone generator is unavailable. The
-     * ToneGenerator constructor signals "audio system cannot create the tone
-     * track" with a plain RuntimeException; nothing narrower can be caught.
-     */
-    @Suppress("TooGenericExceptionCaught")
-    private fun startTone(): ToneGenerator? {
-        val generator =
-            try {
-                ToneGenerator(AudioManager.STREAM_ALARM, TONE_VOLUME)
-            } catch (e: RuntimeException) {
-                Log.w(TAG, "ToneGenerator unavailable", e)
-                null
-            }
-        val started = generator?.startTone(TONE, AlarmDurationPolicy.TONE_MS) == true
-        if (generator != null && !started) {
-            Log.w(TAG, "Tone did not start")
-            generator.release()
-        }
-        return generator.takeIf { started }
+    /** Starts the alarm sound; null if no player could be created for it. */
+    private fun startTone(): MediaPlayer? {
+        val attributes =
+            AudioAttributes
+                .Builder()
+                .setUsage(AudioAttributes.USAGE_ALARM)
+                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                .build()
+        // Prepares the short bundled file synchronously; logs and returns null on failure.
+        val player =
+            MediaPlayer.create(context, R.raw.alarm_too_loud, attributes, AudioManager.AUDIO_SESSION_ID_GENERATE)
+        if (player == null) Log.w(TAG, "Alarm sound unavailable")
+        player?.start()
+        return player
     }
 
     private fun availableVibrator(): Vibrator? {
@@ -124,10 +120,5 @@ class AlarmPlayer(
     private companion object {
         const val TAG = "Raumfreund.Alarm"
         const val NO_REPEAT = -1
-        const val TONE_VOLUME = 80
-
-        // A continuous tone (unlike the 100 ms TONE_PROP_BEEP sequence), so
-        // the requested duration is honoured exactly.
-        const val TONE = ToneGenerator.TONE_DTMF_A
     }
 }

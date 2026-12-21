@@ -110,6 +110,8 @@ build.
 - Earned stars stay in the classroom's local wallet through noise, stops and
   restarts. A Settings test mode, off by default, shortens only the next-star
   interval from 60 seconds to 5 seconds.
+- An alarm children understand without words: a short whistle, then a hushing
+  "sch-sch-schhh" ([CC0 recordings](docs/third-party-licenses.md#alarm-sound)).
 - Configurable thresholds, alarm delay, calibration correction, alarm tone and
   vibration, persisted locally with validated schema migration.
 - Dedicated Settings and About views; navigating away safely stops measurement.

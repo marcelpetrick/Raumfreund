@@ -32,7 +32,7 @@ worktrees with separate file scopes. Local `main` was fast-forwarded to
 | Owner request of 2026-12-21: crossing the other threshold must not restart the countdown | Coordinator, then review in a fresh context | done in 0.12.6; the full gate runs on the last commit of this batch |
 | Owner request: the shop offers only what fits the selected companion | Coordinator | done in 0.12.7 |
 | Owner request: all stars start afresh with this release (stars, levels, items and unlocks) | Coordinator | done in 0.12.8, wallet schema 5; replaces winter acceptance P02 for stars |
-| Owner request: a real CC0 warning sound instead of the beep | Coordinator | next |
+| Owner request: a real CC0 warning sound instead of the beep | Coordinator | done in 0.13.0: whistle and hush; listening on a device is open for the owner |
 | Repository-wide coverage gates, production signing, real-device checks | Owner decisions | open, see the maintenance deferrals once landed |
 
 ## Active: winter edition and working rules (2026-12-08)
