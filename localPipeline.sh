@@ -16,8 +16,10 @@
 #   analyze     flutter analyze --fatal-infos --fatal-warnings
 #   fnlen       100-physical-line limit per function (parser based)
 #   shell       shellcheck + shfmt for all shell scripts
-#   python      ruff lint/format, mypy --strict, pytest (tooling code)
-#   tooltests   tests of the repository scripts and the Dart checker
+#   python      ruff lint/format, mypy --strict, pytest with line and branch
+#               coverage gates (>= 99 % each) for the Python tooling
+#   tooltests   tests of the repository scripts, and the Dart checker's tests
+#               with line and branch coverage gates (>= 99 % each)
 #   docs        markdownlint for all Markdown files
 #   licenses    license inventory matches pubspec.lock and .flutter-version
 #   yaml        yamllint (strict) + actionlint for GitHub workflows
@@ -25,8 +27,8 @@
 #   native      JVM unit tests + Android lint
 #   secrets     gitleaks secret scan of the git history and working tree
 #   vulns       osv-scanner on all lockfiles
-#   test        flutter test with coverage
-#   coverage    line coverage gate (>= 95 %) on own Dart code
+#   test        flutter test with line and branch coverage
+#   coverage    line and branch coverage gates (>= 99 % each) on own Dart code
 #   apk         flutter build apk --debug
 #   privacy     privacy gate: source scan + release APK permissions (tool/check_privacy.sh),
 #               JNI symbol verification, then the Android license inventory
@@ -50,7 +52,9 @@ FLUTTER="${ROOT_DIR}/tool/flutter.sh"
 TOOLS="${ROOT_DIR}/.toolchain/bin"
 VENV="${ROOT_DIR}/.toolchain/venv/bin"
 CHECKER_DIR="${ROOT_DIR}/tool/function_length/dart"
-COVERAGE_MIN_LINE_PERCENT="95.0"
+COVERAGE_DIR="${ROOT_DIR}/reports/coverage"
+COVERAGE_MIN_LINE_PERCENT="99.0"
+COVERAGE_MIN_BRANCH_PERCENT="99.0"
 ALL_STEPS=(toolchain tools deps format analyze fnlen shell python tooltests docs licenses yaml secrets vulns kotlin native test coverage apk privacy docker)
 VERBOSE=0
 ONLY=""
@@ -59,7 +63,7 @@ FAILED=0
 declare -a SUMMARY_LINES=()
 
 print_usage() {
-	sed -n '5,42p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+	sed -n '5,/^set -uo/p' "${BASH_SOURCE[0]}" | sed '$d; s/^# \{0,1\}//'
 }
 
 info() { printf '[INFO] %s\n' "$*"; }
@@ -111,7 +115,11 @@ step_python() {
 		run_logged python "${VENV}/ruff" format --check tool &&
 		run_logged python "${VENV}/mypy" --config-file tool/pyproject.toml tool/function_length tool/demo \
 			tool/license_inventory &&
-		run_logged python "${VENV}/pytest" -q -c tool/pyproject.toml
+		rm -f "${COVERAGE_DIR}/python.lcov" &&
+		run_logged python "${VENV}/pytest" -q -c tool/pyproject.toml \
+			--cov-report="lcov:${COVERAGE_DIR}/python.lcov" &&
+		run_logged python "${ROOT_DIR}/tool/coverage_gate.sh" --include '(^|/)tool/' \
+			"${COVERAGE_DIR}/python.lcov" "${COVERAGE_MIN_LINE_PERCENT}" "${COVERAGE_MIN_BRANCH_PERCENT}"
 }
 
 step_docs() {
@@ -177,18 +185,26 @@ step_tooltests() {
 	for test_script in "${ROOT_DIR}"/tool/tests/test_*.sh; do
 		run_logged tooltests "${test_script}" || status=1
 	done
-	(cd "${CHECKER_DIR}" && run_logged tooltests "$("${FLUTTER}" --ensure)/bin/dart" test) || status=1
+	# A failed run must not leave an older report for the gate to accept.
+	rm -f "${COVERAGE_DIR}/function_length_dart.lcov"
+	(cd "${CHECKER_DIR}" && run_logged tooltests "$("${FLUTTER}" --ensure)/bin/dart" test \
+		--coverage-path="${COVERAGE_DIR}/function_length_dart.lcov" --branch-coverage) || status=1
+	run_logged tooltests "${ROOT_DIR}/tool/coverage_gate.sh" --include '/tool/function_length/dart/lib/' \
+		--sources "${CHECKER_DIR}/lib/src" \
+		"${COVERAGE_DIR}/function_length_dart.lcov" "${COVERAGE_MIN_LINE_PERCENT}" \
+		"${COVERAGE_MIN_BRANCH_PERCENT}" || status=1
 	return "${status}"
 }
 
 step_test() {
+	rm -f "${ROOT_DIR}/coverage/lcov.info"
 	"${ROOT_DIR}/tool/generate_coverage_imports.sh" &&
-		run_logged test "${FLUTTER}" test --coverage --reporter expanded
+		run_logged test "${FLUTTER}" test --coverage --branch-coverage --reporter expanded
 }
 
 step_coverage() {
 	run_logged coverage "${ROOT_DIR}/tool/coverage_gate.sh" \
-		"${ROOT_DIR}/coverage/lcov.info" "${COVERAGE_MIN_LINE_PERCENT}"
+		"${ROOT_DIR}/coverage/lcov.info" "${COVERAGE_MIN_LINE_PERCENT}" "${COVERAGE_MIN_BRANCH_PERCENT}"
 }
 
 step_apk() { run_logged apk "${FLUTTER}" build apk --debug; }
@@ -295,7 +311,7 @@ run_step() {
 
 step_details() {
 	case "$1" in
-	coverage) printf ' – %s' "$(tail -1 "${REPORT_DIR}/coverage.log")" ;;
+	coverage) printf ' – %s' "$(tail -2 "${REPORT_DIR}/coverage.log" | paste -sd ';' -)" ;;
 	test) printf ' – %s' "$(grep -Eo '\+[0-9]+.*All tests passed!' "${REPORT_DIR}/test.log" | tail -1)" ;;
 	docker) printf ' – %s' "$(tail -1 "${REPORT_DIR}/docker.log")" ;;
 	esac
@@ -304,7 +320,7 @@ step_details() {
 main() {
 	parse_args "$@"
 	cd "${ROOT_DIR}" || exit 1
-	mkdir -p "${REPORT_DIR}"
+	mkdir -p "${REPORT_DIR}" "${COVERAGE_DIR}"
 	local step
 	for step in "${ALL_STEPS[@]}"; do
 		run_step "${step}"

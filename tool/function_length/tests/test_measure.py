@@ -110,6 +110,18 @@ def test_kotlin_annotation_only_modifiers_and_local_functions() -> None:
     ]
 
 
+def test_kotlin_comment_between_annotation_and_function() -> None:
+    data = b"class A {\n    @Test\n    // why\n    fun check() {\n    }\n}\n"
+    spans = fnlen.measure_kotlin(data)
+    assert [(span.name, span.start, span.lines) for span in spans] == [("A.check", 4, 2)]
+
+
+def test_kotlin_accessors_follow_property_modifiers() -> None:
+    data = b"class A {\n    private var p = 1\n        get() = field\n}\n"
+    spans = fnlen.measure_kotlin(data)
+    assert [(span.name, span.start, span.lines) for span in spans] == [("A.get p", 3, 1)]
+
+
 def test_bash_function_forms() -> None:
     data = b"#!/bin/bash\nfoo() {\n\t:\n}\nfunction bar {\n\tinner() { :; }\n}\nbaz() (\n\t:\n)\n"
     assert lengths("bash", data) == {"foo": 3, "bar": 3, "bar.inner": 1, "baz": 3}
@@ -163,6 +175,8 @@ def test_defensive_fallbacks_on_degenerate_nodes() -> None:
     assert fnlen._signature_start(leaf) == 2
     assert fnlen._first_error(root) == root
     assert fnlen._property_name(root, b"\n\nf() { :; }\n", "get") == "get"
+    # A parent without a variable declaration also falls back to the prefix.
+    assert fnlen._property_name(root.named_children[0], b"\n\nf() { :; }\n", "set") == "set"
 
 
 def test_large_tree_remains_owned_during_node_traversal() -> None:

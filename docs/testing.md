@@ -8,7 +8,8 @@ Copyright (C) 2026 Marcel Petrick <mail@marcelpetrick.it>
 `./localPipeline.sh` is the authoritative gate. It verifies formatting,
 analysis, the 100-line function limit, shell/Python/Kotlin tooling, docs and
 workflow YAML, secret and vulnerability scans, Dart/JVM/widget tests, at least
-95% line coverage for measurable first-party Dart, Android lint, APK creation,
+99% line and 99% branch coverage (see [Coverage](#coverage)), Android lint,
+APK creation,
 the privacy gate (`tool/check_privacy.sh`: release-APK permission allowlist
 plus a scan for audio-persisting and network APIs, see
 [`privacy.md`](privacy.md)) and the Docker package.
@@ -45,6 +46,48 @@ Open device acceptance work:
   English, Croatian and Chinese texts by native speakers.
 
 These checks are never claimed from an emulator-only run.
+
+## Coverage
+
+`tool/coverage_gate.sh` reads an LCOV report and fails when line or branch
+coverage of the selected sources is below its minimum; `./localPipeline.sh`
+sets both minimums to 99% for every measured part:
+
+| Part | Collected by | Sources counted |
+| --- | --- | --- |
+| Flutter app | `flutter test --coverage --branch-coverage` (`test` step) | `lib/` without the generated `lib/l10n/generated/` |
+| Python tooling | pytest-cov with `--cov-branch` (`python` step) | `tool/demo`, `tool/function_length`, `tool/license_inventory` |
+| Dart function-length checker | `dart test --coverage-path --branch-coverage` (`tooltests` step) | `tool/function_length/dart/lib/` |
+
+Flutter writes no BRF/BRH totals, so the gate counts the BRDA records itself;
+a branch whose line never ran ("-") counts as missed, and a report without
+branch records fails. Files no test loads cannot hide: the app imports every
+library, the Python step measures whole directories, and the checker's sources
+must all be in its report. Each step deletes its old report first. The Python step also keeps pytest's own combined
+`--cov-fail-under=99`. Reports go to `coverage/` and `reports/coverage/`.
+
+Measured on 2026-12-21 (Dart app: 4,925/4,927 lines, 1,563/1,569 branches;
+Python tooling: 477/477 lines, 122/122 branches; Dart checker: 148/148 lines,
+73/73 branches). The branches still missing in the app are:
+
+- in the settings repository, unreachable with the current rules:
+  `save` cannot fail to open the store after its own `load()` succeeded (the
+  store future is cached), and `_upgrade` never sees a version newer than the
+  schema because `load()` rejects it first;
+- in `MonitorController`, second guards behind an earlier one, kept so that a
+  later change of the first cannot break the alarm: a suppressed sample and a
+  second alarm output while one is active (readings are already dropped before
+  both), a watchdog of an older session (ending a session cancels it), and a
+  new session during the teardown (a start is ignored while stopping).
+
+Not gated: the Kotlin host code (JVM unit tests exist for the policies, the
+session tracker, the RMS calculation, channel arguments and the control and
+level channels; the recorder, alarm player, permission, screen, package-info,
+bridge and activity classes use Android APIs and need a device, Robolectric
+or a mocking library, none of which the project uses), the one-line entry point
+`tool/function_length/dart/bin/check.dart` (exercised by a test, but
+`dart test` reports only `lib/`), and the shell scripts, for which no tool
+measures branches reliably.
 
 ## Checking the alarm vibration on a device
 

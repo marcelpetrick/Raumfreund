@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Copyright (C) 2026 Marcel Petrick <mail@marcelpetrick.it>
 
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:raumfreund/app/theme/app_theme.dart';
@@ -231,6 +233,8 @@ void main() {
 
   _registerSaveRetryTest();
   _registerAlarmDelayTests();
+  _loadFailureTests();
+  _closedPageTests();
 }
 
 Finder _delaySlider() => find.byType(Slider).at(3);
@@ -403,6 +407,22 @@ void _registerThresholdEdgeTests() {
     expect(result?.thresholds, Thresholds(yellowDb: 59, redDb: 60));
   });
 
+  testWidgets('raising red above yellow keeps yellow', (tester) async {
+    AppSettings? result;
+    await _open(
+      tester,
+      (value) => result = value,
+      initial: AppSettings.defaults.copyWith(
+        thresholds: Thresholds(yellowDb: 60, redDb: 61),
+      ),
+    );
+    await tester.tap(find.byTooltip(l10nDe.settingsIncrease('Rot ab')));
+    await tester.ensureVisible(find.text(l10nDe.settingsSave));
+    await tester.tap(find.text(l10nDe.settingsSave));
+    await tester.pumpAndSettle();
+    expect(result?.thresholds, Thresholds(yellowDb: 60, redDb: 62));
+  });
+
   testWidgets('yellow cannot go below the lowest level', (tester) async {
     await _open(
       tester,
@@ -420,5 +440,152 @@ void _registerThresholdEdgeTests() {
           .first,
     );
     expect(decrease.onPressed, isNull);
+  });
+}
+
+/// Pushes [page] from a host route; [onResult] receives what the page
+/// returned once its route is finished.
+Future<void> _openPage(
+  WidgetTester tester,
+  SettingsPage page, {
+  required ValueChanged<AppSettings?> onResult,
+}) async {
+  await tester.pumpWidget(
+    testApp(
+      Builder(
+        builder: (context) => FilledButton(
+          onPressed: () async => onResult(
+            await Navigator.push<AppSettings>(
+              context,
+              MaterialPageRoute(builder: (_) => page),
+            ),
+          ),
+          child: const Text('open'),
+        ),
+      ),
+    ),
+  );
+  await tester.tap(find.text('open'));
+  await tester.pumpAndSettle();
+}
+
+ButtonStyleButton _buttonWith(WidgetTester tester, String label) =>
+    tester.widget<ButtonStyleButton>(
+      find.ancestor(
+        of: find.text(label),
+        matching: find.byWidgetPredicate((w) => w is ButtonStyleButton),
+      ),
+    );
+
+void _loadFailureTests() {
+  testWidgets('cancel leaves a page whose settings could not be loaded', (
+    tester,
+  ) async {
+    var results = 0;
+    AppSettings? result = AppSettings.defaults;
+    await _openPage(
+      tester,
+      SettingsPage(
+        initialSettings: AppSettings.defaults,
+        onSave: (_) async => true,
+        initialLoadFailed: true,
+        onRetryLoad: () async => null,
+      ),
+      onResult: (value) {
+        results++;
+        result = value;
+      },
+    );
+    expect(find.text(l10nDe.settingsLoadError), findsOneWidget);
+    expect(find.text(l10nDe.settingsSave), findsNothing);
+
+    await tester.tap(find.text(l10nDe.settingsCancel));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(SettingsPage), findsNothing);
+    expect(results, 1);
+    expect(result, isNull);
+  });
+
+  testWidgets('a retry that finishes after the page closed changes nothing', (
+    tester,
+  ) async {
+    final retry = Completer<AppSettings?>();
+    var retries = 0;
+    await _openPage(
+      tester,
+      SettingsPage(
+        initialSettings: AppSettings.defaults,
+        onSave: (_) async => true,
+        initialLoadFailed: true,
+        onRetryLoad: () {
+          retries++;
+          return retry.future;
+        },
+      ),
+      onResult: (_) {},
+    );
+    await tester.tap(find.text(l10nDe.settingsRetryLoad));
+    await tester.pump();
+    expect(retries, 1);
+    // While the retry runs, neither retry nor cancel can be pressed again.
+    expect(_buttonWith(tester, l10nDe.settingsRetryLoad).onPressed, isNull);
+    expect(_buttonWith(tester, l10nDe.settingsCancel).onPressed, isNull);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    retry.complete(AppSettings.defaults);
+    await tester.pump();
+
+    expect(tester.takeException(), isNull);
+    expect(find.byType(SettingsPage), findsNothing);
+  });
+}
+
+void _closedPageTests() {
+  testWidgets('a double tap on save stores the draft only once', (
+    tester,
+  ) async {
+    final save = Completer<bool>();
+    var saves = 0;
+    AppSettings? result;
+    await _open(
+      tester,
+      (value) => result = value,
+      onSave: (_) {
+        saves++;
+        return save.future;
+      },
+    );
+    await tester.ensureVisible(find.text(l10nDe.settingsSave));
+    await tester.pumpAndSettle();
+    // Both taps reach the button before the page rebuilds as "saving".
+    await tester.tap(find.text(l10nDe.settingsSave));
+    await tester.tap(find.text(l10nDe.settingsSave));
+    await tester.pump();
+    expect(saves, 1);
+
+    save.complete(true);
+    await tester.pumpAndSettle();
+    expect(saves, 1);
+    expect(result, AppSettings.defaults);
+  });
+
+  testWidgets('a save that finishes after the page closed changes nothing', (
+    tester,
+  ) async {
+    final save = Completer<bool>();
+    var results = 0;
+    await _open(tester, (_) => results++, onSave: (_) => save.future);
+    await tester.ensureVisible(find.text(l10nDe.settingsSave));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l10nDe.settingsSave));
+    await tester.pump();
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    save.complete(true);
+    await tester.pump();
+
+    expect(tester.takeException(), isNull);
+    expect(results, 0);
   });
 }

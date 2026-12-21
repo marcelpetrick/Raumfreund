@@ -218,7 +218,7 @@ flowchart LR
 
 1. On a supported Linux host, `./localPipeline.sh` checks the pinned Flutter
    SDK and tools, resolves locked dependencies, runs formatting and static
-   analysis, function-length and tooling checks, tests and the 95% Dart line
+   analysis, function-length and tooling checks, tests and the 99% line and branch
    coverage gate. It also runs Android checks, builds APKs, checks privacy and
    licenses, and builds and verifies the Docker image. Logs are written under
    `reports/pipeline/`.

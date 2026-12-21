@@ -17,6 +17,6 @@ the project SPDX/copyright header; functions must stay within 100 physical
 lines. Never add audio retention, telemetry, secrets or a release Internet
 permission.
 
-Tests should prove behavior at the narrowest layer and preserve at least 95%
-measured Dart line coverage. State what was actually run and leave physical
+Tests should prove behavior at the narrowest layer and preserve at least 99%
+measured line and branch coverage. State what was actually run and leave physical
 device checks explicitly open when they were not performed.

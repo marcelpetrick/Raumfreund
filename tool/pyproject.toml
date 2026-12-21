@@ -3,6 +3,9 @@
 #
 # Configuration for the Python tooling below tool/ (ruff, mypy, pytest,
 # coverage). Tool versions are pinned in requirements-dev.in/.txt.
+# localPipeline.sh additionally writes an LCOV report and gates line and
+# branch coverage separately (tool/coverage_gate.sh, >= 99 % each), because
+# --cov-fail-under only checks the combined line-and-branch percentage.
 # Run from the repository root, e.g.:
 #   .toolchain/venv/bin/ruff check tool
 #   .toolchain/venv/bin/mypy --config-file tool/pyproject.toml tool/function_length tool/license_inventory
@@ -27,22 +30,30 @@ known-first-party = ["check_license_inventory", "fixtures", "fnlen"]
 [tool.ruff.lint.per-file-ignores]
 # pytest's idiom is the bare assert statement (bandit S101 targets
 # production code that may run with -O) and tests use literal expected values.
+"demo/tests/*.py" = ["S101", "PLR2004"]
 "function_length/tests/*.py" = ["S101", "PLR2004"]
 "license_inventory/tests/*.py" = ["S101", "PLR2004"]
 
 [tool.mypy]
 strict = true
 python_version = "3.13"
-mypy_path = "$MYPY_CONFIG_FILE_DIR/function_length:$MYPY_CONFIG_FILE_DIR/license_inventory"
+mypy_path = "$MYPY_CONFIG_FILE_DIR/demo:$MYPY_CONFIG_FILE_DIR/function_length:$MYPY_CONFIG_FILE_DIR/license_inventory"
 warn_unreachable = true
 
 [tool.pytest.ini_options]
-testpaths = ["function_length/tests", "license_inventory/tests"]
-pythonpath = ["function_length", "license_inventory"]
+testpaths = ["demo/tests", "function_length/tests", "license_inventory/tests"]
+pythonpath = ["demo", "function_length", "license_inventory"]
 addopts = [
   "--strict-markers",
-  "--cov=fnlen",
-  "--cov=check_license_inventory",
+  "--cov",
+  "--cov-config=tool/pyproject.toml",
   "--cov-report=term-missing",
-  "--cov-fail-under=95",
+  "--cov-fail-under=99",
 ]
+
+[tool.coverage.run]
+# Whole directories, not module names: a new tooling file counts from its
+# first commit, with 0 % until a test runs it.
+branch = true
+source = ["tool/demo", "tool/function_length", "tool/license_inventory"]
+omit = ["*/tests/*"]

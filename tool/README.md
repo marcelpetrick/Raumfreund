@@ -87,7 +87,7 @@ To update a tool: change version, URL and SHA-256 in the `tools` array of
   ```
 
 - `pyproject.toml` – ruff (curated rule set), mypy `--strict` and pytest
-  (coverage floor 95 % for `fnlen.py`) configuration.
+  (line and branch coverage floor 99 % each) configuration.
 
 ```sh
 .toolchain/venv/bin/ruff check tool

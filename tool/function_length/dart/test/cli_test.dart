@@ -6,6 +6,7 @@ import 'dart:io';
 import 'package:function_length/function_length.dart';
 import 'package:test/test.dart';
 
+import '../bin/check.dart' as checker;
 import 'fixtures.dart';
 
 final class _Run {
@@ -41,6 +42,14 @@ void main() {
   group('reporting', () => _reportingTests(box));
   group('errors', () => _errorTests(box));
   _usageTests();
+  test('the CLI entry point forwards the checker exit status', () {
+    final priorExitCode = exitCode;
+    addTearDown(() => exitCode = priorExitCode);
+    checker.main(<String>[box.write('ok.dart', function('ok', 10))]);
+    expect(exitCode, exitOk);
+    checker.main(<String>['${box.dir.path}/missing.dart']);
+    expect(exitCode, exitUsage);
+  });
 }
 
 void _reportingTests(_Sandbox box) {

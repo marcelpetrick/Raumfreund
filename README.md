@@ -12,7 +12,8 @@ Copyright (C) 2026 Marcel Petrick <mail@marcelpetrick.it>
 [![Flutter 3.50.2](https://img.shields.io/badge/Flutter-3.50.2-02569B.svg)](https://docs.flutter.dev/release/archive)
 [![Dart 3.14.2](https://img.shields.io/badge/Dart-3.14.2-0175C2.svg)](https://dart.dev/)
 [![Android 7+](https://img.shields.io/badge/Android-7.0%2B-3DDC84.svg)](docs/toolchain.md)
-[![Coverage gate: 95%](https://img.shields.io/badge/coverage%20gate-95%25-brightgreen.svg)](docs/testing.md)
+[![Line coverage gate: 99%](https://img.shields.io/badge/line%20coverage-%E2%89%A5%2099%25-brightgreen.svg)](docs/testing.md#coverage)
+[![Branch coverage gate: 99%](https://img.shields.io/badge/branch%20coverage-%E2%89%A5%2099%25-brightgreen.svg)](docs/testing.md#coverage)
 [![Status: release candidate](https://img.shields.io/badge/status-release%20candidate-blue.svg)](docs/plan.md)
 
 Raumfreund is a child-friendly Android noise traffic light for shared rooms.
@@ -41,9 +42,11 @@ release workflow. A public production release additionally requires the
 owner's Android signing secrets and physical-device acceptance evidence. The
 living status and external blockers are in [`docs/plan.md`](docs/plan.md).
 
-The coverage badge shows the enforced minimum of 95% line coverage for the
-first-party Dart code; `./localPipeline.sh` prints the measured value (99.90%
-with the winter edition, `0.12.0`, verified 2026-12-21). Neither is a claim that
+The coverage badges show the enforced minimum of 99% line and 99% branch
+coverage for the first-party Dart code, the Python tooling and the Dart
+function-length checker; `./localPipeline.sh` prints the measured values
+(Dart app 99.96% of lines and 99.62% of branches with 913 tests, measured
+2026-12-21). Neither is a claim that
 every platform path or product requirement is already covered. Real microphone and lifecycle tests on two
 Android devices remain mandatory before a production release.
 
@@ -114,8 +117,8 @@ build.
   live in Settings and remembered; German is the default
   ([ADR 0006](docs/adr/0006-ui-languages.md)).
 - Reduced-motion support and responsive phone/tablet UI.
-- Reproducible pinned toolchain, hundreds of automated tests, a 95% Dart
-  coverage gate,
+- Reproducible pinned toolchain, hundreds of automated tests, 99% line and
+  branch coverage gates,
   Android lint, secret/vulnerability scans, Docker packaging and tag releases.
 
 ## Interaction
@@ -192,7 +195,7 @@ cd Raumfreund
 
 It installs or verifies the pinned project-local tools, formats and analyzes
 the code, checks the 100-line function limit, runs tooling and Flutter tests,
-enforces the 95% Dart line-coverage floor, scans Markdown/YAML/workflows,
+enforces the 99% line and branch coverage floors, scans Markdown/YAML/workflows,
 checks secrets and known vulnerabilities, builds an Android debug APK and
 verifies the Docker image. Nothing is installed into the repository outside
 ignored `.toolchain/`, build, coverage and report directories.

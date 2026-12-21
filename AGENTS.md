@@ -170,7 +170,10 @@ package owners and status in `docs/plan.md` before implementation.
 - `./localPipeline.sh` is the single local quality gate: formatting, linting,
   static/type checks, function-length check, unit/widget/golden tests,
   coverage, Android builds, license and privacy checks, and Docker checks. GitHub Actions mirror this pipeline and must stay green.
-- **Line coverage must stay at or above 95 %** for the measurable own Dart code.
+- **Line and branch coverage must each stay at or above 99 %** for the
+  measurable own Dart code, the Python tooling below `tool/` and the Dart
+  function-length checker. `tool/coverage_gate.sh` enforces both floors in
+  `./localPipeline.sh`; see `docs/testing.md` for what is measured.
 - Use unit, widget, golden and app-level widget tests where appropriate.
 - For new behavior or a defect, first reproduce it with a failing test where
   practical, then verify the smallest fix. Test real boundaries with controlled

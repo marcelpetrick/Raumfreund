@@ -226,6 +226,32 @@ void versionTests() {
       expect(store.values[Repo.snapshotKey], snapshot);
     });
 
+    test('a failing migration is reported and keeps the snapshot', () async {
+      final snapshot = jsonEncode(validData()..[Repo.versionKey] = 0);
+      final store = FakePreferencesStore({Repo.snapshotKey: snapshot});
+      final repo = Repo(
+        openStore: () async => store,
+        migrations: {
+          ...Repo.defaultMigrations,
+          0: (_) => throw const FormatException('corrupt v0 data'),
+        },
+      );
+      final error = await repo.load().then<Object?>(
+        (_) => null,
+        onError: (Object e) => e,
+      );
+      expect(error, isA<SettingsStorageException>());
+      expect(
+        (error! as SettingsStorageException).cause,
+        isA<FormatException>(),
+      );
+      await expectLater(
+        repo.save(AppSettings.defaults),
+        throwsA(isA<SettingsStorageException>()),
+      );
+      expect(store.values[Repo.snapshotKey], snapshot);
+    });
+
     test('an older version is migrated step by step', () async {
       // Hypothetical v0 stored the yellow limit under another key.
       final v0 = <String, Object?>{
