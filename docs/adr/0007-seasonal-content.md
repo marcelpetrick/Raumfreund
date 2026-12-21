@@ -3,7 +3,7 @@ SPDX-License-Identifier: GPL-3.0-only
 Copyright (C) 2026 Marcel Petrick <mail@marcelpetrick.it>
 -->
 
-# ADR 0007 – Seasonal content: session snapshot, wallet rules and schema 4
+# ADR 0007 – Seasonal content: session snapshot, wallet rules and storage schema
 
 - Status: accepted (winter edition, 2026-12)
 - Date: 2026-12-21

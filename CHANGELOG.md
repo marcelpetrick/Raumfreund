@@ -130,3 +130,4 @@ these lines (see docs/releasing.md).
 * v0.13.1 protects settings after failed writes, heals damaged settings, keeps the language switch usable, bounds the threshold controls and treats an interrupted microphone request as retryable
 * v0.13.2 adds tests that lower the red threshold in every way the settings page offers
 * v0.13.3 lets the alarm sound play to its real end before the microphone listens again; a lost answer counts as failed after 2.5 s instead of 2 s
+* v0.13.4 records that the owner reset stars once and that the bundled CC0 sound is allowed

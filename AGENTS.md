@@ -126,7 +126,9 @@ package owners and status in `docs/plan.md` before implementation.
   - Use `tool/bump_version.sh` instead of editing versions by hand.
 - **Every commit must be green**: run `./localPipeline.sh` before committing.
   Never commit or push a red state. Push continuously after each green commit.
-- Never commit secrets, keystores, signing passwords or audio data.
+- Never commit secrets, keystores, signing passwords or recorded audio. The
+  bundled alarm sound (CC0, `docs/third-party-licenses.md`) is the only
+  audio file; it contains no recording made with the app.
 - Keep the working tree clean; generated build output stays ignored.
 
 ## 4. Toolchain

@@ -225,6 +225,8 @@ Use a controllable clock/date provider for automated tests where practical. Test
 | P03 | Exercise existing cat/dog noise states and rewards | No regressions in established application behavior. |
 | V01 | Render winter scene, multiple accessories and animated decorations | Coherent visuals, correct layering and acceptable performance on target devices. |
 
+**P02 changed by the owner on 2026-12-21:** version 0.12.8 starts everyone afresh. Stars, animal unlocks and purchases of earlier versions are deliberately reset once; later updates keep them again. The app settings are not affected.
+
 S09 tests the recommended resolution of an unconfirmed edge case; other implementation recommendations should be validated against the repository before becoming final technical contracts.
 
 ## 13. Outstanding decisions and verification items

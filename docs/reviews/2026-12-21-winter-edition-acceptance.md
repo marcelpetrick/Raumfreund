@@ -25,7 +25,8 @@ section 12. Rules: [ADR 0007](../adr/0007-seasonal-content.md). Design:
 | A04 | `star_wallet_seasonal_test`; `reindeer_test` (full outfit in every mood, inside the stage) |
 | T01, T03–T05 | `winter_shop_section_test` (tree parts); `winter_scene_test` (parts need the tree) |
 | T02, T06 | `star_wallet_seasonal_test`; `winter_shop_section_test` (missing stars) |
-| P01, P02 | `shop_repository_seasonal_test`; `shop_controller_season_test`; `raumfreund_app_winter_test` (schemas 1–3) |
+| P01 | `shop_repository_seasonal_test`; `shop_controller_season_test`; `raumfreund_app_winter_test` |
+| P02 | changed by the owner on 2026-12-21: earlier stars and purchases are reset once (0.12.8); `shared_preferences_shop_repository_test` (schemas 1–4 load empty), `raumfreund_app_winter_test` |
 | P03 | the unchanged suites for Mia, Flocke, stars and alarms |
 | V01 | rendered scenes in [`winter.png`](../screenshots/winter.png), inspected; **open:** performance and look on real devices |
 
