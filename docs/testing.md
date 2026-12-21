@@ -58,6 +58,7 @@ sets both minimums to 99% for every measured part:
 | Flutter app | `flutter test --coverage --branch-coverage` (`test` step) | `lib/` without the generated `lib/l10n/generated/` |
 | Python tooling | pytest-cov with `--cov-branch` (`python` step) | `tool/demo`, `tool/function_length`, `tool/license_inventory` |
 | Dart function-length checker | `dart test --coverage-path --branch-coverage` (`tooltests` step) | `tool/function_length/dart/lib/` |
+| Kotlin host code | JaCoCo report of the JVM unit tests, converted by `tool/jacoco_to_lcov.sh` (`native` step) | `android/app/src/main/kotlin/` |
 
 Flutter writes no BRF/BRH totals, so the gate counts the BRDA records itself;
 a branch whose line never ran ("-") counts as missed, and a report without
@@ -68,7 +69,7 @@ must all be in its report. Each step deletes its old report first. The Python st
 
 Measured on 2026-12-21 (Dart app: 4,925/4,927 lines, 1,563/1,569 branches;
 Python tooling: 477/477 lines, 122/122 branches; Dart checker: 148/148 lines,
-73/73 branches). The branches still missing in the app are:
+73/73 branches; Kotlin host: 467/467 lines, 236/237 branches). The branches still missing in the app are:
 
 - in the settings repository, unreachable with the current rules:
   `save` cannot fail to open the store after its own `load()` succeeded (the
@@ -80,11 +81,16 @@ Python tooling: 477/477 lines, 122/122 branches; Dart checker: 148/148 lines,
   both), a watchdog of an older session (ending a session cancels it), and a
   new session during the teardown (a start is ignored while stopping).
 
-Not gated: the Kotlin host code (JVM unit tests exist for the policies, the
-session tracker, the RMS calculation, channel arguments and the control and
-level channels; the recorder, alarm player, permission, screen, package-info,
-bridge and activity classes use Android APIs and need a device, Robolectric
-or a mocking library, none of which the project uses), the one-line entry point
+The Kotlin classes that use Android APIs run on the JVM with Robolectric,
+which simulates the Android 16 platform; the microphone is a scripted fake
+(`FakeAudioRecord.kt`), and code for older Android versions runs with a
+pretended API level. These tests prove the app's own logic, not the behaviour
+of a real microphone, speaker or permission dialog; those stay device checks.
+The one missing Kotlin branch is a null check the compiler adds in
+`SessionTracker.isCurrent`: a running session always has a token. The first
+run downloads the simulated platform (about 200 MB) to `~/.m2`.
+
+Not gated: the one-line entry point
 `tool/function_length/dart/bin/check.dart` (exercised by a test, but
 `dart test` reports only `lib/`), and the shell scripts, for which no tool
 measures branches reliably.

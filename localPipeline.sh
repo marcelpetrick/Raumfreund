@@ -24,7 +24,8 @@
 #   licenses    license inventory matches pubspec.lock and .flutter-version
 #   yaml        yamllint (strict) + actionlint for GitHub workflows
 #   kotlin      ktlint + detekt for native Android sources
-#   native      JVM unit tests + Android lint
+#   native      JVM unit tests with line and branch coverage gates (>= 99 % each)
+#               for the Kotlin host code, Android lint
 #   secrets     gitleaks secret scan of the git history and working tree
 #   vulns       osv-scanner on all lockfiles
 #   test        flutter test with line and branch coverage
@@ -154,8 +155,14 @@ step_vulns() {
 step_kotlin() { run_logged kotlin "${ROOT_DIR}/tool/kotlin_lint.sh"; }
 
 step_native() {
+	local report="${ROOT_DIR}/build/app/reports/coverage/test/debug/report.xml"
+	local lcov="${COVERAGE_DIR}/kotlin.lcov"
+	rm -f "${report}" "${lcov}"
 	run_logged native "${ROOT_DIR}/android/gradlew" -p "${ROOT_DIR}/android" \
-		testDebugUnitTest lintDebug
+		testDebugUnitTest lintDebug :app:createDebugUnitTestCoverageReport &&
+		"${ROOT_DIR}/tool/jacoco_to_lcov.sh" "${report}" android/app/src/main/kotlin >"${lcov}" &&
+		run_logged native "${ROOT_DIR}/tool/coverage_gate.sh" --include '/it/marcelpetrick/raumfreund/' \
+			"${lcov}" "${COVERAGE_MIN_LINE_PERCENT}" "${COVERAGE_MIN_BRANCH_PERCENT}"
 }
 
 step_format() {
@@ -311,7 +318,7 @@ run_step() {
 
 step_details() {
 	case "$1" in
-	coverage) printf ' – %s' "$(tail -2 "${REPORT_DIR}/coverage.log" | paste -sd ';' -)" ;;
+	coverage | native) printf ' – %s' "$(tail -2 "${REPORT_DIR}/$1.log" | paste -sd ';' -)" ;;
 	test) printf ' – %s' "$(grep -Eo '\+[0-9]+.*All tests passed!' "${REPORT_DIR}/test.log" | tail -1)" ;;
 	docker) printf ' – %s' "$(tail -1 "${REPORT_DIR}/docker.log")" ;;
 	esac

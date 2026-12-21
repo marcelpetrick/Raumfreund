@@ -56,7 +56,24 @@ android {
         }
     }
 
+    testOptions {
+        // Robolectric runs the classes that use Android APIs on the JVM.
+        unitTests.isIncludeAndroidResources = true
+        unitTests.all {
+            // Robolectric fills the file descriptors of the simulated platform.
+            it.jvmArgs("--add-exports=java.base/jdk.internal.access=ALL-UNNAMED")
+            it.extensions.configure<JacocoTaskExtension> {
+                // Robolectric loads the app classes itself, without a code location.
+                isIncludeNoLocationClasses = true
+                excludes = listOf("jdk.internal.*")
+            }
+        }
+    }
+
     buildTypes {
+        debug {
+            enableUnitTestCoverage = true
+        }
         release {
             // Local/Docker builds without secrets are explicitly labelled
             // debug-signed by tool/build_apk.sh. Public releases require the
@@ -80,4 +97,5 @@ flutter {
 
 dependencies {
     testImplementation("junit:junit:4.13.2")
+    testImplementation("org.robolectric:robolectric:4.17")
 }
