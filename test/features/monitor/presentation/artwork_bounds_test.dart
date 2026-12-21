@@ -3,8 +3,8 @@
 
 import 'dart:ui' as ui;
 
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:raumfreund/features/monitor/domain/thresholds.dart';
 import 'package:raumfreund/features/monitor/presentation/kitty/kitty_mood.dart';
 import 'package:raumfreund/features/monitor/presentation/kitty/kitty_painter.dart';

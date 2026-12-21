@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Copyright (C) 2026 Marcel Petrick <mail@marcelpetrick.it>
 
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:raumfreund/app/raumfreund_app.dart';
 import 'package:raumfreund/features/monitor/application/monitor_state.dart';
 import 'package:raumfreund/features/monitor/presentation/husky/husky_character.dart';

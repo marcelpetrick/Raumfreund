@@ -3,8 +3,8 @@
 
 import 'dart:async';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:raumfreund/app/raumfreund_app.dart';
 import 'package:raumfreund/features/monitor/application/monitor_state.dart';
 import 'package:raumfreund/features/monitor/presentation/husky/husky_character.dart';

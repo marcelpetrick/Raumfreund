@@ -4,7 +4,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart' show setEquals;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../shop/domain/kitty_accessory.dart';
 import '../kitty/kitty_accessories.dart';

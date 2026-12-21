@@ -10,6 +10,119 @@ is [`vision.md`](vision.md); the binding workflow is
 [`AGENTS.md`](../AGENTS.md). Every package lands as an atomic Conventional Commit,
 versioned with `tool/bump_version.sh`, after a green `./localPipeline.sh`.
 
+## Active: maintenance continuation and open work (2026-12-21)
+
+Owner instruction: run the repository maintenance first, without mutation
+testing and without Docker, then finish the remaining work and check for
+leftover tasks. At most two subagents run at the same time, in isolated
+worktrees with separate file scopes. Local `main` was fast-forwarded to
+`1073715` and the uncommitted dependency refresh reconciled with it.
+
+| Work | Owner | Status |
+| --- | --- | --- |
+| Land the dependency refresh, working rules and raw winter requirements | Coordinator | in progress, local gate without the Docker step |
+| Land the prepared Markdown, Mermaid and coverage test fixes of 2026-12-09 | Coordinator | next |
+| Update to releases published after 2026-12-08 | Coordinator and owner | needs downloads: Flutter 3.50.3, Gradle 9.9.4, uv 0.14.0, OSV-Scanner 2.8.0 |
+| Review findings 4, 5, 15, 16 (monitor and timeline) | Subagent, then review in a fresh context | in progress |
+| Review findings 7, 8, 12, 13, 14, 20 (release tooling) | Subagent, then review in a fresh context | in progress |
+| Review findings 3, 11, 17, 18, 19 and issue #21 (settings, permission, labels) | Subagent | queued |
+| Winter edition | see the next section | after the findings |
+| Repository-wide coverage gates, production signing, real-device checks | Owner decisions | open, see the maintenance deferrals once landed |
+
+## Active: winter edition and working rules (2026-12-08)
+
+Owner inputs: update this plan and `AGENTS.md` first, preserve the
+[winter requirements](christmas-winter-edition-requirements.md) byte for byte
+in the first winter commit, then store three reviewed reindeer designs for
+the owner to choose from. Proceed with work independent of that choice.
+Google Play remains deferred.
+
+| Work | Owner | Status |
+| --- | --- | --- |
+| Reconcile the supplied instructions with project rules and record the queue | Coordinator | first, in this update |
+| Complete the existing dependency refresh and verify it | Coordinator and agents | in progress |
+| Commit the raw winter requirements without edits | Coordinator | first winter commit |
+| Challenge and record the implementation and acceptance plan | Coordinator and reviewer | after raw commit |
+| Generate, review and save three labeled concept options | Design and review agents | after planning |
+| Select the final reindeer appearance | Owner | after concepts are available |
+| Implement date, wallet and catalog rules with tests | Domain agent | independent of design choice |
+| Integrate the seasonal shop, translations and scene controls | UI agent | independent of final art |
+| Implement approved reindeer and winter rendering | Art agent | final character depends on selection |
+| Measure strict gates, review, bump minor and verify combined build | Coordinator and reviewers | after integration |
+| Check seasonal visuals, accessibility and performance on hardware | Owner | open |
+
+Guidance reconciliation: retain GPL-3.0-only, the approved local debug signing
+process, Ruff as the Python formatter and the no-emulator rule. Keep the
+existing general coverage floor until the owner explicitly adopts a stricter
+repository-wide floor. Apply the winter specification's 100% line, branch
+and mutation gates to its own changed production code. Report any gaps and
+keep physical Android acceptance open until tested.
+
+Implementation decisions for the winter edition:
+
+- Capture the local calendar date once in app composition. Inject the date
+  for tests. Reconcile before publishing loaded wallet state. Keep December
+  ownership on disk year-round and clear expired or stale-year selections.
+- Add seasonal ownership, equipment and the prior pet to the serialized
+  wallet snapshot. Migrate schemas 1–3 and preserve future-schema write
+  protection. Keep purchases and balance updates atomic. Preserve Mia and
+  Flocke eligibility, saved cosmetics and the existing star rate.
+- Use a data-driven catalog. Provide winter night, snow, Bethlehem star,
+  nativity and standalone candles, plus tree candles, lights and topper.
+  Keep the nativity compatible with the reindeer. Use the existing 3–12-star
+  range for ordinary items, 40 stars for the tree and 5–12 for upgrades.
+  Implement two seasonal accessories each for Mia and Flocke and three for
+  the reindeer. Validate compatibility and slots in the domain.
+- Use existing alarm and recovery inputs for the monitor character. Have
+  distinct reindeer expressions and attachment points for the hat, scarf
+  and sweater. Reduced motion keeps decorations and characters readable.
+  Review three concept sheets before selecting the final appearance.
+- Use production entry points in tests for date boundaries, legacy wallet
+  migration, failed saves, pet selection and purchase restrictions. Capture
+  changed-code line and branch LCOV with Flutter's branch coverage option.
+  Evaluate a pinned Dart mutation runner in an isolated checkout and retain
+  separate reports. Record counts, failures and limitations before release.
+
+Proposed commit order: raw specification, reviewed concepts and acceptance
+map, seasonal rules and persistence, shop and scene integration, then final
+art and verification. Combine packages that cannot build independently.
+Stop a commit if the full local gate fails. A rollback must retain wallet data
+and respect the existing newer-schema write protection.
+
+Winter acceptance groups: S01–S09 cover a single local startup date snapshot,
+December boundaries and stale-year cleanup without loss of ownership. A01–A05
+cover the free reindeer, existing reaction timing, compatibility and layered
+items. T01–T06 cover the premium tree and dependent purchase and placement.
+P01–P03 protect saved data and existing behavior. V01 covers scene layering
+and real-device performance. The detailed implementation plan follows the
+raw commit and will map these IDs to exact tests and evidence. Use the minor
+version bump for the integrated winter feature. Never claim a gate passed
+without measured results.
+
+## Active: dependency refresh and repository status (2026-12-08)
+
+Baseline: clean `main` at `9077bce`, version `0.11.3+108`. The latest public
+debug APK is `debug-v0.11.0-build105`. Google Play remains deferred.
+
+| Work | Owner | Status |
+| --- | --- | --- |
+| Check stable Flutter and Dart packages, resolve lockfiles and licenses | Coordinator | Flutter 3.50.2, Dart 3.14.2, Material migration and both locks resolved |
+| Check Python and Node tooling and regenerate locks | Tooling agent | focused checks passed, including 60 Python tests and all four OSV scans |
+| Check Android, Docker and GitHub Actions compatibility | Android agent | native and release build passed, JNI verifier updated for the new plugin ABI |
+| Reconcile status, run full gate, bump version and commit | Coordinator | 715 Flutter tests passed, clean analysis after Material migration, complete gate pending |
+
+Use the official stable Flutter release and its bundled Dart. Retain any pin
+that is incompatible with the supported toolchain and record the reason.
+Commit one dependency refresh after the full local gate passes. Roll back
+with a revert if necessary. Real-device acceptance remains open.
+
+Flutter 3.50.2 deprecates the SDK Material import. Use the official
+`material_ui` 1.13.0 package to keep strict analysis green. The upgraded
+preferences plugin changes its JNI call descriptors. The verifier checks the
+new methods against a minified release APK. Retain ktlint 1.8.0 because the
+2.0.0 native binary crashes during lint and its JVM artifact needs Java 26.
+Keep AGP and Kotlin within the Flutter template's supported release lines.
+
 ## Active: repository maintenance (2026-12-09)
 
 Verdict: repair the confirmed npm advisory against committed `main` first.

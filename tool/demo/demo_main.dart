@@ -13,7 +13,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:raumfreund/app/native_licenses.dart';
 import 'package:raumfreund/app/raumfreund_app.dart';
 import 'package:raumfreund/core/clock.dart';

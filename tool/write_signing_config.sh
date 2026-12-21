@@ -74,9 +74,9 @@ printf '%s' "${ANDROID_KEYSTORE_BASE64}" | base64 --decode >"${keystore_tmp}" ||
 }
 keytool -list -keystore "${keystore_tmp}" -storepass "${ANDROID_KEYSTORE_PASSWORD}" \
 	-alias "${ANDROID_KEY_ALIAS}" >/dev/null || {
-	echo "RELEASE BLOCKER: keystore password or alias is invalid" >&2
-	exit 1
-}
+		echo "RELEASE BLOCKER: keystore password or alias is invalid" >&2
+		exit 1
+	}
 {
 	printf 'storeFile=upload-keystore.jks\n'
 	printf 'storePassword=%s\n' "$(escape_property "${ANDROID_KEYSTORE_PASSWORD}")"

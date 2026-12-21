@@ -1,11 +1,11 @@
-# syntax=docker/dockerfile:1.28.0@sha256:bb22d9815c728170f72750f4e5b0d672e06176142e1d602c7e66c050100b7e5b
+# syntax=docker/dockerfile:1.29.0@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
 # SPDX-License-Identifier: GPL-3.0-only
 # Copyright (C) 2026 Marcel Petrick <mail@marcelpetrick.it>
 #
 # Raumfreund – reproducible Android build and APK download server.
 #
 # Stages:
-#   toolchain  pinned JDK 21, Android SDK (cmdline-tools 23.0, platform 36,
+#   toolchain  pinned JDK 21, Android SDK (cmdline-tools 24.0, platform 36,
 #              build-tools 36.0.0, NDK 28.2, CMake 3.22.1) and Flutter
 #              (.flutter-version)
 #   build      runs the Dart quality gates (format, analyze, tests, coverage)
@@ -18,10 +18,10 @@
 # "keystore" (see docs/releasing.md); without it the APK is debug-signed and
 # named *-debugsigned.apk.
 
-FROM eclipse-temurin:21-jdk-noble@sha256:107215954359f1ab0be058a247d7c64ed6e69c71c1682d471d38ef751ec8e964 AS toolchain
+FROM eclipse-temurin:21-jdk-noble@sha256:43151467884a80872f6b3683c08969a8d07188ce3d0c357da52bb7e931c350c1 AS toolchain
 
-ARG ANDROID_CMDLINE_TOOLS_BUILD=16111833
-ARG ANDROID_CMDLINE_TOOLS_SHA256=0877a1d048fe4a24efe2eff536ca4223f7adeb58648bb81909d33c446918cfa8
+ARG ANDROID_CMDLINE_TOOLS_BUILD=17093898
+ARG ANDROID_CMDLINE_TOOLS_SHA256=c71a5ad028f8cd0ed744b0876beb0007f93d082a7ba3e215685bb2b6420da9d3
 ENV ANDROID_HOME=/opt/android-sdk \
     ANDROID_SDK_ROOT=/opt/android-sdk \
     PUB_CACHE=/opt/pub-cache \
@@ -45,8 +45,7 @@ RUN curl -sSfL -o /tmp/tools.zip \
         "ndk;28.2.13676358" >/dev/null
 
 # The jni package (used by shared_preferences_android) builds libdartjni.so
-# with the default CMake of AGP 9.1 (3.22.1); installed here so the Gradle
-# build does not fetch it on every image build.
+# with CMake 3.22.1. Install it here to avoid downloading it during the build.
 RUN sdkmanager --install "cmake;3.22.1" >/dev/null
 
 WORKDIR /src

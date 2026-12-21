@@ -46,8 +46,12 @@ MEMBERS = {
     REGISTRAR: {
         ("<init>", "()V"),
         (
-            "getInstance",
-            "(Ljava/lang/String;)Lio/flutter/plugins/sharedpreferences/SharedPreferencesApiRegistrar;",
+            "pigeonResolveInstance",
+            "(JJLjava/lang/String;)Lio/flutter/plugins/sharedpreferences/SharedPreferencesApiRegistrar;",
+        ),
+        (
+            "pigeonEngineKeyOf",
+            "(Lio/flutter/plugins/sharedpreferences/SharedPreferencesApiRegistrar;)J",
         ),
         (
             "setString",
@@ -55,7 +59,7 @@ MEMBERS = {
         ),
         (
             "getAll",
-            "(Ljava/lang/String;Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;",
+            "(Ljava/lang/String;[BLkotlin/coroutines/Continuation;)Ljava/lang/Object;",
         ),
     },
 }
