@@ -120,6 +120,8 @@ void _settingsTests() {
     final page = await _openSettings(tester);
     expect(find.text(l10nDe.settingsLoadError), findsOneWidget);
     expect(find.text(l10nDe.settingsSave), findsNothing);
+    // The language has its own storage and stays available.
+    expect(find.text(l10nDe.settingsLanguageHeading), findsOneWidget);
     expect(await page.onSave(AppSettings.defaults), isFalse);
     expect(app.settings.stored, edited);
     app.settings.loadException = null;

@@ -25,6 +25,13 @@ Notes:
 - `permanentlyDenied` is reported when the permission was requested before,
   is not granted and `shouldShowRequestPermissionRationale` is false. Before
   the first request the status is `denied`.
+- An interrupted request (the system result has no grant results, or the
+  activity is destroyed before the result arrives) carries no answer of the
+  user. `requestPermission` then answers `granted` or `denied`, never
+  `permanentlyDenied`, and the request does not count as an earlier request
+  for later `permissionStatus` calls. The Dart side treats `denied` as
+  retryable. Whether Android delivers empty results in every interruption is
+  only verifiable on a device.
 - `requestPermission` must not start recording; the Dart controller starts
   recording only after a grant **and** while the app is in the foreground.
   The activity's pause caused by the permission dialog is not a background

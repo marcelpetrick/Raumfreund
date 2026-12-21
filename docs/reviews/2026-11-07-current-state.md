@@ -30,7 +30,10 @@ baseline; the list is not padded to twenty. Device-only behaviour remains open.
    platform write completes and does not revert it on failure. A later read in
    the same process can therefore report an unsaved value as durable, while a
    restart restores the old value; verify failed-write recovery against the
-   real plugin contract, including the shared wallet. **Status: open.**
+   real plugin contract, including the shared wallet. **Status: fixed; the
+   store serializes writes and reports a key's last durable value while its
+   write is pending or after it failed, tested for settings, language and
+   wallet with a cache-first fake. Review and device check open.**
 4. **MEDIUM · Code · Concurrent stop does not wait for teardown** —
    `lib/features/monitor/application/monitor_controller.dart:159`. Once a
    background stop clears the active session, a second `stop()` returns while
@@ -82,7 +85,8 @@ baseline; the list is not padded to twenty. Device-only behaviour remains open.
    `lib/features/settings/presentation/settings_page.dart:528`. A semantics
    probe found the yellow slider exposes `129 dB` and `99%` without identifying
    the yellow threshold. Give both sliders localized names and dB values.
-   **Status: open.**
+   **Status: fixed; both sliders carry their limit's name and dB values
+   (widget-tested). Independently reviewed.**
 12. **LOW · Code · Failed debug tag push leaves a blocking local tag** —
    `tool/release_debug.sh:205`. A failed push exits after creating the local
    tag; the next attempt refuses the existing tag. Recover safely and test the
@@ -123,7 +127,11 @@ baseline; the list is not padded to twenty. Device-only behaviour remains open.
     and no rationale is reported as permanently denied even if retryable.
     Preserve cancellation information and test the callback. Android's
     inference remains inherently ambiguous; real-device verification is open.
-    **Status: open.**
+    **Status: fixed for requests Android reports without a result or cuts off
+    by destroying the activity, independently reviewed; such a request answers
+    `denied` and does not count as an earlier request (9 JVM tests). A
+    dismissed first dialog that Android reports as a plain denial still looks
+    permanent. Real-device verification open.**
 18. **LOW · Code · Mia's away label names invisible accessories** —
     `lib/features/monitor/presentation/kitty/kitty_character.dart:175`. The
     semantics label includes all equipped items after Mia leaves although only
@@ -132,7 +140,9 @@ baseline; the list is not padded to twenty. Device-only behaviour remains open.
 19. **LOW · Code · Threshold stepper endpoints remain enabled** —
     `lib/features/settings/presentation/settings_page.dart:503`. Red minus at
     1 dB and yellow plus at 129 dB remain enabled but setters clamp the result.
-    Match controls and semantics to their actual ranges. **Status: open.**
+    Match controls and semantics to their actual ranges. **Status: fixed;
+    steppers and sliders stop at yellow 129 dB and red 1 dB (widget-tested).
+    Independently reviewed.**
 
 20. **LOW · Architecture · Local build provenance omits dirty state** —
     `tool/build_apk.sh:34`. Local builds can embed the HEAD commit while

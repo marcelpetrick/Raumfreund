@@ -74,8 +74,8 @@ final class SettingsController extends ChangeNotifier {
       _loaded = true;
       _loadFailed = false;
     } on Exception {
-      // The repository already falls back per field; this covers an
-      // unexpected failure of the storage itself.
+      // Storage unavailable or data of a newer version: keep it untouched
+      // (nothing is saved) and allow a retry.
       _loadFailed = true;
       _loading = null;
     }

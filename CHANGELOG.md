@@ -127,3 +127,4 @@ these lines (see docs/releasing.md).
 * v0.12.7 shows only the items of the selected companion in the star shop, plus the shared winter decorations in December
 * v0.12.8 starts the star shop afresh once: stars, levels, items and unlocks of earlier versions are reset, all other settings stay
 * v0.13.0 replaces the alarm beep with a sound children understand: a short whistle, then a hushing "sch-sch-schhh"
+* v0.13.1 protects settings after failed writes, heals damaged settings, keeps the language switch usable, bounds the threshold controls and treats an interrupted microphone request as retryable

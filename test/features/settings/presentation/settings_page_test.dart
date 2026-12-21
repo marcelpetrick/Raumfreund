@@ -3,6 +3,7 @@
 
 import 'dart:async';
 
+import 'package:flutter/semantics.dart' show SemanticsData;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:raumfreund/app/theme/app_theme.dart';
@@ -235,6 +236,137 @@ void main() {
   _registerAlarmDelayTests();
   _loadFailureTests();
   _closedPageTests();
+  group('threshold ranges', _thresholdRangeTests);
+  group('threshold semantics', _thresholdSemanticsTests);
+}
+
+Finder _thresholdSlider(int index) => find.byType(Slider).at(index);
+
+IconButton _stepper(WidgetTester tester, String tooltip) => tester.widget(
+  find.ancestor(of: find.byTooltip(tooltip), matching: find.byType(IconButton)),
+);
+
+SemanticsData _sliderSemantics(WidgetTester tester, int index) {
+  final merged = find.ancestor(
+    of: _thresholdSlider(index),
+    matching: find.byType(MergeSemantics),
+  );
+  return tester.getSemantics(merged.first).getSemanticsData();
+}
+
+AppSettings _limits(int yellow, int red) => AppSettings.defaults.copyWith(
+  thresholds: Thresholds(yellowDb: yellow, redDb: red),
+);
+
+void _thresholdRangeTests() {
+  final yellow = l10nDe.settingsYellowLabel;
+  final red = l10nDe.settingsRedLabel;
+
+  testWidgets('plus is disabled where no higher value can be reached', (
+    tester,
+  ) async {
+    await _open(tester, (_) {}, initial: _limits(129, 130));
+    expect(_stepper(tester, l10nDe.settingsIncrease(yellow)).onPressed, isNull);
+    expect(_stepper(tester, l10nDe.settingsIncrease(red)).onPressed, isNull);
+    expect(
+      _stepper(tester, l10nDe.settingsDecrease(yellow)).onPressed,
+      isNotNull,
+    );
+    expect(_stepper(tester, l10nDe.settingsDecrease(red)).onPressed, isNotNull);
+  });
+
+  testWidgets('minus is disabled where no lower value can be reached', (
+    tester,
+  ) async {
+    await _open(tester, (_) {}, initial: _limits(0, 1));
+    expect(_stepper(tester, l10nDe.settingsDecrease(yellow)).onPressed, isNull);
+    expect(_stepper(tester, l10nDe.settingsDecrease(red)).onPressed, isNull);
+    expect(
+      _stepper(tester, l10nDe.settingsIncrease(yellow)).onPressed,
+      isNotNull,
+    );
+    expect(_stepper(tester, l10nDe.settingsIncrease(red)).onPressed, isNotNull);
+  });
+
+  testWidgets('sliders span only the values each limit can take', (
+    tester,
+  ) async {
+    await _open(tester, (_) {}, initial: _limits(129, 130));
+    final yellowSlider = tester.widget<Slider>(_thresholdSlider(0));
+    final redSlider = tester.widget<Slider>(_thresholdSlider(1));
+    expect([yellowSlider.min, yellowSlider.max], [0, 129]);
+    expect([redSlider.min, redSlider.max], [1, 130]);
+    expect(yellowSlider.divisions, 129);
+    expect(redSlider.divisions, 129);
+  });
+}
+
+void _thresholdSemanticsTests() {
+  final yellow = l10nDe.settingsYellowLabel;
+  final red = l10nDe.settingsRedLabel;
+
+  testWidgets('slider semantics name the limit and speak dB', (tester) async {
+    final handle = tester.ensureSemantics();
+    await _open(tester, (_) {}, initial: _limits(60, 80));
+    final yellowData = _sliderSemantics(tester, 0);
+    expect(yellowData.label, contains(yellow));
+    expect(yellowData.value, l10nDe.settingsDbValue(60));
+    expect(yellowData.increasedValue, l10nDe.settingsDbValue(61));
+    expect(yellowData.decreasedValue, l10nDe.settingsDbValue(59));
+    final redData = _sliderSemantics(tester, 1);
+    expect(redData.label, contains(red));
+    expect(redData.value, l10nDe.settingsDbValue(80));
+    for (final data in [yellowData, redData]) {
+      expect(data.flagsCollection.isSlider, isTrue);
+      expect('${data.value}${data.increasedValue}', isNot(contains('%')));
+    }
+    handle.dispose();
+  });
+
+  // Flutter's slider always offers both actions; at an end the announced
+  // next value must equal the current one, never an unreachable value.
+  testWidgets('slider semantics announce no value beyond the top', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await _open(tester, (_) {}, initial: _limits(129, 130));
+    final top = _sliderSemantics(tester, 0);
+    expect(top.value, l10nDe.settingsDbValue(129));
+    expect(top.increasedValue, l10nDe.settingsDbValue(129));
+    expect(top.decreasedValue, l10nDe.settingsDbValue(128));
+    handle.dispose();
+  });
+
+  testWidgets('slider semantics announce no value below the bottom', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await _open(tester, (_) {}, initial: _limits(0, 1));
+    final bottom = _sliderSemantics(tester, 1);
+    expect(bottom.value, l10nDe.settingsDbValue(1));
+    expect(bottom.decreasedValue, l10nDe.settingsDbValue(1));
+    expect(bottom.increasedValue, l10nDe.settingsDbValue(2));
+    handle.dispose();
+  });
+
+  testWidgets('the red slider pushes yellow down and saves the pair', (
+    tester,
+  ) async {
+    AppSettings? result;
+    await _open(tester, (value) => result = value, initial: _limits(60, 61));
+    final handle = tester.ensureSemantics();
+    tester.semantics.decrease(
+      find.semantics.byPredicate(
+        (node) =>
+            node.label == red &&
+            node.getSemanticsData().flagsCollection.isSlider,
+      ),
+    );
+    await tester.pump();
+    handle.dispose();
+    await _tapVisible(tester, find.text(l10nDe.settingsSave));
+    expect(result?.thresholds, Thresholds(yellowDb: 59, redDb: 60));
+  });
 }
 
 Finder _delaySlider() => find.byType(Slider).at(3);

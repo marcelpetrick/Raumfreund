@@ -23,16 +23,18 @@ worktrees with separate file scopes. Local `main` was fast-forwarded to
 | Land the dependency refresh, working rules and raw winter requirements | Coordinator | done: `ca2ac5c`, `9a3cd1d`, `dca4f61`. Full gate without Docker passed (715 tests, 99.75 % lines) |
 | Land the prepared Markdown and Mermaid fixes of 2026-12-09 and the [deferrals register](maintenance-deferrals.md) | Coordinator | done in this update |
 | Enforce 99 % line and branch coverage where it can be measured | Subagent, then review in a fresh context | done, `6235184` (0.12.4): app 99.96 % lines and 99.62 % branches, Python tooling and function-length checker 100 %; five review findings fixed |
-| Review everything since 0.11.0 (`12162e6` to `138e274`) in the main session | Coordinator | two findings: a level subscription leaked when a listener stopped a starting session (fixed in 0.12.3, `e467122`), and corrupt stored settings lock the Settings page (open, waits for the settings package) |
+| Review everything since 0.11.0 (`12162e6` to `138e274`) in the main session | Coordinator | two findings: a level subscription leaked when a listener stopped a starting session (fixed in 0.12.3, `e467122`), and corrupt stored settings lock the Settings page (fixed in 0.13.1) |
 | Update to releases published after 2026-12-08 | Coordinator and owner | done in 0.12.5: Flutter 3.50.3, Gradle 9.9.4, uv 0.14.0, OSV-Scanner 2.8.0 and their package updates; full gate without Docker passed. AGP, Kotlin and ktlint stay as recorded in [`toolchain.md`](toolchain.md) |
 | Review findings 4, 5, 15, 16 (monitor and timeline) | Subagent, then review in a fresh context | done, `77c335d`; the review's layout-switch defect and test gap are fixed |
 | Review findings 7, 8, 12, 13, 14, 20 (release tooling) | Subagent, then review in a fresh context | done, `138e274`; five review defects fixed; published as 0.12.2 |
-| Review findings 3, 11, 17, 19 and issue #21 (settings, permission, labels) | Subagent | in progress; finding 18 is fixed with the winter edition |
+| Review findings 3, 11, 17, 19 and issue #21 (settings, permission, labels) | Subagent, then review in a fresh context | done in 0.13.1; five low review findings fixed; finding 18 is fixed with the winter edition. #21 could not be reproduced (tests in 0.13.2), it needs the owner's steps; interrupted permission requests need a device check |
 | Winter edition: rules and persistence in one package, concepts and scene in another | see the next section | done, `bb0bbd7`; CI and Docker passed; published as [0.12.2](https://github.com/marcelpetrick/Raumfreund/releases/tag/debug-v0.12.2-build117) |
 | Owner request of 2026-12-21: crossing the other threshold must not restart the countdown | Coordinator, then review in a fresh context | done in 0.12.6; the full gate runs on the last commit of this batch |
 | Owner request: the shop offers only what fits the selected companion | Coordinator | done in 0.12.7 |
 | Owner request: all stars start afresh with this release (stars, levels, items and unlocks) | Coordinator | done in 0.12.8, wallet schema 5; replaces winter acceptance P02 for stars |
 | Owner request: a real CC0 warning sound instead of the beep | Coordinator | done in 0.13.0: whistle and hush; listening on a device is open for the owner |
+| Kotlin host code to 99 % lines and branches with a gate | Subagent, then review in a fresh context | in progress |
+| Second review of code and documentation since 0.12.2 | Coordinator | next |
 | Repository-wide coverage gates, production signing, real-device checks | Owner decisions | open, see the maintenance deferrals once landed |
 
 ## Active: winter edition and working rules (2026-12-08)

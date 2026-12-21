@@ -214,10 +214,24 @@ void versionTests() {
       expect(store.values[Repo.snapshotKey], snapshot);
     });
 
+    test('a version no release wrote loads defaults and is healed', () async {
+      for (final version in [0, -3]) {
+        final store = FakePreferencesStore({
+          Repo.snapshotKey: jsonEncode(
+            validData()..[Repo.versionKey] = version,
+          ),
+        });
+        final repo = Repo(openStore: () async => store);
+        expect(await repo.load(), AppSettings.defaults);
+        await repo.save(validSettings);
+        expect(await repo.load(), validSettings);
+      }
+    });
+
     test('an older version without migration cannot be overwritten', () async {
-      final snapshot = jsonEncode(validData()..[Repo.versionKey] = 0);
+      final snapshot = jsonEncode(validData()..[Repo.versionKey] = 1);
       final store = FakePreferencesStore({Repo.snapshotKey: snapshot});
-      final repo = Repo(openStore: () async => store);
+      final repo = Repo(openStore: () async => store, migrations: const {});
       await expectLater(repo.load(), throwsA(isA<SettingsStorageException>()));
       await expectLater(
         repo.save(AppSettings.defaults),
@@ -411,29 +425,29 @@ void saveTests() {
       expect(storageError.toString(), contains(Repo.snapshotKey));
     });
 
-    test('malformed snapshots cannot expose or overwrite stale data', () async {
-      final invalid = <Object>[
-        42,
-        '{incomplete',
-        '[]',
-        '{}',
-        jsonEncode({Repo.versionKey: '3'}),
-      ];
-      for (final raw in invalid) {
-        final store = FakePreferencesStore(validData())
-          ..values[Repo.snapshotKey] = raw;
-        final repo = Repo(openStore: () async => store);
-        await expectLater(
-          repo.load(),
-          throwsA(isA<SettingsStorageException>()),
-        );
-        await expectLater(
-          repo.save(AppSettings.defaults),
-          throwsA(isA<SettingsStorageException>()),
-        );
-        expect(store.values[Repo.snapshotKey], raw);
-      }
-    });
+    test(
+      'a malformed snapshot loads defaults and the next save heals it',
+      () async {
+        final invalid = <Object>[
+          42,
+          '{incomplete',
+          '[]',
+          '{}',
+          jsonEncode({Repo.versionKey: '3'}),
+        ];
+        for (final raw in invalid) {
+          final store = FakePreferencesStore(validData())
+            ..values[Repo.snapshotKey] = raw;
+          final repo = Repo(openStore: () async => store);
+          // Not the stale individual keys, and nothing is written by loading.
+          expect(await repo.load(), AppSettings.defaults, reason: '$raw');
+          expect(store.values[Repo.snapshotKey], raw);
+          await repo.save(validSettings);
+          final reopened = Repo(openStore: () async => store);
+          expect(await reopened.load(), validSettings, reason: '$raw');
+        }
+      },
+    );
 
     test('unavailable storage throws', () async {
       final repo = Repo(openStore: () async => throw const FormatException());

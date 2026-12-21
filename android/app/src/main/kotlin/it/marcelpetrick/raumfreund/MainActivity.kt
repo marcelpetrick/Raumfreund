@@ -39,6 +39,6 @@ class MainActivity : FlutterActivity() {
         grantResults: IntArray,
     ) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-        bridge?.permission?.onRequestPermissionsResult(requestCode)
+        bridge?.permission?.onRequestPermissionsResult(requestCode, grantResults)
     }
 }

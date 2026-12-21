@@ -32,8 +32,8 @@ final class SettingsStorageException implements Exception {
 
 /// Versioned, validating persistence of [AppSettings] in SharedPreferences.
 ///
-/// Loading throws when storage is unavailable or a snapshot cannot be read or
-/// migrated. Each readable field is validated on its own, and a
+/// Loading throws when storage is unavailable or a snapshot is newer or cannot
+/// be migrated. Each readable field is validated on its own, and a
 /// missing, mistyped or out-of-range value falls back to its default. An
 /// invalid yellow/red pair falls back to the default thresholds.
 ///
@@ -50,7 +50,9 @@ final class SettingsStorageException implements Exception {
 /// * Version 3 ([schemaVersion]) adds [quickStarModeKey]. Existing installs
 ///   migrate with the teacher-facing test mode disabled.
 /// * Legacy individual keys without an integer version are treated as the
-///   current layout; a snapshot must have a valid integer version.
+///   current layout. A malformed snapshot (no JSON object, no integer
+///   version, or one below 1, which no release wrote) is corrupt for every version: defaults are loaded, the stored
+///   text stays until the next save, and stale legacy keys are not used.
 /// * Older versions are upgraded step by step through [migrations]
 ///   (`migrations[n]` turns version n into n + 1). A version without a
 ///   migration path fails safely instead of replacing the snapshot.
@@ -136,12 +138,13 @@ final class SharedPreferencesSettingsRepository implements SettingsRepository {
     try {
       final snapshot = store.read(snapshotKey);
       final source = snapshot == null ? store.read : _snapshotReader(snapshot);
-      if (source == null) {
-        throw const SettingsStorageException('invalid settings snapshot');
-      }
+      // No version can read a malformed snapshot. Failing here would lock the
+      // settings for good, so it counts as absent and the next save heals it.
+      if (source == null) return AppSettings.defaults;
       final version = source(versionKey);
-      if (snapshot != null && version is! int) {
-        throw const SettingsStorageException('invalid settings schema');
+      // No release ever wrote a version below 1, so it is corrupt as well.
+      if (version is int && version < 1 && !migrations.containsKey(version)) {
+        return AppSettings.defaults;
       }
       if (version is int && version > schemaVersion) {
         throw const SettingsStorageException('settings schema is newer');
@@ -234,12 +237,13 @@ final class SharedPreferencesSettingsRepository implements SettingsRepository {
     quickStarModeKey: settings.quickStarModeEnabled,
   };
 
+  /// Reader of a well-formed snapshot, or null if it is malformed.
   static PreferenceReader? _snapshotReader(Object raw) {
     if (raw is! String) return null;
     try {
       final decoded = jsonDecode(raw);
       if (decoded is! Map<String, dynamic>) return null;
-      return decoded.containsKey(versionKey) ? (key) => decoded[key] : null;
+      return decoded[versionKey] is int ? (key) => decoded[key] : null;
     } on FormatException {
       return null;
     }

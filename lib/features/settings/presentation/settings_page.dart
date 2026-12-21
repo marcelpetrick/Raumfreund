@@ -99,12 +99,14 @@ class _SettingsPageState extends State<SettingsPage> {
                       children: [
                         if (_loadFailed) ...[
                           _loadError(l10n),
-                        ] else ...[
-                          if (widget.languageController
-                              case final language?) ...[
-                            _LanguageSection(controller: language),
-                            const SizedBox(height: 16),
-                          ],
+                          const SizedBox(height: 16),
+                        ],
+                        // Stored on its own, so it works without the rest.
+                        if (widget.languageController case final language?) ...[
+                          _LanguageSection(controller: language),
+                          const SizedBox(height: 16),
+                        ],
+                        if (!_loadFailed) ...[
                           _thresholdsSection(l10n),
                           const SizedBox(height: 16),
                           _calibrationSection(l10n),
@@ -173,15 +175,21 @@ class _SettingsPageState extends State<SettingsPage> {
     icon: Icons.traffic_rounded,
     color: AppColors.yellow,
     children: [
+      // Yellow must stay below red and red above yellow, so each limit
+      // reaches one step less than the scale at its far end.
       _ThresholdControl(
         name: l10n.settingsYellowLabel,
         value: _draft.thresholds.yellowDb,
+        min: Thresholds.minDb,
+        max: Thresholds.maxDb - 1,
         color: AppColors.yellow,
         onChanged: _setYellow,
       ),
       _ThresholdControl(
         name: l10n.settingsRedLabel,
         value: _draft.thresholds.redDb,
+        min: Thresholds.minDb + 1,
+        max: Thresholds.maxDb,
         color: AppColors.red,
         onChanged: _setRed,
       ),
@@ -527,16 +535,22 @@ class _StarResetSection extends StatelessWidget {
   }
 }
 
+/// One threshold: minus/plus buttons and a 1 dB slider over [min]..[max],
+/// the values this limit can really take.
 class _ThresholdControl extends StatelessWidget {
   const _ThresholdControl({
     required this.name,
     required this.value,
+    required this.min,
+    required this.max,
     required this.color,
     required this.onChanged,
   });
 
   final String name;
   final int value;
+  final int min;
+  final int max;
   final Color color;
   final ValueChanged<int> onChanged;
 
@@ -551,9 +565,7 @@ class _ThresholdControl extends StatelessWidget {
               child: Text(name, style: Theme.of(context).textTheme.titleMedium),
             ),
             IconButton(
-              onPressed: value <= Thresholds.minDb
-                  ? null
-                  : () => onChanged(value - 1),
+              onPressed: value <= min ? null : () => onChanged(value - 1),
               tooltip: l10n.settingsDecrease(name),
               icon: const Icon(Icons.remove_rounded),
             ),
@@ -567,26 +579,34 @@ class _ThresholdControl extends StatelessWidget {
               ),
             ),
             IconButton(
-              onPressed: value >= Thresholds.maxDb
-                  ? null
-                  : () => onChanged(value + 1),
+              onPressed: value >= max ? null : () => onChanged(value + 1),
               tooltip: l10n.settingsIncrease(name),
               icon: const Icon(Icons.add_rounded),
             ),
           ],
         ),
-        Slider(
-          value: value.toDouble(),
-          min: Thresholds.minDb.toDouble(),
-          max: Thresholds.maxDb.toDouble(),
-          divisions: Thresholds.maxDb,
-          activeColor: color,
-          label: l10n.settingsDbValue(value),
-          onChanged: (next) => onChanged(next.round()),
-        ),
+        _slider(l10n),
       ],
     );
   }
+
+  // Merged so screen readers announce the limit's name with its dB value
+  // instead of an unnamed percentage.
+  Widget _slider(AppLocalizations l10n) => MergeSemantics(
+    child: Semantics(
+      label: name,
+      child: Slider(
+        value: value.toDouble(),
+        min: min.toDouble(),
+        max: max.toDouble(),
+        divisions: max - min,
+        activeColor: color,
+        label: l10n.settingsDbValue(value),
+        semanticFormatterCallback: (next) => l10n.settingsDbValue(next.round()),
+        onChanged: (next) => onChanged(next.round()),
+      ),
+    ),
+  );
 }
 
 /// Alarm delay stepper: minus/plus buttons around a 1 s slider.

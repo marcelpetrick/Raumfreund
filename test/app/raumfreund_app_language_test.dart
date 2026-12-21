@@ -85,6 +85,19 @@ void main() {
     expect(find.text(_en.measureStart), findsOneWidget);
   });
 
+  testWidgets('the language can be switched while settings are unreadable', (
+    tester,
+  ) async {
+    final app = _App()..settings.loadException = Exception('unavailable');
+    await app.pump(tester);
+    await tester.tap(find.byTooltip(l10nDe.actionSettings));
+    await _settle(tester);
+    expect(find.text(l10nDe.settingsLoadError), findsOneWidget);
+    await _tapText(tester, l10nDe.languageEnglish);
+    expect(find.text(_en.settingsLoadError), findsOneWidget);
+    expect(app.languages.stored, AppLanguage.english);
+  });
+
   testWidgets('an unsaved draft survives a language switch', (tester) async {
     final app = _App();
     await app.pump(tester);
