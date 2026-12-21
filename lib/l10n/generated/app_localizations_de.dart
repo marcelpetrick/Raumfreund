@@ -764,17 +764,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get winterPlaceTree => 'Stelle zuerst den Weihnachtsbaum auf';
 
   @override
-  String winterOnlyFor(String pet) {
-    return 'Nur für $pet';
-  }
-
-  @override
   String winterForPet(String pet) {
     return 'für $pet';
   }
-
-  @override
-  String get winterNotForRudi => 'Nicht für Rudi';
 
   @override
   String get winterPlace => 'Aufstellen';

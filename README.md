@@ -157,7 +157,8 @@ The **Sternenladen** button (shop icon) opens the star shop: the star balance,
 a preview of the selected companion with equipped items, and five items (bow,
 scarf, party hat, cushion, toy mouse) with their prices. Buying asks for a short
 confirmation; with too few stars the button shows how many are missing.
-Bought items can be given to either companion and taken back at any time. If
+The shop lists only what the selected companion can wear, in December plus the
+shared decorations. Bought items can be put on and taken off at any time. If
 the stars cannot be stored, the shop says so and keeps working in memory. Opening and closing the
 shop follows the same stop and no-auto-restart rule.
 

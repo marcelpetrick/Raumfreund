@@ -12,7 +12,8 @@ import '../application/shop_controller.dart';
 import '../domain/seasonal_item.dart';
 import 'shop_item_parts.dart';
 
-/// December part of the star shop. Tree upgrades stay visible but locked
+/// December part of the star shop: the selected companion's winter clothes
+/// and the shared decorations. Tree upgrades stay visible but locked
 /// until the tree is owned.
 class WinterShopSection extends StatelessWidget {
   /// Creates the section; the caller shows it only in season.
@@ -37,14 +38,15 @@ class WinterShopSection extends StatelessWidget {
         ),
         Text(l10n.winterShopHint),
         const SizedBox(height: 12),
-        for (final item in SeasonalItem.values) ...[
-          _WinterItemCard(
-            controller: controller,
-            item: item,
-            key: ValueKey(item),
-          ),
-          const SizedBox(height: 12),
-        ],
+        for (final item in SeasonalItem.values)
+          if (item.isCompatibleWith(controller.wallet.selectedPet)) ...[
+            _WinterItemCard(
+              controller: controller,
+              item: item,
+              key: ValueKey(item),
+            ),
+            const SizedBox(height: 12),
+          ],
       ],
     );
   }
@@ -132,10 +134,6 @@ class _WinterItemAction extends StatelessWidget {
     final wallet = controller.wallet;
     final parent = item.parent;
     if (wallet.ownedSeasonal.contains(item)) {
-      final pet = item.pet;
-      if (pet != null && pet != wallet.selectedPet) {
-        return l10n.winterOnlyFor(PetTexts(pet, l10n).name);
-      }
       return parent != null && !wallet.equippedSeasonal.contains(parent)
           ? l10n.winterPlaceTree
           : null;

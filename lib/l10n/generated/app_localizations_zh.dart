@@ -727,17 +727,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get winterPlaceTree => '请先摆放圣诞树';
 
   @override
-  String winterOnlyFor(String pet) {
-    return '仅限 $pet';
-  }
-
-  @override
   String winterForPet(String pet) {
     return '适合 $pet';
   }
-
-  @override
-  String get winterNotForRudi => '不适合 Rudi';
 
   @override
   String get winterPlace => '摆放';

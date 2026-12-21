@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Copyright (C) 2026 Marcel Petrick <mail@marcelpetrick.it>
 
+import 'pet_kind.dart';
+
 /// Cosmetic items children can buy for Mia with quiet-minute stars.
 ///
 /// Shared contract between the shop (catalog, wallet, inventory) and the
@@ -28,4 +30,8 @@ enum KittyAccessory {
 
   /// Price in quiet-minute stars; always positive.
   final int price;
+
+  /// Whether [pet] can wear the item: made for Mia and Flocke, not for the
+  /// reindeer, who has its own winter clothes.
+  bool isCompatibleWith(PetKind pet) => pet != PetKind.reindeer;
 }

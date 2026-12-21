@@ -106,12 +106,17 @@ void _seasonTests() {
     expect(find.text(l10nDe.winterTree), findsNothing);
   });
 
-  testWidgets('December lists every item with price and companion', (
+  testWidgets('December lists what fits the selected companion, priced', (
     tester,
   ) async {
-    await _pump(tester, wallet: StarWallet(balance: 99));
+    final shop = await _pump(tester, wallet: StarWallet(balance: 99));
     expect(find.text(l10nDe.winterShopTitle), findsOneWidget);
-    for (final item in SeasonalItem.values) {
+    for (final (pet, item) in [
+      for (final pet in PetKind.values)
+        for (final item in SeasonalItem.values) (pet, item),
+    ]) {
+      shop.selectPet(pet);
+      await tester.pump();
       final audience = switch (item.pet) {
         PetKind.mia => 'für Mia, ',
         PetKind.flocke => 'für Flocke, ',
@@ -122,8 +127,8 @@ void _seasonTests() {
         find.bySemanticsLabel(
           '${item.describe(l10nDe)}, $audience${l10nDe.shopPrice(item.price)}',
         ),
-        findsOneWidget,
-        reason: item.name,
+        item.isCompatibleWith(pet) ? findsOneWidget : findsNothing,
+        reason: '${item.name} for ${pet.name}',
       );
     }
   });
@@ -136,7 +141,7 @@ void _seasonTests() {
     final shop = await _pump(tester, repository: repository);
     shop.earn(99);
     await tester.pump();
-    for (final item in SeasonalItem.values) {
+    for (final item in _fitting(PetKind.mia)) {
       expect(_enabled(tester, item), isFalse, reason: item.name);
     }
     await _tap(tester, find.text(l10nDe.shopPetRudi));
@@ -275,11 +280,8 @@ void _petTests() {
         ownedSeasonal: {SeasonalItem.miaYarn, SeasonalItem.reindeerHat},
       ),
     );
-    // Owned clothes are not selectable for another companion.
-    expect(
-      _label(SeasonalItem.reindeerHat, l10nDe.winterOnlyFor('Rudi')),
-      findsOneWidget,
-    );
+    expect(find.byKey(const ValueKey(SeasonalItem.reindeerHat)), findsNothing);
+    expect(find.text(l10nDe.accessoryBow), findsOneWidget);
     await _tap(tester, _button(SeasonalItem.miaYarn));
     expect(shop.wallet.visibleSeasonal, {SeasonalItem.miaYarn});
 
@@ -287,11 +289,10 @@ void _petTests() {
     expect(shop.wallet.selectedPet, PetKind.reindeer);
     expect(shop.wallet.balance, 10);
     expect(find.byType(ReindeerCharacter), findsOneWidget);
-    expect(
-      _label(SeasonalItem.miaYarn, l10nDe.winterOnlyFor('Mia')),
-      findsOneWidget,
-    );
-    expect(find.text(l10nDe.winterNotForRudi), findsOneWidget);
+    // Only his own things and the shared decorations are on offer.
+    expect(find.byKey(const ValueKey(SeasonalItem.miaYarn)), findsNothing);
+    expect(find.byKey(const ValueKey(SeasonalItem.tree)), findsOneWidget);
+    expect(find.text(l10nDe.accessoryBow), findsNothing);
     expect(shop.wallet.equipped, {KittyAccessory.bow});
 
     await _tap(tester, _button(SeasonalItem.reindeerHat));
@@ -305,6 +306,7 @@ void _petTests() {
       findsOneWidget,
     );
     await _tap(tester, find.text(l10nDe.shopPetMia));
+    expect(find.text(l10nDe.accessoryBow), findsOneWidget);
     expect(shop.wallet.visibleSeasonal, {SeasonalItem.miaYarn});
   });
 
@@ -329,19 +331,19 @@ void _petTests() {
   });
 }
 
+/// The seasonal items [pet] and the shared scene can show.
+Iterable<SeasonalItem> _fitting(PetKind pet) =>
+    SeasonalItem.values.where((item) => item.isCompatibleWith(pet));
+
 /// Rudi with every item that he and the scene can show.
-StarWallet _dressed() =>
-    [
-      for (final item in SeasonalItem.values)
-        if (item.isCompatibleWith(PetKind.reindeer)) item,
-    ].fold(
-      StarWallet(
-        balance: 5,
-        totalEarned: 200,
-        ownedSeasonal: SeasonalItem.values.toSet(),
-      ).selectPet(PetKind.reindeer, season: _winter),
-      (wallet, item) => wallet.toggleSeasonal(item, _winter),
-    );
+StarWallet _dressed() => _fitting(PetKind.reindeer).fold(
+  StarWallet(
+    balance: 5,
+    totalEarned: 200,
+    ownedSeasonal: SeasonalItem.values.toSet(),
+  ).selectPet(PetKind.reindeer, season: _winter),
+  (wallet, item) => wallet.toggleSeasonal(item, _winter),
+);
 
 void _layoutTests() {
   for (final locale in AppLocalizations.supportedLocales) {
@@ -356,7 +358,7 @@ void _layoutTests() {
       expect(shop.wallet.visibleSeasonal, contains(SeasonalItem.reindeerHat));
       expect(shop.wallet.visibleSeasonal, contains(SeasonalItem.treeLights));
       expect(tester.takeException(), isNull);
-      for (final item in SeasonalItem.values) {
+      for (final item in _fitting(PetKind.reindeer)) {
         await tester.ensureVisible(_button(item));
         await tester.pump();
         expect(tester.takeException(), isNull, reason: item.name);

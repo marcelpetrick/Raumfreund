@@ -763,17 +763,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get winterPlaceTree => 'Put up the Christmas tree first';
 
   @override
-  String winterOnlyFor(String pet) {
-    return 'Only for $pet';
-  }
-
-  @override
   String winterForPet(String pet) {
     return 'for $pet';
   }
-
-  @override
-  String get winterNotForRudi => 'Not for Rudi';
 
   @override
   String get winterPlace => 'Put up';

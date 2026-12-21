@@ -784,17 +784,9 @@ class AppLocalizationsHr extends AppLocalizations {
   String get winterPlaceTree => 'Najprije postavi božićno drvce';
 
   @override
-  String winterOnlyFor(String pet) {
-    return 'Samo za: $pet';
-  }
-
-  @override
   String winterForPet(String pet) {
     return 'za: $pet';
   }
-
-  @override
-  String get winterNotForRudi => 'Nije za Rudija';
 
   @override
   String get winterPlace => 'Postavi';

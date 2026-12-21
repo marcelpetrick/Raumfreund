@@ -1326,20 +1326,8 @@ abstract class AppLocalizations {
   /// Winter edition text.
   ///
   /// In de, this message translates to:
-  /// **'Nur für {pet}'**
-  String winterOnlyFor(String pet);
-
-  /// Winter edition text.
-  ///
-  /// In de, this message translates to:
   /// **'für {pet}'**
   String winterForPet(String pet);
-
-  /// Winter edition text.
-  ///
-  /// In de, this message translates to:
-  /// **'Nicht für Rudi'**
-  String get winterNotForRudi;
 
   /// Winter edition text.
   ///

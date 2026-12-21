@@ -98,10 +98,12 @@ class _ShopBody extends StatelessWidget {
         ),
       if (controller.season.isWinter) WinterShopSection(controller: controller),
       const SizedBox(height: 16),
-      for (final item in KittyAccessory.values) ...[
-        _ItemCard(controller: controller, item: item),
-        const SizedBox(height: 12),
-      ],
+      // Only what the selected companion can wear is on offer.
+      for (final item in KittyAccessory.values)
+        if (item.isCompatibleWith(controller.wallet.selectedPet)) ...[
+          _ItemCard(controller: controller, item: item),
+          const SizedBox(height: 12),
+        ],
     ],
   );
 }
@@ -382,11 +384,9 @@ class _ItemCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final wallet = controller.wallet;
-    // Worn means visible: a winter item may cover this one, and Rudi wears
-    // none of the all-year items.
+    // Worn means visible: a winter item may cover this one.
     final worn =
         wallet.equipped.contains(item) &&
-        wallet.selectedPet != PetKind.reindeer &&
         !wallet.visibleSeasonal.any((other) => other.covers(item));
     return GlowPanel(
       color: worn ? AppColors.green : AppColors.lavender,
@@ -421,14 +421,6 @@ class _ItemAction extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final wallet = controller.wallet;
     final style = FilledButton.styleFrom(minimumSize: const Size(48, 48));
-    if (wallet.owned.contains(item) && wallet.selectedPet == PetKind.reindeer) {
-      // Mia's and Flocke's things stay equipped for them, but do not fit Rudi.
-      return FilledButton(
-        style: style,
-        onPressed: null,
-        child: Text(l10n.winterNotForRudi),
-      );
-    }
     if (wallet.equipped.contains(item)) {
       return OutlinedButton(
         style: OutlinedButton.styleFrom(minimumSize: const Size(48, 48)),

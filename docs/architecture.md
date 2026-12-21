@@ -276,7 +276,8 @@ while sleeping, waking or away, so it cannot replace monitor state.
 The rules (season window, ownership, selection, clean-up at start) are in
 [ADR 0007](adr/0007-seasonal-content.md). The presentation only draws
 `StarWallet.visibleSeasonal`; it never looks at the date itself. The shop page
-reads `ShopController.season` to show or hide Rudi and `WinterShopSection`.
+reads `ShopController.season` to show or hide Rudi and `WinterShopSection`,
+and lists only items whose `isCompatibleWith` accepts the selected companion.
 
 - `PetCharacter` holds the animation shared by Flocke and Rudi (idle loop,
   running away, walking back, waking up) and hands every frame to the painter
