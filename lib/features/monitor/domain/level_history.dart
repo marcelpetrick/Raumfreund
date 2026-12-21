@@ -24,7 +24,10 @@ import 'zone.dart';
 /// 1 Hz instead of 10 Hz.
 ///
 /// Only values are stored – never audio – and nothing is persisted.
-/// Buckets without samples (stop, background) simply have no point;
+/// Buckets without samples (stop, background) simply have no point. A pause
+/// between two samples longer than [breakGap] marks the next point
+/// [LevelHistoryPoint.afterGap], because a pause just over one bucket can
+/// still leave two neighbouring buckets (samples at 0 s and 19.9 s).
 /// [segments] splits the points where the chart must draw a break.
 final class LevelHistory {
   /// Creates an empty history covering [window].
@@ -53,6 +56,13 @@ final class LevelHistory {
   /// Two neighbouring points farther apart than this belong to different
   /// segments (1.5 buckets: tolerates jitter, detects a missing bucket).
   static const Duration breakDistance = Duration(seconds: 15);
+
+  /// A pause between two samples longer than this is a measurement gap:
+  /// the chart breaks its line there. One bucket: shorter pauses (the own
+  /// alarm tone, a stall before the no-reading watchdog ends the session,
+  /// a quick stop and restart) are below the chart's resolution and stay
+  /// connected; every longer one is visible.
+  static const Duration breakGap = bucket;
 
   /// Time span kept relative to the latest bucket.
   final Duration window;
@@ -85,9 +95,8 @@ final class LevelHistory {
     if (!levelDb.isFinite) return;
     final last = _lastSampleAt;
     if (last != null && timestamp < last) return;
-    if (last != null && timestamp - last > envelopeResetGap) {
-      _envelope.reset();
-    }
+    final pause = last == null ? Duration.zero : timestamp - last;
+    if (pause > envelopeResetGap) _envelope.reset();
     _lastSampleAt = timestamp;
     final value = _envelope.add(timestamp: timestamp, levelDb: levelDb)!;
     final start = _bucketStart(timestamp);
@@ -97,7 +106,13 @@ final class LevelHistory {
       return;
     }
     if (open != null) _committed.addLast(open.finalPoint);
-    _open = _OpenBucket(start: start, timestamp: timestamp, value: value);
+    _open = _OpenBucket(
+      start: start,
+      timestamp: timestamp,
+      value: value,
+      // A pause over one bucket always crosses into a new bucket.
+      afterGap: pause > breakGap,
+    );
     _evict(start);
     _cached = null;
   }
@@ -111,22 +126,8 @@ final class LevelHistory {
     _cached = null;
   }
 
-  /// Splits [points] into runs without breaks (neighbours at most
-  /// [breakDistance] apart). Each run is unmodifiable.
-  List<List<LevelHistoryPoint>> segments() {
-    final result = <List<LevelHistoryPoint>>[];
-    var current = <LevelHistoryPoint>[];
-    for (final point in points) {
-      if (current.isNotEmpty &&
-          point.timestamp - current.last.timestamp > breakDistance) {
-        result.add(List.unmodifiable(current));
-        current = <LevelHistoryPoint>[];
-      }
-      current.add(point);
-    }
-    if (current.isNotEmpty) result.add(List.unmodifiable(current));
-    return List.unmodifiable(result);
-  }
+  /// Splits [points] into runs without breaks (see [splitHistorySegments]).
+  List<List<LevelHistoryPoint>> segments() => splitHistorySegments(points);
 
   /// Summary of the chart points for accessibility texts; null when empty.
   /// The open bucket counts as one full bucket.
@@ -173,18 +174,48 @@ final class LevelHistory {
   }
 }
 
+/// Splits chronological [points] into unmodifiable runs without breaks: a
+/// new run starts at a point marked [LevelHistoryPoint.afterGap] and where
+/// neighbours are more than [LevelHistory.breakDistance] apart.
+List<List<LevelHistoryPoint>> splitHistorySegments(
+  Iterable<LevelHistoryPoint> points,
+) {
+  final result = <List<LevelHistoryPoint>>[];
+  var current = <LevelHistoryPoint>[];
+  for (final point in points) {
+    if (current.isNotEmpty &&
+        (point.afterGap ||
+            point.timestamp - current.last.timestamp >
+                LevelHistory.breakDistance)) {
+      result.add(List.unmodifiable(current));
+      current = <LevelHistoryPoint>[];
+    }
+    current.add(point);
+  }
+  if (current.isNotEmpty) result.add(List.unmodifiable(current));
+  return List.unmodifiable(result);
+}
+
 /// Running mean of the envelope inside the not yet finished bucket.
 final class _OpenBucket {
   _OpenBucket({
     required this.start,
     required Duration timestamp,
     required double value,
+    required this.afterGap,
   }) : _sum = value,
        _count = 1,
        _publishedAt = timestamp,
-       livePoint = LevelHistoryPoint(timestamp: start, levelDb: value);
+       livePoint = LevelHistoryPoint(
+         timestamp: start,
+         levelDb: value,
+         afterGap: afterGap,
+       );
 
   final Duration start;
+
+  /// See [LevelHistoryPoint.afterGap].
+  final bool afterGap;
   double _sum;
   int _count;
   Duration _publishedAt;
@@ -195,8 +226,11 @@ final class _OpenBucket {
   /// Mean over every sample of the bucket, used once the bucket closes.
   /// Samples arrive at a steady rate, so the sample mean equals the time
   /// mean closely enough and avoids storing per-sample durations.
-  LevelHistoryPoint get finalPoint =>
-      LevelHistoryPoint(timestamp: start, levelDb: _sum / _count);
+  LevelHistoryPoint get finalPoint => LevelHistoryPoint(
+    timestamp: start,
+    levelDb: _sum / _count,
+    afterGap: afterGap,
+  );
 
   /// Adds [value]; returns whether [livePoint] was refreshed.
   bool add(Duration timestamp, double value) {

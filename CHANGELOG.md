@@ -118,3 +118,4 @@ these lines (see docs/releasing.md).
 * v0.11.8 Repair Markdown and Mermaid rendering and record maintenance deferrals.
 * v0.11.9 Add the reindeer design concepts and select the fawn.
 * v0.12.0 adds the winter edition for December: Rudi the reindeer, Christmas items for all companions, a decorated winter scene and a Christmas tree with its own ornaments
+* v0.12.1 fixes stars from sparse readings, overlapping stops, and a timeline that showed old points as current or joined them across pauses

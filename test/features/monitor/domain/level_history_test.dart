@@ -11,10 +11,12 @@ import 'package:raumfreund/features/monitor/domain/zone.dart';
 
 Duration ms(int value) => Duration(milliseconds: value);
 
-LevelHistoryPoint point(int seconds, double level) => LevelHistoryPoint(
-  timestamp: Duration(seconds: seconds),
-  levelDb: level,
-);
+LevelHistoryPoint point(int seconds, double level, {bool afterGap = false}) =>
+    LevelHistoryPoint(
+      timestamp: Duration(seconds: seconds),
+      levelDb: level,
+      afterGap: afterGap,
+    );
 
 /// Feeds [level] every 100 ms for `fromMs <= t < toMs`.
 void feed(LevelHistory history, int fromMs, int toMs, double level) {
@@ -26,6 +28,7 @@ void feed(LevelHistory history, int fromMs, int toMs, double level) {
 void main() {
   bucketTests();
   windowTests();
+  gapTests();
 }
 
 void bucketTests() {
@@ -133,17 +136,6 @@ void windowTests() {
     expect(short.points.map((p) => p.timestamp.inSeconds), [30, 40, 50]);
   });
 
-  test('a gap restarts the envelope and splits the segments', () {
-    history.add(timestamp: ms(0), levelDb: 90);
-    // Resumed after a stop: the old peak must not leak into the new bucket.
-    history.add(timestamp: ms(25000), levelDb: 40);
-    expect(history.points, [point(0, 90), point(20, 40)]);
-    feed(history, 25100, 40000, 40);
-    final segments = history.segments();
-    expect(segments.map((s) => s.length), [1, 2]);
-    expect(() => segments.first.add(point(1, 1)), throwsUnsupportedError);
-  });
-
   test('clear removes everything and forgets the envelope', () {
     history
       ..add(timestamp: ms(0), levelDb: 90)
@@ -167,5 +159,58 @@ void windowTests() {
       Zone.red: 0.25,
     });
     expect(summary.coveredDuration, const Duration(seconds: 40));
+  });
+}
+
+void gapTests() {
+  late LevelHistory history;
+
+  setUp(() => history = LevelHistory());
+
+  test('a gap restarts the envelope and splits the segments', () {
+    history.add(timestamp: ms(0), levelDb: 90);
+    // Resumed after a stop: the old peak must not leak into the new bucket.
+    history.add(timestamp: ms(25000), levelDb: 40);
+    expect(history.points, [point(0, 90), point(20, 40, afterGap: true)]);
+    feed(history, 25100, 40000, 40);
+    final segments = history.segments();
+    expect(segments.map((s) => s.length), [1, 2]);
+    expect(() => segments.first.add(point(1, 1)), throwsUnsupportedError);
+  });
+
+  test('a gap over one bucket breaks even adjacent buckets', () {
+    history
+      ..add(timestamp: ms(0), levelDb: 50)
+      ..add(timestamp: ms(19900), levelDb: 50);
+    expect(history.points, [point(0, 50), point(10, 50, afterGap: true)]);
+    expect(history.segments().map((s) => s.length), [1, 1]);
+  });
+
+  test('a pause of exactly one bucket stays connected', () {
+    history
+      ..add(timestamp: ms(0), levelDb: 50)
+      ..add(timestamp: ms(10000), levelDb: 50);
+    expect(history.points, [point(0, 50), point(10, 50)]);
+    expect(history.segments().map((s) => s.length), [2]);
+  });
+
+  test('the gap mark survives live refreshes and closing the bucket', () {
+    history
+      ..add(timestamp: ms(0), levelDb: 50)
+      ..add(timestamp: ms(18500), levelDb: 50)
+      ..add(timestamp: ms(19500), levelDb: 70);
+    expect(history.points.last.afterGap, isTrue);
+    expect(history.points.last.levelDb, greaterThan(50));
+    history.add(timestamp: ms(20000), levelDb: 50);
+    expect(history.points.map((p) => p.afterGap), [false, true, false]);
+    expect(history.segments().map((s) => s.length), [1, 2]);
+  });
+
+  test('clear forgets a pending gap', () {
+    history
+      ..add(timestamp: ms(0), levelDb: 50)
+      ..clear()
+      ..add(timestamp: ms(30000), levelDb: 50);
+    expect(history.points, [point(30, 50)]);
   });
 }

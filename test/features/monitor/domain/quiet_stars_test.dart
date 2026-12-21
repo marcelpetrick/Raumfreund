@@ -103,4 +103,34 @@ void main() {
     expect(() => stars.setMinute(Duration.zero), throwsArgumentError);
     expect(() => QuietStars(minute: Duration.zero), throwsArgumentError);
   });
+
+  evidenceTests();
+}
+
+void evidenceTests() {
+  late QuietStars stars;
+
+  setUp(() => stars = QuietStars());
+
+  test('a sample without evidence never earns the star', () {
+    for (var t = 0; t <= 60000; t += 100) {
+      stars.onSample(timestamp: ms(t), zone: Zone.green, usable: false);
+      expect(stars.earnedStarNow, isFalse);
+    }
+    expect(stars.stars, 0);
+    expect(stars.progress, 1);
+    // The first judged sample at or after the minute earns it, like the
+    // alarm fires on the first usable sample after its delay.
+    stars.onSample(timestamp: ms(60100), zone: Zone.green);
+    expect(stars.stars, 1);
+    expect(stars.earnedStarNow, isTrue);
+  });
+
+  test('a restarted zone run restarts the minute', () {
+    feed(stars, Zone.green, fromMs: 0, toMs: 50000);
+    stars.onSample(timestamp: ms(50100), zone: Zone.green, restart: true);
+    expect(stars.progress, 0);
+    expect(feed(stars, Zone.green, fromMs: 50200, toMs: 110000), 0);
+    expect(feed(stars, Zone.green, fromMs: 110100, toMs: 110100), 1);
+  });
 }

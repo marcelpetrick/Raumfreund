@@ -122,6 +122,10 @@ measurement ends in the `sleeping` state (the selected companion sleeps), and
 when the app is visible again a new session starts and the companion wakes up. Nothing
 records while the app is in the background.
 
+Concurrent stop requests share the in-flight session shutdown. Explicit stop
+immediately cancels automatic wake-up and completes only after recorder and
+screen cleanup, so navigation does not race a background teardown.
+
 Android temporarily pauses the activity while its own permission dialog is
 visible. The controller records that a permission request is active and does
 not treat that pause as a genuine background stop. After the result, recording
@@ -146,6 +150,9 @@ first passes every raw zone through the zone hysteresis
 50 % of the last second is at or above it and left only when it falls below
 15 % of the last 3 s. Only this confirmed zone is exposed, so the traffic
 light, quiet stars and the companion never disagree with the alarm phase.
+The snapshot also exposes the alarm's evidence rule (a usable release window
+and the start of a new zone run), so quiet stars are earned only from readings
+dense enough for an alarm.
 
 A phase starts at the first sample of the loud run that led to its confirmed
 zone. Dips inside the phase count, a quiet tail does not, and the alarm fires
@@ -300,7 +307,10 @@ files. The design options are kept in
 The composition root constructs production clocks, repositories and adapters,
 then injects them into controllers. Tests replace each port with a deterministic
 fake. Widgets receive plain immutable state and callbacks so layout and golden
-tests do not need a microphone or real clock.
+tests do not need a microphone or real clock. The one exception is the level
+timeline: after measuring stops, a widget timer advances its "now" by one
+bucket every 10 s so old points age out; widget tests drive it with fake
+time.
 
 Critical state-machine, controller and permission-flow changes require an
 independent review in addition to automated tests.

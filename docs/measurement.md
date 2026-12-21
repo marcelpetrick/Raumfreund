@@ -74,6 +74,22 @@ keeps one point per 10 s bucket (the mean of the envelope, at most 60 points);
 the open bucket is shown as a live point refreshed at most once per second.
 The gauge uses the same idea with a 100 ms attack and a 1 s release. Chart
 colour shares describe these smoothed points, not the alarm's confirmed zone.
+A pause of more than one bucket (10 s) between two readings, such as a stop,
+the background or a lost recorder, breaks the line even where the
+neighbouring buckets touch (readings at 0 s and 19.9 s); shorter pauses, such
+as the alarm tone, stay below the chart's resolution and remain connected.
+When no new point arrives because measuring stopped, paused or failed, the
+right edge ("now") keeps advancing by one bucket every 10 s, so old points
+slide out to the left, leave the screen-reader summary and are gone after ten
+minutes instead of being shown as current.
+A quiet star needs one star interval (60 s, or 5 s in the quick-star test
+mode) of confirmed green with the evidence the alarm needs: it is earned only
+on a reading backed by readings that cover at least half of the last three
+seconds, and the interval restarts wherever the alarm starts a new run (start,
+gap over one second, readings too sparse for more than three seconds, a
+confirmed change). Readings too sparse for an alarm therefore never earn a
+star; once the normal rate returns, the interval can include up to about 4 s
+of the last sparse run, exactly as an alarm phase would.
 The current quiet-star interval and session counter are session-local; earned
 stars are added to the persistent local wallet. Neither is an acoustic record.
 

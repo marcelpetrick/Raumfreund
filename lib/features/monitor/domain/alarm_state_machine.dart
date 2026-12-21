@@ -50,6 +50,11 @@
 /// sparsely to judge the room ([ZoneDecision.signalThin]); the alarm rules
 /// are unchanged by it, it only makes the blocked alarm visible.
 ///
+/// Evidence: [AlarmSnapshot.usable] and [AlarmSnapshot.zoneStarted] expose
+/// the rule the alarm itself applies to sparse samples (it fires only on a
+/// usable sample, and a run of too sparse samples is restarted like a gap),
+/// so other rewards such as the quiet stars can follow the same rule.
+///
 /// The class is pure Dart: no Flutter, no platform, no real clock.
 library;
 
@@ -69,6 +74,8 @@ final class AlarmSnapshot {
     required this.shouldFireAlarm,
     this.zoneSettled = false,
     this.signalThin = false,
+    this.usable = false,
+    this.zoneStarted = false,
   });
 
   /// State before the first sample or after a reset.
@@ -101,6 +108,17 @@ final class AlarmSnapshot {
   /// (see [ZoneDecision.signalThin]); false while the alarm tone suppresses
   /// samples and after a reset.
   final bool signalThin;
+
+  /// Whether recent samples cover enough of the release window to judge the
+  /// room ([ZoneDecision.usable]). The alarm fires only on such a sample;
+  /// false while the alarm tone suppresses samples and after a reset.
+  final bool usable;
+
+  /// Whether this sample began a new confirmed zone run: the first sample,
+  /// a gap, a stretch of too sparse samples or a confirmed zone change
+  /// ([ZoneDecision.started]). Continuity of anything that follows the zone
+  /// restarts here.
+  final bool zoneStarted;
 
   /// Whether the alarm of the current phase has already fired.
   final bool alarmFiredInPhase;
@@ -164,6 +182,8 @@ final class AlarmStateMachine {
   bool _fired = false;
   bool _settled = false;
   bool _signalThin = false;
+  bool _usable = false;
+  bool _started = false;
   bool _suppressed = false;
   AlarmSnapshot _snapshot = AlarmSnapshot.idle;
 
@@ -187,6 +207,8 @@ final class AlarmStateMachine {
     _zone = decision.zone;
     _settled = decision.settled;
     _signalThin = decision.signalThin;
+    _usable = decision.usable;
+    _started = decision.started;
     if (decision.zone == Zone.green) {
       _phaseStart = null;
       _lastLoud = null;
@@ -219,6 +241,8 @@ final class AlarmStateMachine {
     _debouncer.reset();
     _settled = false;
     _signalThin = false;
+    _usable = false;
+    _started = false;
     _fired = false;
     _suppressed = false;
     _snapshot = AlarmSnapshot.idle;
@@ -260,6 +284,8 @@ final class AlarmStateMachine {
       shouldFireAlarm: shouldFire,
       zoneSettled: _settled,
       signalThin: _signalThin,
+      usable: _usable,
+      zoneStarted: _started,
     );
   }
 
@@ -273,5 +299,7 @@ final class AlarmStateMachine {
     zoneSettled: _snapshot.zoneSettled,
     // Ignored samples are not judged at all, so nothing is thin then.
     signalThin: !_suppressed && _snapshot.signalThin,
+    usable: !_suppressed && _snapshot.usable,
+    // zoneStarted stays false: an ignored sample is no part of any run.
   );
 }

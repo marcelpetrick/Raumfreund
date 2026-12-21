@@ -23,5 +23,13 @@ void main() {
     expect(a, b);
     expect(a.hashCode, b.hashCode);
     expect(a == c, isFalse);
+    final gap = LevelHistoryPoint(
+      timestamp: const Duration(seconds: 1),
+      levelDb: level,
+      afterGap: true,
+    );
+    expect(a.afterGap, isFalse);
+    expect(a == gap, isFalse);
+    expect(a.hashCode == gap.hashCode, isFalse);
   });
 }

@@ -86,6 +86,10 @@ final class MonitorController extends ChangeNotifier {
   bool _disposed = false;
   Future<MicrophonePermissionStatus>? _pendingPermissionRequest;
 
+  /// Completion of the current session shutdown, including final state.
+  /// Subsequent stops must wait for the same cleanup before navigating away.
+  Future<void>? _pendingSessionEnd;
+
   /// Whether a measurement ended by backgrounding should resume on return.
   /// Set when it falls asleep; every explicit stop clears it, also while the
   /// recorder of the sleeping session is still being released.
@@ -162,6 +166,8 @@ final class MonitorController extends ChangeNotifier {
       if (_state.status == MonitorStatus.sleeping) {
         _emit(_state.copyWith(status: MonitorStatus.stopped));
       }
+      final pending = _pendingSessionEnd;
+      if (pending != null) await pending;
       return;
     }
     await _endSession();
@@ -262,7 +268,7 @@ final class MonitorController extends ChangeNotifier {
     _activeSession = null;
     _cancelWatchdog();
     _alarm.reset();
-    unawaited(_teardown());
+    if (_pendingSessionEnd == null) unawaited(_teardown());
     super.dispose();
   }
 
@@ -406,7 +412,15 @@ final class MonitorController extends ChangeNotifier {
     // flicker differently from the alarm phase (ADR 0004).
     final zone = snapshot.zone;
     _history.add(timestamp: now, levelDb: level);
-    if (zone != null) _stars.onSample(timestamp: now, zone: zone);
+    if (zone != null) {
+      // Same evidence as the alarm: sparse readings never earn a star.
+      _stars.onSample(
+        timestamp: now,
+        zone: zone,
+        restart: snapshot.zoneStarted,
+        usable: snapshot.usable,
+      );
+    }
     // Exactly once per star: earnedStarNow is true only after that sample.
     if (zone != null && _stars.earnedStarNow) _onStarEarned();
     _emit(
@@ -545,6 +559,24 @@ final class MonitorController extends ChangeNotifier {
   Future<void> _endSession({
     MonitorFailure? failure,
     bool sleep = false,
+  }) async {
+    // Publish the completion before notifying listeners, which may call
+    // stop synchronously while the session is already being ended.
+    final finished = Completer<void>();
+    _pendingSessionEnd = finished.future;
+    try {
+      await _finishSession(failure: failure, sleep: sleep);
+    } finally {
+      if (identical(_pendingSessionEnd, finished.future)) {
+        _pendingSessionEnd = null;
+      }
+      finished.complete();
+    }
+  }
+
+  Future<void> _finishSession({
+    MonitorFailure? failure,
+    required bool sleep,
   }) async {
     _activeSession = null;
     _cancelWatchdog();

@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Copyright (C) 2026 Marcel Petrick <mail@marcelpetrick.it>
 
-import 'dart:ui';
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:raumfreund/features/monitor/domain/level_history_point.dart';
@@ -20,6 +18,99 @@ void main() {
   segmentTests();
   pathTests();
   widgetTests();
+  agingTests();
+}
+
+LevelTimelinePainter _painter(WidgetTester tester) => tester
+    .widgetList<CustomPaint>(
+      find.descendant(
+        of: find.byType(LevelTimeline),
+        matching: find.byType(CustomPaint),
+      ),
+    )
+    .map((paint) => paint.painter)
+    .whereType<LevelTimelinePainter>()
+    .single;
+
+String? _summaryOf(WidgetTester tester) =>
+    tester.getSemantics(find.byType(LevelTimeline)).value;
+
+Future<void> _pumpTimeline(
+  WidgetTester tester,
+  List<LevelHistoryPoint> points,
+) => pumpTestApp(
+  tester,
+  LevelTimeline(points: points, thresholds: Thresholds.defaults),
+);
+
+void agingTests() {
+  final points = [_point(0, 40), _point(300, 80), _point(320, 50)];
+
+  testWidgets('without new points "now" advances one bucket per 10 s', (
+    tester,
+  ) async {
+    await _pumpTimeline(tester, points);
+    expect(_painter(tester).now, const Duration(seconds: 320));
+    await tester.pump(const Duration(milliseconds: 9900));
+    expect(_painter(tester).now, const Duration(seconds: 320));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(_painter(tester).now, const Duration(seconds: 330));
+    // At 610 s the bucket at 0 s has left the 10 minute window.
+    await tester.pump(const Duration(seconds: 280));
+    expect(_painter(tester).now, const Duration(seconds: 610));
+    expect(
+      _summaryOf(tester),
+      'Diagrammpunkte aus 10-Sekunden-Mittelwerten: höchster 80 dB, '
+      'Durchschnitt 65 dB, 50 % der Punkte im grünen Bereich',
+    );
+  });
+
+  testWidgets('after ten minutes old points are gone and ticking ends', (
+    tester,
+  ) async {
+    await _pumpTimeline(tester, points);
+    await tester.pump(const Duration(seconds: 600));
+    expect(_summaryOf(tester), isNot('Noch keine Messwerte'));
+    await tester.pump(const Duration(seconds: 10));
+    expect(_painter(tester).now, const Duration(seconds: 930));
+    expect(_summaryOf(tester), 'Noch keine Messwerte');
+    await tester.pump(const Duration(minutes: 5));
+    expect(_painter(tester).now, const Duration(seconds: 930));
+  });
+
+  testWidgets('points arriving at least every second keep "now" on them', (
+    tester,
+  ) async {
+    var live = [...points];
+    await _pumpTimeline(tester, live);
+    for (var s = 1; s <= 30; s++) {
+      await tester.pump(const Duration(seconds: 1));
+      live = [...live, _point(320 + s)];
+      await _pumpTimeline(tester, live);
+      expect(_painter(tester).now, Duration(seconds: 320 + s));
+    }
+  });
+
+  testWidgets('the same list keeps the advance, a new list resets it', (
+    tester,
+  ) async {
+    await _pumpTimeline(tester, points);
+    await tester.pump(const Duration(seconds: 20));
+    await _pumpTimeline(tester, points);
+    expect(_painter(tester).now, const Duration(seconds: 340));
+    // A refreshed live point with an unchanged value is still new data.
+    await _pumpTimeline(tester, [...points]);
+    expect(_painter(tester).now, const Duration(seconds: 320));
+    await _pumpTimeline(tester, [...points, _point(400)]);
+    expect(_painter(tester).now, const Duration(seconds: 400));
+  });
+
+  testWidgets('an empty timeline does not tick', (tester) async {
+    await _pumpTimeline(tester, const []);
+    await tester.pump(const Duration(seconds: 30));
+    expect(_painter(tester).now, isNull);
+    expect(_summaryOf(tester), 'Noch keine Messwerte');
+  });
 }
 
 void segmentTests() {
@@ -34,6 +125,24 @@ void segmentTests() {
     expect(segments, [
       [_point(0), _point(10)],
       [_point(30), _point(40)],
+    ]);
+  });
+
+  test('timeline breaks the trace at a recorded measurement gap', () {
+    const gap = LevelHistoryPoint(
+      timestamp: Duration(seconds: 10),
+      levelDb: 42,
+      afterGap: true,
+    );
+    final segments = splitTimelinePoints([
+      _point(0),
+      gap,
+      _point(20),
+    ], oldest: Duration.zero);
+
+    expect(segments, [
+      [_point(0)],
+      [gap, _point(20)],
     ]);
   });
 

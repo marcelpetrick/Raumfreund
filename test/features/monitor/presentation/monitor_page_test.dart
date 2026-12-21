@@ -135,6 +135,29 @@ void _winterTests() {
   }
 }
 
+void _rotationTest() {
+  testWidgets('rotating keeps the age of an ended measurement', (tester) async {
+    final data = _data(phase: MonitorPhase.idle, zone: null);
+    Duration? now() => tester
+        .widgetList<CustomPaint>(find.byType(CustomPaint))
+        .map((paint) => paint.painter)
+        .whereType<LevelTimelinePainter>()
+        .single
+        .now;
+    setScreenSize(tester, const Size(400, 900));
+    await _pumpPage(tester, data);
+    final start = now()!;
+    await tester.pump(const Duration(minutes: 5));
+    expect(now(), start + const Duration(minutes: 5));
+    tester.view.physicalSize = const Size(900, 400);
+    await tester.pump();
+    expect(find.byType(LevelTimeline), findsOneWidget);
+    expect(now(), start + const Duration(minutes: 5));
+    await tester.pump(const Duration(minutes: 1));
+    expect(now(), start + const Duration(minutes: 6));
+  });
+}
+
 void _noReadingsTest() {
   testWidgets('a recorder without readings explains itself and can retry', (
     tester,
@@ -232,6 +255,7 @@ void _flockeTest() {
 
 void main() {
   _winterTests();
+  _rotationTest();
   _flockeTest();
   _accessoryTest();
   _noReadingsTest();

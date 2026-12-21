@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Copyright (C) 2026 Marcel Petrick <mail@marcelpetrick.it>
 
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
@@ -16,8 +17,17 @@ import '../domain/thresholds.dart';
 /// Ten-minute, RAM-only level history styled like a heartbeat monitor.
 ///
 /// Shows one point per 10-second bucket of the peak envelope (see
-/// [LevelHistory]); the last point is the live, still-open bucket.
-class LevelTimeline extends StatelessWidget {
+/// [LevelHistory]); while measuring, the last point is the live, still-open
+/// bucket at the right edge ("now").
+///
+/// Once no new point arrives (measuring stopped, paused or failed) the right
+/// edge keeps moving: every [advanceStep] without new points "now" advances
+/// by one bucket, so older points slide out to the left, drop out of the
+/// screen-reader summary and are gone after ten minutes. Old data is
+/// therefore never shown as current, and no extra label is needed. While
+/// measuring, points change at least once per second, so this never moves
+/// the live chart.
+class LevelTimeline extends StatefulWidget {
   /// Creates the timeline.
   const LevelTimeline({
     required this.points,
@@ -31,14 +41,68 @@ class LevelTimeline extends StatelessWidget {
   /// Current zone boundaries.
   final Thresholds thresholds;
 
+  /// Time without new points after which "now" advances by one bucket.
+  static const Duration advanceStep = LevelHistory.bucket;
+
+  @override
+  State<LevelTimeline> createState() => _LevelTimelineState();
+}
+
+class _LevelTimelineState extends State<LevelTimeline> {
+  Timer? _ticker;
+  int _steps = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _restart();
+  }
+
+  @override
+  void didUpdateWidget(LevelTimeline oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // LevelHistory hands out a new list whenever its content changes (at
+    // least every second while measuring) and the same instance otherwise,
+    // so rebuilds for other reasons (status, stars) keep the advance.
+    if (!identical(oldWidget.points, widget.points)) _restart();
+  }
+
+  @override
+  void dispose() {
+    _ticker?.cancel();
+    super.dispose();
+  }
+
+  /// Right edge of the chart; null without points.
+  Duration? get _now {
+    final points = widget.points;
+    if (points.isEmpty) return null;
+    return points.last.timestamp + LevelTimeline.advanceStep * _steps;
+  }
+
+  void _restart() {
+    _ticker?.cancel();
+    _ticker = null;
+    _steps = 0;
+    if (widget.points.isEmpty) return;
+    _ticker = Timer.periodic(LevelTimeline.advanceStep, _advance);
+  }
+
+  void _advance(Timer timer) {
+    setState(() => _steps = timer.tick);
+    // Once the newest point has left the window nothing changes any more.
+    final oldest = _now! - LevelHistory.defaultWindow;
+    if (oldest > widget.points.last.timestamp) timer.cancel();
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final summary = _summary(l10n);
+    final now = _now;
     return Semantics(
       container: true,
       label: l10n.timelineTitle,
-      value: summary,
+      value: _summary(l10n, now),
       readOnly: true,
       child: ExcludeSemantics(
         child: GlowPanel(
@@ -57,8 +121,9 @@ class LevelTimeline extends StatelessWidget {
                 height: 126,
                 child: CustomPaint(
                   painter: LevelTimelinePainter(
-                    points: points,
-                    thresholds: thresholds,
+                    points: widget.points,
+                    thresholds: widget.thresholds,
+                    now: now,
                   ),
                 ),
               ),
@@ -70,15 +135,21 @@ class LevelTimeline extends StatelessWidget {
     );
   }
 
-  /// Describes the chart points (smoothed 10 s means); deliberately not
-  /// the alarm zone, which the status panel announces.
-  String _summary(AppLocalizations l10n) {
+  /// Describes the chart points inside the window ending at [now] (smoothed
+  /// 10 s means); deliberately not the alarm zone, which the status panel
+  /// announces.
+  String _summary(AppLocalizations l10n, Duration? now) {
+    final oldest = now == null ? null : now - LevelHistory.defaultWindow;
+    final points = [
+      for (final point in widget.points)
+        if (oldest != null && point.timestamp >= oldest) point,
+    ];
     if (points.isEmpty) return l10n.timelineEmpty;
     final levels = points.map((point) => point.levelDb);
     final max = levels.reduce(math.max).round();
     final average = (levels.reduce((a, b) => a + b) / points.length).round();
     final green = points
-        .where((point) => point.levelDb < thresholds.yellowDb)
+        .where((point) => point.levelDb < widget.thresholds.yellowDb)
         .length;
     return l10n.timelineSummary(
       max,
@@ -116,10 +187,17 @@ class _TimelineAxis extends StatelessWidget {
 /// Painter for [LevelTimeline].
 class LevelTimelinePainter extends CustomPainter {
   /// Creates the painter.
-  const LevelTimelinePainter({required this.points, required this.thresholds});
+  const LevelTimelinePainter({
+    required this.points,
+    required this.thresholds,
+    this.now,
+  });
 
   /// Ordered history points.
   final List<LevelHistoryPoint> points;
+
+  /// Time at the right edge ("now"); the newest point when null.
+  final Duration? now;
 
   /// Zone boundaries.
   final Thresholds thresholds;
@@ -177,8 +255,7 @@ class LevelTimelinePainter extends CustomPainter {
   }
 
   void _drawTrace(Canvas canvas, Rect bounds) {
-    final latest = points.last.timestamp;
-    final oldest = latest - _window;
+    final oldest = (now ?? points.last.timestamp) - _window;
     final segments = splitTimelinePoints(points, oldest: oldest);
     if (segments.isEmpty) return;
     final path = Path();
@@ -217,28 +294,18 @@ class LevelTimelinePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(LevelTimelinePainter oldDelegate) =>
-      oldDelegate.points != points || oldDelegate.thresholds != thresholds;
+      oldDelegate.points != points ||
+      oldDelegate.thresholds != thresholds ||
+      oldDelegate.now != now;
 }
 
-/// Splits visible chart points at gaps defined by [LevelHistory].
+/// Splits the chart points from [oldest] on at the gaps defined by
+/// [LevelHistory] (see [splitHistorySegments]).
 @visibleForTesting
 List<List<LevelHistoryPoint>> splitTimelinePoints(
   List<LevelHistoryPoint> points, {
   required Duration oldest,
-}) {
-  final segments = <List<LevelHistoryPoint>>[];
-  var current = <LevelHistoryPoint>[];
-  for (final point in points.where((point) => point.timestamp >= oldest)) {
-    if (current.isNotEmpty &&
-        point.timestamp - current.last.timestamp > LevelHistory.breakDistance) {
-      segments.add(List.unmodifiable(current));
-      current = <LevelHistoryPoint>[];
-    }
-    current.add(point);
-  }
-  if (current.isNotEmpty) segments.add(List.unmodifiable(current));
-  return List.unmodifiable(segments);
-}
+}) => splitHistorySegments(points.where((point) => point.timestamp >= oldest));
 
 /// Appends [offsets] (strictly increasing x) to [path] as a smooth curve.
 ///

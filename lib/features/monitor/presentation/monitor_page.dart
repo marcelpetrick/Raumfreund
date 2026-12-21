@@ -22,7 +22,7 @@ import 'winter/winter_scene.dart';
 typedef MonitorNavigationCallback = Future<void> Function();
 
 /// Responsive main page of the volume monitor.
-class MonitorPage extends StatelessWidget {
+class MonitorPage extends StatefulWidget {
   /// Creates the monitor page.
   const MonitorPage({
     required this.data,
@@ -57,6 +57,22 @@ class MonitorPage extends StatelessWidget {
   final VoidCallback? onOpenAndroidSettings;
 
   @override
+  State<MonitorPage> createState() => _MonitorPageState();
+}
+
+class _MonitorPageState extends State<MonitorPage> {
+  /// Carries the timeline's "now" over when rotation switches the layout.
+  final GlobalKey _timelineKey = GlobalKey();
+
+  MonitorViewData get data => widget.data;
+
+  Widget get _timeline => LevelTimeline(
+    key: _timelineKey,
+    points: data.history,
+    thresholds: data.thresholds,
+  );
+
+  @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return WinterSky(
@@ -66,17 +82,17 @@ class MonitorPage extends StatelessWidget {
           title: Text(l10n.appTitle),
           actions: [
             IconButton(
-              onPressed: () => unawaited(onOpenShop()),
+              onPressed: () => unawaited(widget.onOpenShop()),
               tooltip: l10n.actionShop,
               icon: const Icon(Icons.storefront_rounded),
             ),
             IconButton(
-              onPressed: () => unawaited(onOpenSettings()),
+              onPressed: () => unawaited(widget.onOpenSettings()),
               tooltip: l10n.actionSettings,
               icon: const Icon(Icons.settings_rounded),
             ),
             IconButton(
-              onPressed: () => unawaited(onOpenAbout()),
+              onPressed: () => unawaited(widget.onOpenAbout()),
               tooltip: l10n.actionAbout,
               icon: const Icon(Icons.info_outline_rounded),
             ),
@@ -116,7 +132,7 @@ class MonitorPage extends StatelessWidget {
       const SizedBox(height: 12),
       _statusPanel,
       const SizedBox(height: 16),
-      LevelTimeline(points: data.history, thresholds: data.thresholds),
+      _timeline,
     ],
   );
 
@@ -138,11 +154,7 @@ class MonitorPage extends StatelessWidget {
       const SizedBox(width: 24),
       Expanded(
         child: Column(
-          children: [
-            _statusPanel,
-            const SizedBox(height: 16),
-            LevelTimeline(points: data.history, thresholds: data.thresholds),
-          ],
+          children: [_statusPanel, const SizedBox(height: 16), _timeline],
         ),
       ),
     ],
@@ -189,9 +201,9 @@ class MonitorPage extends StatelessWidget {
 
   Widget get _statusPanel => MonitorStatusPanel(
     data: data,
-    onToggleMeasurement: onToggleMeasurement,
-    onRetry: onRetry,
-    onOpenAndroidSettings: onOpenAndroidSettings,
+    onToggleMeasurement: widget.onToggleMeasurement,
+    onRetry: widget.onRetry,
+    onOpenAndroidSettings: widget.onOpenAndroidSettings,
   );
 
   KittyMood get _kittyMood => data.kittySleeps

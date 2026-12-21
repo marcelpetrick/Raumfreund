@@ -37,13 +37,15 @@ baseline; the list is not padded to twenty. Device-only behaviour remains open.
    the first is still cancelling the stream or stopping the recorder. Navigation
    expects that future to mean cleanup is complete; share the teardown future.
    Native `onStop` is a separate safety net, not proof of the Dart contract.
-   **Status: open.**
+   **Status: fixed; concurrent `stop()` calls now await the shared in-flight
+   session shutdown.**
 5. **MEDIUM · Code · Sparse readings can earn quiet stars** —
    `lib/features/monitor/application/monitor_controller.dart:409`. With one
    green sample every 800 ms, the alarm marks the signal too sparse and never
    settles the zone, yet the star counter awards a star at 60 seconds. Require
    enough evidence of green and test recovery in normal and quick-star modes.
-   **Status: open.**
+   **Status: fixed; stars follow the alarm's evidence rule (usable window, run
+   restart) in both modes.**
 6. **MEDIUM · Code · Container download is presented as an ordinary APK** —
    `docker/index.html.template:40`. CI publishes images without a signing key,
    so their APKs use fresh debug keys and may not update earlier installs; the
@@ -96,13 +98,15 @@ baseline; the list is not padded to twenty. Device-only behaviour remains open.
     `lib/features/monitor/presentation/level_timeline.dart:180`. The chart
     anchors its window to its last bucket even after measurement stops, so
     old points remain under “now” and in the summary. Advance or label the
-    time reference correctly. **Status: open.**
+    time reference correctly. **Status: fixed; without new points the chart's
+    "now" advances one bucket per 10 s, so old points age out.**
 16. **LOW · Code · Timeline can draw across a measurement gap** —
     `lib/features/monitor/domain/level_history.dart:88`. Samples at 0 and
     19.9 seconds enter adjacent 10-second buckets and are rendered as one
     continuous segment despite a nearly 20-second gap. Preserve a break in
     the history rather than inferring it solely from bucket timestamps.
-    **Status: open.**
+    **Status: fixed; a pause over one bucket marks the next point as after a
+    gap, which breaks the line.**
 17. **LOW · Code · Interrupted permission request may look permanent** —
     `android/app/src/main/kotlin/it/marcelpetrick/raumfreund/MicrophonePermission.kt:51`.
     The result array is discarded; an interrupted first request with no grant

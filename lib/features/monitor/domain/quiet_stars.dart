@@ -6,9 +6,12 @@ import 'zone.dart';
 /// Playful reward for children: one star for every configured interval of
 /// continuous green while measuring (normally one minute).
 ///
-/// Uses the same continuity rule as the alarm: samples more than [maxGap]
-/// apart, a non-green sample or [reset] restart the current minute. The star
-/// count lives in RAM for the app session only.
+/// Uses the same continuity and evidence rules as the alarm: samples more
+/// than [maxGap] apart, a non-green sample, a restarted zone run (see
+/// [onSample]) or [reset] restart the current minute, and a star is earned
+/// only on a sample that is backed by enough recent samples to judge the
+/// room. Readings too sparse for an alarm therefore never earn a star. The
+/// star count lives in RAM for the app session only.
 final class QuietStars {
   /// Creates a counter without stars.
   QuietStars({Duration minute = defaultMinute, this.maxGap = defaultMaxGap})
@@ -49,7 +52,18 @@ final class QuietStars {
   bool get earnedStarNow => _earnedNow;
 
   /// Feeds the zone of one valid sample at monotonic [timestamp].
-  void onSample({required Duration timestamp, required Zone zone}) {
+  ///
+  /// [restart] marks a sample that began a new confirmed zone run
+  /// (`AlarmSnapshot.zoneStarted`); the minute starts again there. [usable]
+  /// tells whether the sample is backed by enough recent samples
+  /// (`AlarmSnapshot.usable`): without it the minute keeps running, but the
+  /// star waits for the first usable sample, as the alarm does.
+  void onSample({
+    required Duration timestamp,
+    required Zone zone,
+    bool restart = false,
+    bool usable = true,
+  }) {
     final last = _lastSample;
     _lastSample = timestamp;
     _earnedNow = false;
@@ -61,13 +75,13 @@ final class QuietStars {
       return;
     }
     final start = _minuteStart;
-    if (start == null || !continuous) {
+    if (start == null || !continuous || restart) {
       _minuteStart = timestamp;
       _progress = 0;
       return;
     }
     var elapsed = timestamp - start;
-    if (elapsed >= minute) {
+    if (usable && elapsed >= minute) {
       _stars++;
       _earnedNow = true;
       _minuteStart = start + minute;

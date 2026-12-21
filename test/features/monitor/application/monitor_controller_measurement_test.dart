@@ -309,9 +309,9 @@ void settingsTests() {
         thresholds: Thresholds(yellowDb: 55, redDb: 75),
         quickStarModeEnabled: true,
       );
-      await h.controller.applySettings(newerSettings);
+      final newer = h.controller.applySettings(newerSettings);
       h.source.stopGate!.complete();
-      await older;
+      await Future.wait([older, newer]);
       expect(h.controller.settings, newerSettings);
       expect(h.state.thresholds, newerSettings.thresholds);
       await h.controller.start();

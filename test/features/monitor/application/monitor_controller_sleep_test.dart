@@ -19,6 +19,7 @@ void main() {
   wakeTests();
   wakeStarTests();
   teardownRaceTests();
+  concurrentTeardownTests();
   explicitStopTests();
 }
 
@@ -236,10 +237,12 @@ void teardownRaceTests() {
         final h = await _measuring();
         final gate = h.source.stopGate = Completer<void>();
         await _leave(h);
-        await action(h);
+        final actionFinished = action(h);
+        await settle();
         await _lifecycle(h, AppLifecycleState.resumed);
         h.source.stopGate = null;
         gate.complete();
+        await actionFinished;
         await settle();
         expect(h.state.status, MonitorStatus.stopped);
         await _lifecycle(h, AppLifecycleState.resumed);
@@ -253,10 +256,60 @@ void teardownRaceTests() {
       await _leave(h);
       await _lifecycle(h, AppLifecycleState.resumed);
       h.controller.dispose();
+      expect(h.source.stopCalls, 1);
       h.source.stopGate = null;
       gate.complete();
       await settle();
       expect(h.source.startCalls, [1]);
+    });
+  });
+}
+
+void concurrentTeardownTests() {
+  group('concurrent session cleanup', () {
+    test('concurrent stops wait for the original cleanup', () async {
+      final h = await _measuring();
+      final gate = h.source.stopGate = Completer<void>();
+      await _leave(h);
+      var completed = 0;
+      final first = h.controller.stop().then((_) => completed++);
+      final second = h.controller.stop().then((_) => completed++);
+      await _lifecycle(h, AppLifecycleState.resumed);
+      expect(completed, 0);
+      expect(h.source.stopCalls, 1);
+      expect(h.state.status, MonitorStatus.stopping);
+      h.source.stopGate = null;
+      gate.complete();
+      await Future.wait([first, second]);
+      expect(completed, 2);
+      expect(h.source.stopCalls, 1);
+      expect(h.screen.isOn, isFalse);
+      expect(h.state.status, MonitorStatus.stopped);
+      expect(h.source.startCalls, [1]);
+    });
+
+    test('a listener stopping synchronously waits for cleanup', () async {
+      final h = await _measuring();
+      final gate = h.source.stopGate = Completer<void>();
+      Future<void>? reentrantStop;
+      var completed = false;
+      h.controller.addListener(() {
+        if (h.state.status == MonitorStatus.stopping && reentrantStop == null) {
+          reentrantStop = h.controller.stop().then((_) {
+            completed = true;
+          });
+        }
+      });
+      final stopping = h.controller.stop();
+      await settle();
+      expect(reentrantStop, isNotNull);
+      expect(completed, isFalse);
+      h.source.stopGate = null;
+      gate.complete();
+      await Future.wait([stopping, reentrantStop!]);
+      expect(completed, isTrue);
+      expect(h.source.stopCalls, 1);
+      expect(h.state.status, MonitorStatus.stopped);
     });
   });
 }
