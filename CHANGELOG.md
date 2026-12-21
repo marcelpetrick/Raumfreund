@@ -114,3 +114,4 @@ these lines (see docs/releasing.md).
 * v0.11.4 Update the Markdown tooling glob matcher to fix security advisories.
 * v0.11.5 Refresh pinned stable dependencies and record the open work plan.
 * v0.11.6 Record requirement, evidence and commit message rules.
+* v0.11.7 Preserve the winter edition requirements as supplied.
