@@ -42,6 +42,21 @@ thing, the stricter rule applies.
   before repeating actions. Record post-commit checks in the next plan update
   without inventing results or creating a commit solely to report success.
 - If sub-agents are not available, do the work yourself and state that limitation.
+- Give each parallel agent a concrete outcome and exclusive file scope. Use a
+  lower-cost model for mechanical work and a stronger model for architecture,
+  risky changes and final review. Integrate and verify the combined result in
+  the main session.
+- Ask an independent advisor when a rule is unclear, conflicts with another
+  rule or appears obsolete. Record the recommendation and decision in
+  `docs/`. Resolve routine reversible choices within scope. Ask the owner to
+  settle conflicting stakeholder requirements or approve changes to required
+  behavior.
+- Keep requirements and owner decisions in version-controlled Markdown.
+  Record a stable requirement ID, source, priority, observable acceptance
+  criterion, implementation and reproducible evidence. Preserve source text
+  verbatim when requested. Challenge plans before implementation and review
+  each atomic change. Record the reviewed SHA and any follow-up resolution in
+  the next plan update or review document. Mark unverified claims as open.
 - When the owner asks to review the current code or work already committed to
   the integration branch, review the requested code even if a branch diff is
   empty. Identify the scope and, for recently committed work, its earlier
@@ -100,6 +115,9 @@ package owners and status in `docs/plan.md` before implementation.
   (`feat:`, `fix:`, `test:`, `docs:`, `ci:`, `build:`, `refactor:`, `chore:`).
   One logical change per commit. Commit bodies use real line breaks (pass
   several `-m` options or a message file), never literal `\n` sequences.
+- Commit messages must be at most 299 characters, counting subject, body,
+  footers and internal line breaks. Cite the requirement ID in any commit
+  implementing or changing it.
 - **Semantic versioning** in `pubspec.yaml` (`X.Y.Z+N`):
   - every commit bumps at least the patch version (`Z`),
   - major features bump the minor version (`Y`, patch reset to 0),
@@ -120,6 +138,9 @@ package owners and status in `docs/plan.md` before implementation.
 - JDK, Kotlin, AGP and Gradle follow the officially supported combination; justify
   deviations from the newest single release in `docs/toolchain.md`.
 - Release builds use pinned versions only, never an uncontrolled `latest`.
+- Prefer open-source tools. Record the compatibility requirement or failing
+  check behind each deferred dependency update. Use the established formatter
+  for each language. Python uses Ruff for lint and format.
 
 ## 5. Code quality
 
@@ -140,6 +161,9 @@ package owners and status in `docs/plan.md` before implementation.
   files, and every new string gets an entry in all four ARB files.
 - Every hand-written source file carries an SPDX header:
   `SPDX-License-Identifier: GPL-3.0-only` plus a copyright line.
+- Read and write text as UTF-8. For user-visible text processing use grapheme
+  boundaries and normalize when comparing equivalent spellings. Test relevant
+  paths with accents, non-Latin scripts and emoji.
 
 ## 6. Testing and pipeline
 
@@ -148,6 +172,10 @@ package owners and status in `docs/plan.md` before implementation.
   coverage, Android builds, license and privacy checks, and Docker checks. GitHub Actions mirror this pipeline and must stay green.
 - **Line coverage must stay at or above 95 %** for the measurable own Dart code.
 - Use unit, widget, golden and app-level widget tests where appropriate.
+- For new behavior or a defect, first reproduce it with a failing test where
+  practical, then verify the smallest fix. Test real boundaries with controlled
+  inputs and normal app entry points. Run mutation testing where required by
+  the feature and record survivors, equivalent mutants and measurement gaps.
 - Run formatting, analysis, tests and builds relevant to every change. Fix
   failures; name skipped checks explicitly.
 - A test script in the repository is not proof of a successful test run. Only
@@ -173,6 +201,10 @@ package owners and status in `docs/plan.md` before implementation.
 
 - Change documentation, license notices and `CHANGELOG.md` together with
   behaviour.
+- Keep the root README useful for installation, use, build, tests and license.
+  Keep pipeline, license and release badges accurate and update screenshots
+  when the released interface changes. Maintain the C4 architecture in editable
+  Mermaid blocks in `docs/` and verify their relationships against the code.
 - Scripts are small, reusable and documented (header comment with purpose,
   usage and exit codes; overview in `tool/README.md`).
 - Production releases only come from a verified commit with a matching

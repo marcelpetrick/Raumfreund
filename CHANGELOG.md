@@ -113,3 +113,4 @@ these lines (see docs/releasing.md).
 * v0.11.3 Protect unread and newer settings from being overwritten.
 * v0.11.4 Update the Markdown tooling glob matcher to fix security advisories.
 * v0.11.5 Refresh pinned stable dependencies and record the open work plan.
+* v0.11.6 Record requirement, evidence and commit message rules.
