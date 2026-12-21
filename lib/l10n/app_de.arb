@@ -244,7 +244,7 @@
   "@settingsAlarmDelayDecrease": {"description": "Tooltip of the alarm delay minus button."},
   "settingsAlarmDelayIncrease": "Alarm-Wartezeit um 1 Sekunde verlängern",
   "@settingsAlarmDelayIncrease": {"description": "Tooltip of the alarm delay plus button."},
-  "settingsAlarmDelayRule": "So funktioniert der Alarm: Ist die Ampel {seconds} Sekunden lang gelb (oder {seconds} Sekunden lang rot), kommt der Alarm. Kurze leisere Momente unterbrechen die Zeit nicht. Springt die Ampel zwischen Gelb und Rot oder wird sie grün, beginnt die Zeit von vorn – und auch nach jedem Alarm mit Ton oder Vibration: Bleibt es laut, kommt er erneut. Sind Ton und Vibration aus, zeigt Raumfreund den Alarm nur an, einmal pro lauter Phase. Einstellbar sind {min} bis {max} Sekunden, Standard sind {standard} Sekunden.",
+  "settingsAlarmDelayRule": "So funktioniert der Alarm: Ist die Ampel insgesamt {seconds} Sekunden lang gelb oder rot, kommt der Alarm. Kurze leisere Momente und ein Wechsel zwischen Gelb und Rot unterbrechen die Zeit nicht. Wird die Ampel grün, beginnt die Zeit von vorn – und auch nach jedem Alarm mit Ton oder Vibration: Bleibt es laut, kommt er erneut. Sind Ton und Vibration aus, zeigt Raumfreund den Alarm nur an, einmal pro lauter Phase. Einstellbar sind {min} bis {max} Sekunden, Standard sind {standard} Sekunden.",
   "@settingsAlarmDelayRule": {
     "description": "Explains the alarm rule with the configured delay and its range.",
     "placeholders": {
@@ -256,7 +256,7 @@
   },
   "settingsAlarmSound": "Alarmton",
   "@settingsAlarmSound": {"description": "Alarm sound switch."},
-  "settingsAlarmSoundHint": "Ein kurzer, freundlicher Ton",
+  "settingsAlarmSoundHint": "Ein kurzer Pfiff und ein „Sch-sch-schhh“",
   "@settingsAlarmSoundHint": {"description": "Alarm sound switch subtitle."},
   "settingsVibration": "Vibration",
   "@settingsVibration": {"description": "Vibration switch."},

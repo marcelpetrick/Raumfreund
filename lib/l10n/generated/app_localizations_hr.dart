@@ -370,14 +370,14 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String settingsAlarmDelayRule(int seconds, int min, int max, int standard) {
-    return 'Ovako radi alarm: ako semafor $seconds s ostane žut (ili $seconds s crven), oglasi se alarm. Kratki tiši trenuci ne prekidaju vrijeme. Ako semafor prijeđe između žutog i crvenog ili postane zelen, vrijeme kreće ispočetka – kao i nakon svakog alarma sa zvukom ili vibracijom: ako i dalje bude glasno, alarm se ponovno oglasi. Ako su zvuk i vibracija isključeni, Raumfreund alarm samo prikazuje, jednom po glasnoj fazi. Može se namjestiti od $min do $max s, zadano je $standard s.';
+    return 'Ovako radi alarm: ako semafor ukupno $seconds s ostane žut ili crven, oglasi se alarm. Kratki tiši trenuci i prijelaz između žutog i crvenog ne prekidaju vrijeme. Ako semafor postane zelen, vrijeme kreće ispočetka – kao i nakon svakog alarma sa zvukom ili vibracijom: ako i dalje bude glasno, alarm se ponovno oglasi. Ako su zvuk i vibracija isključeni, Raumfreund alarm samo prikazuje, jednom po glasnoj fazi. Može se namjestiti od $min do $max s, zadano je $standard s.';
   }
 
   @override
   String get settingsAlarmSound => 'Zvuk alarma';
 
   @override
-  String get settingsAlarmSoundHint => 'Kratak, ugodan ton';
+  String get settingsAlarmSoundHint => 'Kratak zvižduk i „š-š-ššš“';
 
   @override
   String get settingsVibration => 'Vibracija';

@@ -334,14 +334,14 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String settingsAlarmDelayRule(int seconds, int min, int max, int standard) {
-    return '提醒规则：黄灯持续亮 $seconds 秒（或红灯持续亮 $seconds 秒）时会发出提醒。短暂安静一下不会中断计时。灯在黄、红之间切换或变回绿色时，计时重新开始；每次有提示音或振动的提醒之后也会重新计时——如果一直很吵，会再次提醒。提示音和振动都关闭时，Raumfreund 只在屏幕上显示提醒，每个吵闹阶段一次。可设置 $min 到 $max 秒，默认 $standard 秒。';
+    return '提醒规则：黄灯或红灯合计持续亮 $seconds 秒时会发出提醒。短暂安静或黄红之间切换都不会中断计时。灯变回绿色时，计时重新开始；每次有提示音或振动的提醒之后也会重新计时——如果一直很吵，会再次提醒。提示音和振动都关闭时，Raumfreund 只在屏幕上显示提醒，每个吵闹阶段一次。可设置 $min 到 $max 秒，默认 $standard 秒。';
   }
 
   @override
   String get settingsAlarmSound => '提示音';
 
   @override
-  String get settingsAlarmSoundHint => '简短、友好的提示音';
+  String get settingsAlarmSoundHint => '短促的哨声和一声“嘘——”';
 
   @override
   String get settingsVibration => '振动';

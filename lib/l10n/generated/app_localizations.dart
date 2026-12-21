@@ -642,7 +642,7 @@ abstract class AppLocalizations {
   /// Explains the alarm rule with the configured delay and its range.
   ///
   /// In de, this message translates to:
-  /// **'So funktioniert der Alarm: Ist die Ampel {seconds} Sekunden lang gelb (oder {seconds} Sekunden lang rot), kommt der Alarm. Kurze leisere Momente unterbrechen die Zeit nicht. Springt die Ampel zwischen Gelb und Rot oder wird sie grün, beginnt die Zeit von vorn – und auch nach jedem Alarm mit Ton oder Vibration: Bleibt es laut, kommt er erneut. Sind Ton und Vibration aus, zeigt Raumfreund den Alarm nur an, einmal pro lauter Phase. Einstellbar sind {min} bis {max} Sekunden, Standard sind {standard} Sekunden.'**
+  /// **'So funktioniert der Alarm: Ist die Ampel insgesamt {seconds} Sekunden lang gelb oder rot, kommt der Alarm. Kurze leisere Momente und ein Wechsel zwischen Gelb und Rot unterbrechen die Zeit nicht. Wird die Ampel grün, beginnt die Zeit von vorn – und auch nach jedem Alarm mit Ton oder Vibration: Bleibt es laut, kommt er erneut. Sind Ton und Vibration aus, zeigt Raumfreund den Alarm nur an, einmal pro lauter Phase. Einstellbar sind {min} bis {max} Sekunden, Standard sind {standard} Sekunden.'**
   String settingsAlarmDelayRule(int seconds, int min, int max, int standard);
 
   /// Alarm sound switch.
@@ -654,7 +654,7 @@ abstract class AppLocalizations {
   /// Alarm sound switch subtitle.
   ///
   /// In de, this message translates to:
-  /// **'Ein kurzer, freundlicher Ton'**
+  /// **'Ein kurzer Pfiff und ein „Sch-sch-schhh“'**
   String get settingsAlarmSoundHint;
 
   /// Vibration switch.

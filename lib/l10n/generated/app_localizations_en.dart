@@ -352,14 +352,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String settingsAlarmDelayRule(int seconds, int min, int max, int standard) {
-    return 'How the alarm works: when the light stays yellow for $seconds seconds (or red for $seconds seconds), the alarm goes off. Short quieter moments do not stop the clock. If the light switches between yellow and red or turns green, the time starts over – and also after every alarm with sound or vibration: if it stays loud, the alarm comes again. With sound and vibration both off, Raumfreund only shows the alarm, once per loud phase. You can choose $min to $max seconds; the default is $standard seconds.';
+    return 'How the alarm works: when the light stays yellow or red for $seconds seconds in total, the alarm goes off. Short quieter moments and switches between yellow and red do not stop the clock. If the light turns green, the time starts over – and also after every alarm with sound or vibration: if it stays loud, the alarm comes again. With sound and vibration both off, Raumfreund only shows the alarm, once per loud phase. You can choose $min to $max seconds; the default is $standard seconds.';
   }
 
   @override
   String get settingsAlarmSound => 'Alarm sound';
 
   @override
-  String get settingsAlarmSoundHint => 'A short, friendly tone';
+  String get settingsAlarmSoundHint => 'A short whistle and a hush';
 
   @override
   String get settingsVibration => 'Vibration';

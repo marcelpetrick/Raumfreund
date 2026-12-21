@@ -353,14 +353,15 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String settingsAlarmDelayRule(int seconds, int min, int max, int standard) {
-    return 'So funktioniert der Alarm: Ist die Ampel $seconds Sekunden lang gelb (oder $seconds Sekunden lang rot), kommt der Alarm. Kurze leisere Momente unterbrechen die Zeit nicht. Springt die Ampel zwischen Gelb und Rot oder wird sie grün, beginnt die Zeit von vorn – und auch nach jedem Alarm mit Ton oder Vibration: Bleibt es laut, kommt er erneut. Sind Ton und Vibration aus, zeigt Raumfreund den Alarm nur an, einmal pro lauter Phase. Einstellbar sind $min bis $max Sekunden, Standard sind $standard Sekunden.';
+    return 'So funktioniert der Alarm: Ist die Ampel insgesamt $seconds Sekunden lang gelb oder rot, kommt der Alarm. Kurze leisere Momente und ein Wechsel zwischen Gelb und Rot unterbrechen die Zeit nicht. Wird die Ampel grün, beginnt die Zeit von vorn – und auch nach jedem Alarm mit Ton oder Vibration: Bleibt es laut, kommt er erneut. Sind Ton und Vibration aus, zeigt Raumfreund den Alarm nur an, einmal pro lauter Phase. Einstellbar sind $min bis $max Sekunden, Standard sind $standard Sekunden.';
   }
 
   @override
   String get settingsAlarmSound => 'Alarmton';
 
   @override
-  String get settingsAlarmSoundHint => 'Ein kurzer, freundlicher Ton';
+  String get settingsAlarmSoundHint =>
+      'Ein kurzer Pfiff und ein „Sch-sch-schhh“';
 
   @override
   String get settingsVibration => 'Vibration';
