@@ -49,28 +49,34 @@ class PermissionPolicyTest {
 
 class AlarmDurationPolicyTest {
     @Test
-    fun `nothing to play completes immediately`() {
-        assertEquals(0L, AlarmDurationPolicy.completionDelayMs(sound = false, vibrate = false))
+    fun `the end of the sound is followed by the output latency`() {
+        assertEquals(100L, AlarmDurationPolicy.waitAfterToneMs(elapsedMs = 1200L, vibrate = false))
+        assertEquals(100L, AlarmDurationPolicy.waitAfterToneMs(elapsedMs = 1200L, vibrate = true))
     }
 
     @Test
-    fun `tone waits for tone plus output latency`() {
-        assertEquals(1300L, AlarmDurationPolicy.completionDelayMs(sound = true, vibrate = false))
-    }
-
-    @Test
-    fun `the microphone stays ignored for the whole alarm sound`() {
+    fun `the timeout leaves a late output time to finish the sound`() {
         // The granule position in the header of the last Ogg page is the length in samples (48 kHz).
         val bytes = File("src/main/res/raw/alarm_too_loud.ogg").readBytes()
         val lastPage = String(bytes, Charsets.ISO_8859_1).lastIndexOf("OggS")
         val samples = ByteBuffer.wrap(bytes, lastPage + 6, 8).order(ByteOrder.LITTLE_ENDIAN).long
         val lengthMs = samples / 48
-        assertEquals(true, lengthMs in (AlarmDurationPolicy.TONE_MS - 100)..AlarmDurationPolicy.TONE_MS)
+        assertEquals(true, lengthMs in 1000L..(AlarmDurationPolicy.TONE_TIMEOUT_MS - 500L))
     }
 
     @Test
-    fun `vibration only waits for the vibration`() {
-        assertEquals(1140L, AlarmDurationPolicy.completionDelayMs(sound = false, vibrate = true))
+    fun `Dart waits clearly longer than the timeout`() {
+        val source = File("../../lib/features/monitor/application/monitor_controller.dart").readText()
+        val pattern = Regex("alarmOutputTimeout = Duration\\(\\s*milliseconds: (\\d+)")
+        val dartMs = checkNotNull(pattern.find(source)).groupValues[1].toLong()
+        assertEquals(true, dartMs - AlarmDurationPolicy.TONE_TIMEOUT_MS >= 700L)
+    }
+
+    @Test
+    fun `a sound that fails early still waits for the vibration`() {
+        assertEquals(1140L, AlarmDurationPolicy.waitAfterToneMs(elapsedMs = 0L, vibrate = true))
+        assertEquals(840L, AlarmDurationPolicy.waitAfterToneMs(elapsedMs = 300L, vibrate = true))
+        assertEquals(100L, AlarmDurationPolicy.waitAfterToneMs(elapsedMs = 0L, vibrate = false))
     }
 
     @Test
@@ -81,11 +87,6 @@ class AlarmDurationPolicyTest {
         assertEquals(3, pulses.size)
         assertEquals(true, pulses.all { it >= 250L })
         assertEquals(pattern.sum(), AlarmDurationPolicy.VIBRATION_MS)
-    }
-
-    @Test
-    fun `both wait for the longer output`() {
-        assertEquals(1300L, AlarmDurationPolicy.completionDelayMs(sound = true, vibrate = true))
     }
 }
 

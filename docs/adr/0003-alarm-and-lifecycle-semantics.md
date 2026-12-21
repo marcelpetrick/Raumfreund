@@ -127,10 +127,12 @@ watches for their absence:
   starts a replacement measurement session before that output completes.
   When output completes, continuity is reset. The next valid sample starts a
   new phase at zero.
-- The native output ends after at most about 1.3 s (whistle and
-  hush 1.3 s with the latency margin, three vibration pulses 1.14 s). If its answer has not arrived
-  after 2 s, the controller treats the output as failed and finishes it
-  anyway; a later answer is ignored. Without this bound a lost answer would
+- The native side answers when the player reports the end of the sound and
+  the vibration is over, normally after about 1.3 s (whistle and hush 1.2 s
+  plus a latency margin, three vibration pulses 1.14 s). A sound without a
+  reported end is cut off 1.7 s after the call and counts as played. If no
+  answer has arrived after 2.5 s, the controller treats the output as failed
+  and finishes it anyway; a later answer is ignored. Without this bound a lost answer would
   keep readings ignored and the no-reading watchdog paused for every later
   session, showing "measuring" with no zone indefinitely.
 

@@ -16,7 +16,7 @@ All methods run on the Android main thread and answer exactly once.
 | `openAppSettings` | – | `null` | `unavailable` |
 | `startLevels` | `{"sessionId": int}` | `null` once `AudioRecord` is recording | `permissionMissing`, `microphoneBusy`, `unavailable` |
 | `stopLevels` | – | `null` (idempotent) | – |
-| `playAlarm` | `{"sound": bool, "vibrate": bool}` | `null` **after** the tone/vibration has ended | `unavailable` |
+| `playAlarm` | `{"sound": bool, "vibrate": bool}` | `null` **after** the sound and vibration have ended (a sound without a reported end is cut off after 1.7 s) | `unavailable` |
 | `setKeepScreenOn` | `{"enabled": bool}` | `null` | – |
 | `appInfo` | – | `{"versionName": String, "versionCode": int}` | – |
 
@@ -38,7 +38,9 @@ Notes:
   change and must not cancel the request.
 - `startLevels` with a new `sessionId` stops a running session first.
 - `playAlarm` without a vibrator (or with `vibrate: false`) only plays the
-  tone; with `sound: false` and no vibrator it completes immediately.
+  tone; with `sound: false` and no vibrator it completes immediately. A sound
+  that cannot be played answers `unavailable`, after the vibration if there
+  is one.
 
 ## Event channel `it.marcelpetrick.raumfreund/levels`
 

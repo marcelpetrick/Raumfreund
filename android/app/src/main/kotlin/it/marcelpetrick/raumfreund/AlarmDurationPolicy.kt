@@ -7,8 +7,13 @@ import kotlin.math.max
 
 /** Durations of the alarm output and when `playAlarm` may answer. */
 object AlarmDurationPolicy {
-    /** Length of the alarm sound res/raw/alarm_too_loud.ogg, rounded up. */
-    const val TONE_MS = 1200
+    /**
+     * Time after the call at which the alarm sound (res/raw/alarm_too_loud.ogg,
+     * about 1.2 s) is cut off if the player has not reported its end. It leaves
+     * a slow output time to finish and stays well below the 2.5 s after which
+     * the Dart side stops waiting (MonitorController.alarmOutputTimeout).
+     */
+    const val TONE_TIMEOUT_MS = 1700L
 
     /**
      * Vibration as off/on timings in ms: three pulses. A single 300 ms pulse
@@ -32,19 +37,18 @@ object AlarmDurationPolicy {
     val VIBRATION_MS = VIBRATION_PATTERN_MS.sum()
 
     /**
-     * MediaPlayer.start returns before the audio reaches the speaker.
-     * The margin covers typical output latency, so the answer really comes
-     * after the tone has ended and the microphone is no longer influenced.
+     * The player may report the end slightly before the last samples leave
+     * the speaker. The margin covers that and the echo in the room, so the
+     * microphone is no longer influenced when the answer comes.
      */
     const val OUTPUT_LATENCY_MARGIN_MS = 100L
 
-    /** Delay until the alarm output has ended; 0 when nothing is played. */
-    fun completionDelayMs(
-        sound: Boolean,
+    /**
+     * Time to wait after the sound ended (or failed) [elapsedMs] after the
+     * alarm started: at least the margin, and until the vibration is over.
+     */
+    fun waitAfterToneMs(
+        elapsedMs: Long,
         vibrate: Boolean,
-    ): Long {
-        val toneEnd = if (sound) TONE_MS + OUTPUT_LATENCY_MARGIN_MS else 0L
-        val vibrationEnd = if (vibrate) VIBRATION_MS else 0L
-        return max(toneEnd, vibrationEnd)
-    }
+    ): Long = max(OUTPUT_LATENCY_MARGIN_MS, (if (vibrate) VIBRATION_MS else 0L) - elapsedMs)
 }

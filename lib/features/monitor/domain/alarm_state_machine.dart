@@ -11,8 +11,9 @@
 /// * Only *valid* samples (finite, see `Calibration.estimate`) are fed in.
 ///   Time is measured exclusively between samples: the start of a phase is
 ///   the timestamp of its first valid sample, and the elapsed phase time is
-///   `latest loud sample (yellow or red) - first sample`. Dips between such samples count; a quiet tail after the
-///   last one does not. No time is counted without samples.
+///   `latest loud sample (yellow or red) - first sample`. Dips between such
+///   samples count; a quiet tail after the last one does not. No time is
+///   counted without samples.
 /// * Phases follow the *confirmed* zone of a [ZoneDebouncer] (ADR 0004),
 ///   not the raw per-sample zone: fast attack (a zone is entered when it
 ///   covers 50 % of the last [AlarmStateMachine.holdTime], default 1 s),
@@ -218,7 +219,9 @@ final class AlarmStateMachine {
     if (!wasLoud || decision.runStarted) {
       // Start of the loud run that led to the confirmation. A change between
       // yellow and red keeps the phase: the room has been too loud all along.
-      _phaseStart = decision.loudSince ?? decision.since;
+      // The debouncer enters a loud zone only on a loud sample, so the raw
+      // loud run always has a start here.
+      _phaseStart = decision.loudSince!;
       _lastLoud = null;
       _fired = false;
     }
@@ -259,8 +262,8 @@ final class AlarmStateMachine {
   /// samples taken after the tone.
   void onAlarmOutputFinished() => reset();
 
-  /// Phase time: from the phase start to the latest sample in the phase's
-  /// zone (zero without a phase).
+  /// Phase time: from the phase start to the latest loud sample (zero
+  /// without a phase).
   Duration _elapsed() {
     final start = _phaseStart;
     if (start == null) return Duration.zero;

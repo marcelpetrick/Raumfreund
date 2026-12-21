@@ -115,12 +115,14 @@ final class MonitorController extends ChangeNotifier {
 
   /// Longest wait for the native alarm output to report its end.
   ///
-  /// The native tone and vibration end after at most about 1.1 s
-  /// (`AlarmDurationPolicy`). Readings are ignored and the no-reading
-  /// watchdog is paused while output is active, and that suppression is
-  /// shared across sessions, so a lost answer must not freeze every later
-  /// measurement. After this timeout the output counts as failed.
-  static const Duration alarmOutputTimeout = Duration(seconds: 2);
+  /// The native side answers after about 1.3 s and cuts a sound without a
+  /// reported end off 1.7 s after the call (`AlarmDurationPolicy`). The rest
+  /// is reserve for preparing the sound and for a busy main thread. Readings
+  /// are ignored and the no-reading watchdog is paused while output is
+  /// active, and that suppression is shared across sessions, so a lost answer
+  /// must not freeze every later measurement. After this timeout the output
+  /// counts as failed.
+  static const Duration alarmOutputTimeout = Duration(milliseconds: 2500);
 
   /// Current immutable state.
   MonitorState get state => _state;

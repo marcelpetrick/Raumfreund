@@ -9,6 +9,7 @@ import android.media.AudioManager
 import android.media.MediaPlayer
 import android.os.Build
 import android.os.Handler
+import android.os.SystemClock
 import android.os.VibrationAttributes
 import android.os.VibrationEffect
 import android.os.Vibrator
@@ -18,8 +19,8 @@ import androidx.annotation.RequiresApi
 
 /**
  * Short alarm: a whistle followed by a hushing "sch-sch-schhh"
- * ([AlarmDurationPolicy.TONE_MS]) and, if the device has a vibrator, the pulse
- * pattern [AlarmDurationPolicy.VIBRATION_PATTERN_MS]. The whistle cuts through
+ * (about 1.2 s) and, if the device has a vibrator, the pulse pattern
+ * [AlarmDurationPolicy.VIBRATION_PATTERN_MS]. The whistle cuts through
  * the noise; the hush tells children in any language that it is too loud.
  *
  * The sound has the alarm usage: the user switched the alarm tone on explicitly
@@ -31,8 +32,10 @@ import androidx.annotation.RequiresApi
  * attributes Android 13+ treats it as "unknown" usage, which the system may
  * scale down or suppress, for example in silent mode.
  *
- * Completion is reported on [handler]'s thread after the output has ended,
- * so the caller can ignore the microphone while its own tone is playing.
+ * Completion is reported once on [handler]'s thread after the vibration and
+ * after the end, a failure or the cut-off of the sound, so the caller can
+ * ignore the microphone while its own tone is playing. [play] must be called
+ * on that thread as well.
  */
 class AlarmPlayer(
     private val context: Context,
@@ -42,23 +45,66 @@ class AlarmPlayer(
         request: AlarmRequest,
         onDone: (success: Boolean) -> Unit,
     ) {
+        // Before the player is prepared, because the Dart side is already waiting.
+        val startedAt = SystemClock.uptimeMillis()
         val vibrator = if (request.vibrate) availableVibrator() else null
-        val tone = if (request.sound) startTone() else null
-        val toneFailed = request.sound && tone == null
+        val tone = if (request.sound) createTone() else null
         vibrator?.let(::vibrate)
-        val delay = AlarmDurationPolicy.completionDelayMs(sound = tone != null, vibrate = vibrator != null)
-        if (delay == 0L) {
-            onDone(!toneFailed)
-            return
+        when {
+            tone != null -> playTone(tone, startedAt, vibrator != null, onDone)
+            vibrator != null -> handler.postDelayed({ onDone(!request.sound) }, AlarmDurationPolicy.VIBRATION_MS)
+            else -> onDone(!request.sound)
         }
-        handler.postDelayed({
-            tone?.release()
-            onDone(!toneFailed)
-        }, delay)
     }
 
-    /** Starts the alarm sound; null if no player could be created for it. */
-    private fun startTone(): MediaPlayer? {
+    /**
+     * Plays [tone] and answers after its real end: the output of some devices
+     * starts late, and a fixed delay would cut the hush off and let the
+     * microphone hear the rest of it. The first of end, error and timeout
+     * decides; it cancels the others.
+     */
+    private fun playTone(
+        tone: MediaPlayer,
+        startedAt: Long,
+        vibrate: Boolean,
+        onDone: (success: Boolean) -> Unit,
+    ) {
+        fun answer(success: Boolean) {
+            tone.release()
+            onDone(success)
+        }
+        // A sound that is still running was heard for the most part, so
+        // cutting it off here counts as played.
+        val timeout =
+            Runnable {
+                Log.w(TAG, "Alarm sound did not report its end")
+                answer(success = true)
+            }
+
+        fun end(success: Boolean) {
+            tone.setOnCompletionListener(null)
+            tone.setOnErrorListener(null)
+            handler.removeCallbacks(timeout)
+            val elapsed = SystemClock.uptimeMillis() - startedAt
+            handler.postDelayed({ answer(success) }, AlarmDurationPolicy.waitAfterToneMs(elapsed, vibrate))
+        }
+        tone.setOnCompletionListener { end(success = true) }
+        tone.setOnErrorListener { _, what, extra ->
+            Log.w(TAG, "Alarm sound failed ($what, $extra)")
+            end(success = false)
+            true
+        }
+        handler.postAtTime(timeout, startedAt + AlarmDurationPolicy.TONE_TIMEOUT_MS)
+        try {
+            tone.start()
+        } catch (e: IllegalStateException) {
+            Log.w(TAG, "Alarm sound did not start", e)
+            end(success = false)
+        }
+    }
+
+    /** The prepared alarm sound; null if no player could be created for it. */
+    private fun createTone(): MediaPlayer? {
         val attributes =
             AudioAttributes
                 .Builder()
@@ -69,7 +115,6 @@ class AlarmPlayer(
         val player =
             MediaPlayer.create(context, R.raw.alarm_too_loud, attributes, AudioManager.AUDIO_SESSION_ID_GENERATE)
         if (player == null) Log.w(TAG, "Alarm sound unavailable")
-        player?.start()
         return player
     }
 
