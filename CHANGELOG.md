@@ -122,3 +122,4 @@ these lines (see docs/releasing.md).
 * v0.12.2 hardens the release scripts: pinned debug certificate, no notes without changelog entries, honest recovery after a failed push, and a dirty marker in local builds
 * v0.12.3 fixes a leaked level subscription when a measurement is stopped at the very moment it starts
 * v0.12.4 raises the coverage gates to 99 % of lines and branches for the app, the Python tooling and the function-length checker
+* v0.12.5 updates Flutter to 3.50.3, Gradle to 9.9.4 and the pinned packages and tools to their newest stable releases

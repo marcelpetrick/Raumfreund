@@ -43,12 +43,12 @@ maven="https://repo1.maven.org/maven2"
 # kind: bin = single executable, tgz = archive containing <name> at its root,
 #       tgzdir = archive with one top-level directory, jar = java -jar
 tools=(
-	"uv|0.13.13|tgzdir|${gh}/astral-sh/uv/releases/download/0.13.13/uv-x86_64-unknown-linux-gnu.tar.gz|f5721ccf97321af0b405ca7d615a830a332848e3dfb293bcd93e95c829ab37a9"
+	"uv|0.14.0|tgzdir|${gh}/astral-sh/uv/releases/download/0.14.0/uv-x86_64-unknown-linux-gnu.tar.gz|5ef099434875a9c9178db4c6d058b829f9b0619aaf9258ee38dec848acc216b9"
 	"shellcheck|0.12.0|tgzdir|${gh}/koalaman/shellcheck/releases/download/v0.12.0/shellcheck-v0.12.0.linux.x86_64.tar.gz|11b3672390576d2dc9d7172d52d51a90f917100b07e0f840a1a96bcc6bc9294e"
 	"shfmt|3.15.0|bin|${gh}/mvdan/sh/releases/download/v3.15.0/shfmt_v3.15.0_linux_amd64|f2492d84c0608cccadabf7b1f94f0b669352f17c5d19ecac5f1418b6835f5e41"
 	"actionlint|1.7.12|tgz|${gh}/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz|8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8"
 	"gitleaks|8.30.1|tgz|${gh}/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz|551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb"
-	"osv-scanner|2.7.1|bin|${gh}/google/osv-scanner/releases/download/v2.7.1/osv-scanner_linux_amd64|fb7dab19a8bd9bbe5c3189f09d4b7ee1820c9553a23bac202648a56efd2f6ee8"
+	"osv-scanner|2.8.0|bin|${gh}/google/osv-scanner/releases/download/v2.8.0/osv-scanner_linux_amd64|8ef2f8645e489d8801cfa658c6e7baca2a51e8972170a09e80bedd4ccb768494"
 	"ktlint|1.8.0|bin|${gh}/ktlint/ktlint/releases/download/1.8.0/ktlint|a3fd620207d5c40da6ca789b95e7f823c54e854b7fade7f613e91096a3706d75"
 	"detekt|1.23.8|jar|${maven}/io/gitlab/arturbosch/detekt/detekt-cli/1.23.8/detekt-cli-1.23.8-all.jar|3afe89a11120303c73c9bdda3d8fe558dd9070a6937d27819ddc04b275381245"
 )

@@ -6,7 +6,7 @@ Copyright (C) 2026 Marcel Petrick <mail@marcelpetrick.it>
 # Third-party licenses
 
 This is the inventory of third-party software in Raumfreund `0.6.32+77`
-(Flutter `3.50.2`, Dart `3.14.2`). Raumfreund itself is GPL-3.0-only. All
+(Flutter `3.50.3`, Dart `3.14.3`). Raumfreund itself is GPL-3.0-only. All
 listed licenses are permissive (BSD-3-Clause, Apache-2.0, MIT for the
 `yaml` package, CC-BY-4.0 for the Material Icons font) and compatible with
 distribution under GPLv3 (see [GPL compatibility](#gpl-compatibility)).
@@ -43,11 +43,11 @@ Only `dependencies` (and their transitive closure) are part of the app; the
 
 | Component | Version | License | Source |
 | --- | --- | --- | --- |
-| Flutter framework (`flutter`, `flutter_localizations`, `sky_engine`) | 3.50.2 | BSD-3-Clause | [flutter/flutter](https://github.com/flutter/flutter), `LICENSE` of the SDK |
-| Flutter engine (`libflutter.so`, per ABI) | `243fd893673d44defeb76ee3f6d310a5f386b419` | BSD-3-Clause plus bundled third-party code | [flutter/flutter `engine/`](https://github.com/flutter/flutter/tree/3.50.2/engine) |
-| Dart runtime (inside `libflutter.so` / `libapp.so`) | 3.14.2 | BSD-3-Clause | [dart-lang/sdk](https://github.com/dart-lang/sdk) |
-| Material Icons font (`MaterialIcons-Regular.otf`) | bundled with Flutter 3.50.2 | CC-BY-4.0 (the licence file the SDK ships with the font) | `bin/cache/artifacts/material_fonts/MaterialIcons_LICENSE.txt` in the SDK |
-| Fragment shaders `ink_sparkle.frag`, `stretch_effect.frag` | bundled with Flutter 3.50.2 | BSD-3-Clause | Flutter SDK |
+| Flutter framework (`flutter`, `flutter_localizations`, `sky_engine`) | 3.50.3 | BSD-3-Clause | [flutter/flutter](https://github.com/flutter/flutter), `LICENSE` of the SDK |
+| Flutter engine (`libflutter.so`, per ABI) | `95122026668d749d712dbdb069255e7385e5029f` | BSD-3-Clause plus bundled third-party code | [flutter/flutter `engine/`](https://github.com/flutter/flutter/tree/3.50.3/engine) |
+| Dart runtime (inside `libflutter.so` / `libapp.so`) | 3.14.3 | BSD-3-Clause | [dart-lang/sdk](https://github.com/dart-lang/sdk) |
+| Material Icons font (`MaterialIcons-Regular.otf`) | bundled with Flutter 3.50.3 | CC-BY-4.0 (the licence file the SDK ships with the font) | `bin/cache/artifacts/material_fonts/MaterialIcons_LICENSE.txt` in the SDK |
+| Fragment shaders `ink_sparkle.frag`, `stretch_effect.frag` | bundled with Flutter 3.50.3 | BSD-3-Clause | Flutter SDK |
 
 The engine statically bundles further third-party code (Skia, ICU, FreeType,
 HarfBuzz, libpng, libjpeg-turbo, libwebp, zlib, BoringSSL, Impeller
@@ -69,7 +69,7 @@ Direct dependencies (`pubspec.yaml`):
 | `flutter` | 0.0.0 | BSD-3-Clause | Flutter SDK (`sdk: flutter`) | compiled |
 | `flutter_localizations` | 0.0.0 | BSD-3-Clause | Flutter SDK (`sdk: flutter`) | compiled |
 | `intl` | 0.20.3 | BSD-3-Clause | [pub.dev/packages/intl](https://pub.dev/packages/intl/versions/0.20.3) | compiled |
-| `material_ui` | 1.13.0 | BSD-3-Clause | [pub.dev/packages/material_ui](https://pub.dev/packages/material_ui/versions/1.13.0) | compiled |
+| `material_ui` | 1.14.0 | BSD-3-Clause | [pub.dev/packages/material_ui](https://pub.dev/packages/material_ui/versions/1.14.0) | compiled |
 | `shared_preferences` | 2.5.6 | BSD-3-Clause | [pub.dev/packages/shared_preferences](https://pub.dev/packages/shared_preferences/versions/2.5.6) | compiled |
 
 Transitive main dependencies. "compiled" means the package is part of the
@@ -93,6 +93,7 @@ Open Source Project it bundles (`third_party/jni.h`, Apache-2.0).
 | --- | --- | --- | --- | --- |
 | `args` | 2.7.0 | BSD-3-Clause | [pub.dev/packages/args](https://pub.dev/packages/args/versions/2.7.0) | graph only |
 | `characters` | 1.4.1 | BSD-3-Clause | [pub.dev/packages/characters](https://pub.dev/packages/characters/versions/1.4.1) | compiled |
+| `cli_util` | 0.6.2 | BSD-3-Clause | [pub.dev/packages/cli_util](https://pub.dev/packages/cli_util/versions/0.6.2) | graph only (build hook) |
 | `clock` | 1.1.3 | Apache-2.0 | [pub.dev/packages/clock](https://pub.dev/packages/clock/versions/1.1.3) | compiled |
 | `code_assets` | 2.2.0 | BSD-3-Clause | [pub.dev/packages/code_assets](https://pub.dev/packages/code_assets/versions/2.2.0) | graph only (build hook) |
 | `collection` | 1.19.1 | BSD-3-Clause | [pub.dev/packages/collection](https://pub.dev/packages/collection/versions/1.19.1) | compiled |
@@ -102,18 +103,18 @@ Open Source Project it bundles (`third_party/jni.h`, Apache-2.0).
 | `file` | 7.0.1 | BSD-3-Clause | [pub.dev/packages/file](https://pub.dev/packages/file/versions/7.0.1) | graph only |
 | `flutter_web_plugins` | 0.0.0 | BSD-3-Clause | Flutter SDK (`sdk: flutter`) | graph only |
 | `hooks` | 2.2.0 | BSD-3-Clause | [pub.dev/packages/hooks](https://pub.dev/packages/hooks/versions/2.2.0) | graph only (build hook) |
-| `jni` | 1.2.1 | BSD-3-Clause | [pub.dev/packages/jni](https://pub.dev/packages/jni/versions/1.2.1) | compiled |
+| `jni` | 1.3.0 | BSD-3-Clause | [pub.dev/packages/jni](https://pub.dev/packages/jni/versions/1.3.0) | compiled |
 | `listen` | 1.0.1 | BSD-3-Clause | [pub.dev/packages/listen](https://pub.dev/packages/listen/versions/1.0.1) | compiled |
-| `jni_util` | 1.0.0 | BSD-3-Clause | [pub.dev/packages/jni_util](https://pub.dev/packages/jni_util/versions/1.0.0) | compiled |
+| `jni_util` | 1.0.1 | BSD-3-Clause | [pub.dev/packages/jni_util](https://pub.dev/packages/jni_util/versions/1.0.1) | compiled |
 | `logging` | 1.3.0 | BSD-3-Clause | [pub.dev/packages/logging](https://pub.dev/packages/logging/versions/1.3.0) | graph only (build hook) |
 | `material_color_utilities` | 0.13.0 | Apache-2.0 | [pub.dev/packages/material_color_utilities](https://pub.dev/packages/material_color_utilities/versions/0.13.0) | compiled |
 | `meta` | 1.19.0 | BSD-3-Clause | [pub.dev/packages/meta](https://pub.dev/packages/meta/versions/1.19.0) | compiled |
 | `objective_c` | 9.6.4 | BSD-3-Clause | [pub.dev/packages/objective_c](https://pub.dev/packages/objective_c/versions/9.6.4) | graph only |
 | `package_config` | 3.0.0 | BSD-3-Clause | [pub.dev/packages/package_config](https://pub.dev/packages/package_config/versions/3.0.0) | graph only |
 | `path` | 1.9.1 | BSD-3-Clause | [pub.dev/packages/path](https://pub.dev/packages/path/versions/1.9.1) | compiled |
-| `path_provider_linux` | 2.2.2 | BSD-3-Clause | [pub.dev/packages/path_provider_linux](https://pub.dev/packages/path_provider_linux/versions/2.2.2) | graph only |
+| `path_provider_linux` | 2.2.3 | BSD-3-Clause | [pub.dev/packages/path_provider_linux](https://pub.dev/packages/path_provider_linux/versions/2.2.3) | graph only |
 | `path_provider_platform_interface` | 2.1.3 | BSD-3-Clause | [pub.dev/packages/path_provider_platform_interface](https://pub.dev/packages/path_provider_platform_interface/versions/2.1.3) | graph only |
-| `path_provider_windows` | 2.3.0 | BSD-3-Clause | [pub.dev/packages/path_provider_windows](https://pub.dev/packages/path_provider_windows/versions/2.3.0) | graph only |
+| `path_provider_windows` | 2.3.1 | BSD-3-Clause | [pub.dev/packages/path_provider_windows](https://pub.dev/packages/path_provider_windows/versions/2.3.1) | graph only |
 | `platform` | 3.2.0 | BSD-3-Clause | [pub.dev/packages/platform](https://pub.dev/packages/platform/versions/3.2.0) | graph only |
 | `plugin_platform_interface` | 2.1.8 | BSD-3-Clause | [pub.dev/packages/plugin_platform_interface](https://pub.dev/packages/plugin_platform_interface/versions/2.1.8) | compiled |
 | `pub_semver` | 2.2.1 | BSD-3-Clause | [pub.dev/packages/pub_semver](https://pub.dev/packages/pub_semver/versions/2.2.1) | graph only (build hook) |
@@ -145,10 +146,10 @@ standard library and everything else is pulled in transitively.
 | --- | --- | --- | --- | --- |
 | `org.jetbrains.kotlin` | `kotlin-stdlib` | 2.4.21 | Apache-2.0 | Maven Central |
 | `org.jetbrains` | `annotations` | 23.0.0 | Apache-2.0 | Maven Central |
-| `io.flutter` | `armeabi_v7a_release` | 1.0.0-243fd893673d44defeb76ee3f6d310a5f386b419 | BSD-3-Clause | Flutter engine Maven repository |
-| `io.flutter` | `arm64_v8a_release` | 1.0.0-243fd893673d44defeb76ee3f6d310a5f386b419 | BSD-3-Clause | Flutter engine Maven repository |
-| `io.flutter` | `x86_64_release` | 1.0.0-243fd893673d44defeb76ee3f6d310a5f386b419 | BSD-3-Clause | Flutter engine Maven repository |
-| `io.flutter` | `flutter_embedding_release` | 1.0.0-243fd893673d44defeb76ee3f6d310a5f386b419 | BSD-3-Clause | Flutter engine Maven repository |
+| `io.flutter` | `armeabi_v7a_release` | 1.0.0-95122026668d749d712dbdb069255e7385e5029f | BSD-3-Clause | Flutter engine Maven repository |
+| `io.flutter` | `arm64_v8a_release` | 1.0.0-95122026668d749d712dbdb069255e7385e5029f | BSD-3-Clause | Flutter engine Maven repository |
+| `io.flutter` | `x86_64_release` | 1.0.0-95122026668d749d712dbdb069255e7385e5029f | BSD-3-Clause | Flutter engine Maven repository |
+| `io.flutter` | `flutter_embedding_release` | 1.0.0-95122026668d749d712dbdb069255e7385e5029f | BSD-3-Clause | Flutter engine Maven repository |
 | `androidx.lifecycle` | `lifecycle-common` | 2.7.0 | Apache-2.0 | Google Maven |
 | `androidx.annotation` | `annotation` | 1.9.1 | Apache-2.0 | Google Maven |
 | `androidx.annotation` | `annotation-jvm` | 1.9.1 | Apache-2.0 | Google Maven |
@@ -270,8 +271,8 @@ strictly ships.
 
 | Tool | Version | License | Where pinned |
 | --- | --- | --- | --- |
-| Flutter SDK / Dart SDK | 3.50.2 / 3.14.2 | BSD-3-Clause | `.flutter-version`, `.flutter-sha256` |
-| Gradle (wrapper) | 9.9.3 | Apache-2.0 | `android/gradle/wrapper/gradle-wrapper.properties` |
+| Flutter SDK / Dart SDK | 3.50.3 / 3.14.3 | BSD-3-Clause | `.flutter-version`, `.flutter-sha256` |
+| Gradle (wrapper) | 9.9.4 | Apache-2.0 | `android/gradle/wrapper/gradle-wrapper.properties` |
 | Android Gradle Plugin | 9.3.3 | Apache-2.0 | `android/settings.gradle.kts` |
 | Kotlin Gradle plugin and compiler | 2.4.21 | Apache-2.0 | `android/settings.gradle.kts` |
 | JDK (Eclipse Temurin 21 in Docker; Java 17 bytecode target) | 21 | GPL-2.0-with-classpath-exception | `Dockerfile` |
