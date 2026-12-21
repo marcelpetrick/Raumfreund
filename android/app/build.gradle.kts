@@ -60,6 +60,8 @@ android {
         // Robolectric runs the classes that use Android APIs on the JVM.
         unitTests.isIncludeAndroidResources = true
         unitTests.all {
+            // Read by PoliciesTest, so a change there must run the tests again.
+            it.inputs.file(rootProject.file("../lib/features/monitor/application/monitor_controller.dart"))
             // Robolectric fills the file descriptors of the simulated platform.
             it.jvmArgs("--add-exports=java.base/jdk.internal.access=ALL-UNNAMED")
             it.extensions.configure<JacocoTaskExtension> {

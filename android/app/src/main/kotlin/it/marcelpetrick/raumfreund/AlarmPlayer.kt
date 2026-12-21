@@ -46,12 +46,12 @@ class AlarmPlayer(
         onDone: (success: Boolean) -> Unit,
     ) {
         // Before the player is prepared, because the Dart side is already waiting.
-        val startedAt = SystemClock.uptimeMillis()
+        val cutOffAt = SystemClock.uptimeMillis() + AlarmDurationPolicy.TONE_TIMEOUT_MS
         val vibrator = if (request.vibrate) availableVibrator() else null
         val tone = if (request.sound) createTone() else null
         vibrator?.let(::vibrate)
         when {
-            tone != null -> playTone(tone, startedAt, vibrator != null, onDone)
+            tone != null -> playTone(tone, cutOffAt, vibrator != null, onDone)
             vibrator != null -> handler.postDelayed({ onDone(!request.sound) }, AlarmDurationPolicy.VIBRATION_MS)
             else -> onDone(!request.sound)
         }
@@ -61,14 +61,16 @@ class AlarmPlayer(
      * Plays [tone] and answers after its real end: the output of some devices
      * starts late, and a fixed delay would cut the hush off and let the
      * microphone hear the rest of it. The first of end, error and timeout
-     * decides; it cancels the others.
+     * decides; it cancels the others. The vibration, if any, starts now.
      */
     private fun playTone(
         tone: MediaPlayer,
-        startedAt: Long,
+        cutOffAt: Long,
         vibrate: Boolean,
         onDone: (success: Boolean) -> Unit,
     ) {
+        val startedAt = SystemClock.uptimeMillis()
+
         fun answer(success: Boolean) {
             tone.release()
             onDone(success)
@@ -94,7 +96,7 @@ class AlarmPlayer(
             end(success = false)
             true
         }
-        handler.postAtTime(timeout, startedAt + AlarmDurationPolicy.TONE_TIMEOUT_MS)
+        handler.postAtTime(timeout, cutOffAt)
         try {
             tone.start()
         } catch (e: IllegalStateException) {

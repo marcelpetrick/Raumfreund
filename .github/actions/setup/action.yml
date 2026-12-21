@@ -32,7 +32,6 @@ runs:
         path: |
           ~/.gradle/caches
           ~/.gradle/wrapper
-          ~/.m2/repository/org/robolectric
         key: >-
           gradle-${{ runner.os }}-${{
             hashFiles('.flutter-version', 'android/gradle/wrapper/gradle-wrapper.properties',

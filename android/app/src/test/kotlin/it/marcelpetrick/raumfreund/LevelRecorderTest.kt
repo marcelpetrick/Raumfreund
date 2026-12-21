@@ -7,6 +7,7 @@ import android.media.AudioFormat
 import android.media.AudioRecord
 import android.media.MediaRecorder
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -61,7 +62,7 @@ class LevelRecorderTest {
         }
         val recorder = recorder()
         assertNull(recorder.start())
-        reading.poll(FakeMicrophone.TIMEOUT_S, TimeUnit.SECONDS)
+        assertNotNull("the reader never read", reading.poll(FakeMicrophone.TIMEOUT_S, TimeUnit.SECONDS))
         recorder.stop()
         assertEquals(emptyList<String>(), listener.events.toList())
         assertEquals("release", microphone.calls.last())

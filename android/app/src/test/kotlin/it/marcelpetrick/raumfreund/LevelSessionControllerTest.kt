@@ -13,6 +13,7 @@ import android.os.Looper
 import io.flutter.plugin.common.EventChannel
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -89,7 +90,11 @@ class LevelSessionControllerTest {
             }
         }
         assertNull(controller.start(sessionId))
-        if (result(1) > 0) second.await(FakeMicrophone.TIMEOUT_S, TimeUnit.SECONDS) else joinReader()
+        if (result(1) > 0) {
+            assertTrue("the reader stopped reading", second.await(FakeMicrophone.TIMEOUT_S, TimeUnit.SECONDS))
+        } else {
+            joinReader()
+        }
     }
 
     private fun joinReader() =

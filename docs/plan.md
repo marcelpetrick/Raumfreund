@@ -33,7 +33,7 @@ worktrees with separate file scopes. Local `main` was fast-forwarded to
 | Owner request: the shop offers only what fits the selected companion | Coordinator | done in 0.12.7 |
 | Owner request: all stars start afresh with this release (stars, levels, items and unlocks) | Coordinator | done in 0.12.8, wallet schema 5; replaces winter acceptance P02 for stars |
 | Owner request: a real CC0 warning sound instead of the beep | Coordinator | done in 0.13.0: whistle and hush; listening on a device is open for the owner; 0.13.3 answers after the real end of the sound |
-| Kotlin host code to 99 % lines and branches with a gate | Coordinator, then review in a fresh context | done in 0.13.5: 100 % lines, 99.58 % branches (from 32 % and 42 %), gated in the `native` step; review follows |
+| Kotlin host code to 99 % lines and branches with a gate | Coordinator, then review in a fresh context | done in 0.13.5: 100 % lines, 99.58 % branches (from 32 % and 42 %), gated in the `native` step. Review in a fresh context: mergeable, eight low notes, fixed in 0.13.8. One of them: `AlarmStateMachine` relies on the zone debouncer entering a loud zone only on a loud sample (`loudSince!`), checked in both reviews |
 | Second review of code and documentation since 0.12.2 | Coordinator | done. In the main session and in fresh contexts: the findings on the alarm are listed above; a comparison of all documents with the code found 17 mismatches, fixed in 0.13.6 (the alarm rule shown in Settings) and 0.13.7 |
 | Repository-wide coverage gates, production signing, real-device checks | Owner decisions | open, see the [maintenance deferrals](maintenance-deferrals.md) |
 

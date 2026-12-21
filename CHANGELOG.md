@@ -134,3 +134,4 @@ these lines (see docs/releasing.md).
 * v0.13.5 runs the Android host code in JVM tests and holds it to 99 % line and branch coverage as well
 * v0.13.6 corrects the alarm rule in Settings: switching between yellow and red no longer restarts the time; names the whistle and hush
 * v0.13.7 brings all documents in line with the current behaviour, versions and coverage gates
+* v0.13.8 waits for the whole vibration when the alarm sound fails, and tightens the host code tests

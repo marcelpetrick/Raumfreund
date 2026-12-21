@@ -24,6 +24,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.Implementation
 import org.robolectric.annotation.Implements
 import org.robolectric.shadows.ShadowMediaPlayer
+import org.robolectric.shadows.ShadowSystemClock
 import java.io.IOException
 import java.time.Duration
 
@@ -112,8 +113,27 @@ class AlarmPlayerTest {
         play(sound = true, vibrate = false)
         idleFor(AlarmDurationPolicy.TONE_TIMEOUT_MS)
 
+        assertEquals(1, players.size)
         assertEquals(listOf(false), answers)
         assertTrue(released())
+    }
+
+    @Test
+    fun `a slow preparation shortens the cut-off but not the vibration`() {
+        ShadowMediaPlayer.setMediaInfoProvider {
+            ShadowSystemClock.advanceBy(Duration.ofMillis(PREPARE_MS))
+            ShadowMediaPlayer.MediaInfo(60_000, 0)
+        }
+        play(sound = true, vibrate = true)
+        players.single().invokeErrorListener(MediaPlayer.MEDIA_ERROR_IO, 0)
+        idleFor(AlarmDurationPolicy.VIBRATION_MS - 1L)
+        assertEquals(emptyList<Boolean>(), answers)
+        idleFor(1L)
+        assertEquals(listOf(false), answers)
+
+        play(sound = true, vibrate = false)
+        idleFor(AlarmDurationPolicy.TONE_TIMEOUT_MS - PREPARE_MS)
+        assertEquals(listOf(false, true), answers)
     }
 
     @Test
@@ -153,8 +173,10 @@ class AlarmPlayerTest {
         assertEquals(0, players.size)
     }
 
+    // The simulated Android 16 turns the older call's audio usage into the same
+    // vibration usage, so this checks the usage and not which overload ran.
     @Test
-    fun `Android 8 to 12 vibrate with the alarm audio usage`() {
+    fun `Android 8 to 12 vibrate with the alarm usage`() {
         for (level in listOf(Build.VERSION_CODES.S_V2, Build.VERSION_CODES.R)) {
             sdk.pretend(level)
             play(sound = false, vibrate = true)
@@ -221,5 +243,6 @@ class AlarmPlayerTest {
 
     private companion object {
         const val SOUND_MS = 1_180
+        const val PREPARE_MS = 300L
     }
 }

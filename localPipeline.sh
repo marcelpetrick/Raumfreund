@@ -160,7 +160,8 @@ step_native() {
 	rm -f "${report}" "${lcov}"
 	run_logged native "${ROOT_DIR}/android/gradlew" -p "${ROOT_DIR}/android" \
 		testDebugUnitTest lintDebug :app:createDebugUnitTestCoverageReport &&
-		"${ROOT_DIR}/tool/jacoco_to_lcov.sh" "${report}" android/app/src/main/kotlin >"${lcov}" &&
+		"${ROOT_DIR}/tool/jacoco_to_lcov.sh" "${report}" android/app/src/main/kotlin \
+			>"${lcov}" 2>>"${REPORT_DIR}/native.log" &&
 		run_logged native "${ROOT_DIR}/tool/coverage_gate.sh" --include '/it/marcelpetrick/raumfreund/' \
 			"${lcov}" "${COVERAGE_MIN_LINE_PERCENT}" "${COVERAGE_MIN_BRANCH_PERCENT}"
 }

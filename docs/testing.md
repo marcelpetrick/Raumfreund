@@ -69,7 +69,8 @@ must all be in its report. Each step deletes its old report first. The Python st
 
 Measured on 2026-12-21 (Dart app: 4,925/4,927 lines, 1,563/1,569 branches;
 Python tooling: 477/477 lines, 122/122 branches; Dart checker: 148/148 lines,
-73/73 branches; Kotlin host: 467/467 lines, 236/237 branches). The branches still missing in the app are:
+73/73 branches; Kotlin host, on
+2026-12-22: 468/468 lines, 236/237 branches). The branches still missing in the app are:
 
 - in the settings repository, unreachable with the current rules:
   `save` cannot fail to open the store after its own `load()` succeeded (the
