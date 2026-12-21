@@ -55,5 +55,16 @@ RAUMFREUND_ROOT="${dir}" "${script}" patch 'x' 2>/dev/null
 check "unparsable version exits 2" "$?" "2"
 rm -rf "${dir}"
 
+# --current must fail loudly: callers would otherwise build with an empty
+# version. Prerelease versions are not supported (tool/lib/release_tag.sh).
+for version in broken 1.2.3-rc.1+7; do
+	dir="$(fixture "${version}")"
+	out="$(RAUMFREUND_ROOT="${dir}" "${script}" --current 2>"${dir}/err")"
+	check "--current on ${version} exits 2" "$?" "2"
+	check "--current on ${version} prints no version" "${out}" ""
+	check "--current on ${version} explains" "$(grep -c 'X.Y.Z+N' "${dir}/err")" "1"
+	rm -rf "${dir}"
+done
+
 [[ ${failures} -eq 0 ]] || exit 1
 echo "all bump_version tests passed"

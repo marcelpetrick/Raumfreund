@@ -6,16 +6,19 @@
 #
 # Usage:   tool/check_release_version.sh <tag> [<previous-tag>]
 #
-# Checks that <tag> is SemVer (including alpha/beta/rc prereleases), equals the
-# version in pubspec.yaml, that CHANGELOG.md contains the matching line, and
-# tag is given – that the Android build number (versionCode) increased.
-# Prints the release notes line on success.
+# Checks that <tag> is vX.Y.Z, equals the version in pubspec.yaml, that
+# CHANGELOG.md contains the matching line, and – if a previous tag is given –
+# that the Android build number (versionCode) increased. Prints the release
+# notes line on success. Prerelease tags (vX.Y.Z-rc.1) are rejected; policy in
+# tool/lib/release_tag.sh.
 #
 # Environment: RAUMFREUND_ROOT overrides the repository root (tests).
 # Exit codes: 0 consistent, 1 inconsistent, 2 usage error.
 set -euo pipefail
 
 root_dir="${RAUMFREUND_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
+# shellcheck source=tool/lib/release_tag.sh
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib/release_tag.sh"
 
 fail() {
 	echo "release check failed: $*" >&2
@@ -32,9 +35,8 @@ build_number_at() {
 	exit 2
 }
 tag="$1"
-semver='[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z]+(\.[0-9A-Za-z]+)*)?'
-[[ "${tag}" =~ ^v(${semver})$ ]] || fail "tag '${tag}' is not a supported SemVer tag"
-version="${BASH_REMATCH[1]}"
+version="$(release_tag_version "${tag}")" ||
+	fail "tag '${tag}' is not a release tag vX.Y.Z (prerelease tags are not supported, see tool/lib/release_tag.sh)"
 current="$(sed -n 's/^version: *\([0-9A-Za-z.-]*\)+\([0-9]*\) *$/\1 \2/p' "${root_dir}/pubspec.yaml")"
 [[ "${current% *}" == "${version}" ]] || fail "pubspec.yaml has ${current% *}, tag is ${version}"
 line="$(grep -F "* v${version} " "${root_dir}/CHANGELOG.md" || true)"

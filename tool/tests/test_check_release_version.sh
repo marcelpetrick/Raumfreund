@@ -43,7 +43,15 @@ expect_exit "tag differs from pubspec" 1 v0.1.2
 expect_exit "malformed tag" 1 0.1.1
 printf 'version: 0.2.0-beta.1+12\n' >"${repo}/pubspec.yaml"
 printf '* v0.2.0-beta.1 adds beta\n' >>"${repo}/CHANGELOG.md"
-expect_exit "prerelease tag accepted" 0 v0.2.0-beta.1
+# pubspec and changelog match, so only the tag policy can reject it.
+expect_exit "prerelease tag rejected" 1 v0.2.0-beta.1
+note="$(RAUMFREUND_ROOT="${repo}" "${script}" v0.2.0-beta.1 2>&1 >/dev/null)"
+if grep -q 'is not a release tag vX.Y.Z' <<<"${note}"; then
+	echo "ok   - prerelease tag names the vX.Y.Z policy"
+else
+	echo "FAIL - prerelease tag names the vX.Y.Z policy: ${note}"
+	failures=$((failures + 1))
+fi
 printf 'version: 0.1.1+11\n' >"${repo}/pubspec.yaml"
 expect_exit "usage" 2
 printf 'version: 0.1.2+10\n' >"${repo}/pubspec.yaml"

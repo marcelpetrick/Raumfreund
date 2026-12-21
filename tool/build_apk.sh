@@ -7,16 +7,21 @@
 # Usage:   tool/build_apk.sh [--aab] [--commit <sha>]
 #
 # Builds the release APK (and with --aab the App Bundle for Google Play),
-# embeds the git commit via --dart-define=GIT_COMMIT, copies the results to
+# embeds the git commit via --dart-define=GIT_COMMIT (HEAD unless --commit is
+# given; "-dirty" is appended when the checkout has uncommitted or untracked
+# changes, see tool/lib/build_provenance.sh), copies the results to
 # dist/raumfreund-<version>.apk/.aab and writes dist/SHA256SUMS.
 # Signing: uses android/key.properties when present (see docs/releasing.md);
 # without it Gradle falls back to the debug key and the file name gets the
 # suffix "-debugsigned" so such an APK can never be mistaken for a release.
 #
+# Environment: RAUMFREUND_ROOT overrides the repository root (tests).
 # Exit codes: 0 success, 1 build failure, 2 usage error.
 set -euo pipefail
 
-root_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+root_dir="${RAUMFREUND_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
+# shellcheck source=tool/lib/build_provenance.sh
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib/build_provenance.sh"
 flutter="${root_dir}/tool/flutter.sh"
 dist="${root_dir}/dist"
 build_aab=0
@@ -34,6 +39,7 @@ done
 if [[ -z "${commit}" ]]; then
 	commit="$(git -C "${root_dir}" rev-parse --short=12 HEAD 2>/dev/null || echo unknown)"
 fi
+commit="$(build_commit_id "${root_dir}" "${commit}")"
 version="$("${root_dir}/tool/bump_version.sh" --current)"
 suffix=""
 [[ -f "${root_dir}/android/key.properties" ]] || suffix="-debugsigned"

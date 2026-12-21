@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Copyright (C) 2026 Marcel Petrick <mail@marcelpetrick.it>
+#
+# Public SHA-256 fingerprint of the debug signing certificate shared by all
+# published debug releases (debug-v*). tool/release_debug.sh refuses to
+# publish an APK with any other signer, because Android rejects such an APK as
+# an update over the earlier releases. One line, hex with or without colons;
+# lines starting with # are ignored. Derived from a downloaded published
+# release with the pinned build-tools:
+#   apksigner verify --print-certs raumfreund-<version>-debugsigned.apk
+# (line "Signer #1 certificate SHA-256 digest"). Change it only for a
+# deliberate key change documented in docs/releasing.md.
+c555294196770c8965e39924a440ddc2d5ab835696db5eda81cc7fa287154f49

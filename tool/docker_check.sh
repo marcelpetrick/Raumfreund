@@ -10,12 +10,15 @@
 # checks: the health endpoint answers, the download page shows the version
 # from pubspec.yaml, the linked APK downloads, matches its SHA-256 from
 # SHA256SUMS and is a valid APK (contains AndroidManifest.xml and classes.dex).
+# The image's GIT_COMMIT is HEAD, with "-dirty" for uncommitted changes.
 # The container is always removed afterwards.
 #
 # Exit codes: 0 all checks passed, 1 a check failed, 2 usage error/no docker.
 set -euo pipefail
 
 root_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+# shellcheck source=tool/lib/build_provenance.sh
+source "${root_dir}/tool/lib/build_provenance.sh"
 image="raumfreund:local"
 build=1
 container=""
@@ -49,7 +52,9 @@ parse_args() {
 
 build_image() {
 	local commit
-	commit="$(git -C "${root_dir}" rev-parse --short=12 HEAD)"
+	# Marked on the host: the image's copy of the checkout cannot be trusted
+	# to report the host's uncommitted changes.
+	commit="$(build_commit_id "${root_dir}" "$(git -C "${root_dir}" rev-parse --short=12 HEAD)")"
 	DOCKER_BUILDKIT=1 docker build --build-arg "GIT_COMMIT=${commit}" \
 		-f "${root_dir}/docker/Dockerfile" -t "${image}" "${root_dir}"
 }

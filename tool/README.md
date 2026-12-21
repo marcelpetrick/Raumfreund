@@ -25,13 +25,13 @@ globally. Supported platform for downloads: **Linux x86_64** only.
 | `demo/demo_main.dart` | Demo entry point for screen recordings: the real app with scripted noise levels (no microphone, no sound, wallet in RAM, pre-filled 10-minute timeline). Never released; build with `tool/flutter.sh build apk --debug -t tool/demo/demo_main.dart`. | – |
 | `demo/record_demo.sh` | Drives the demo build on a booted emulator through the video storyboard while `screenrecord` captures it; writes `take.mp4` and `events.log`. Usage: `tool/demo/record_demo.sh <output-dir>`. | 0 recorded; 1 recording/pull failed; 2 usage |
 | `demo/cut_demo_video.py` | Cuts the two 4:5 social-media candidates (1080x1350, 30 fps, at most 29.9 s) from a take, using offsets from its scene marks. Usage: `cut_demo_video.py <take.mp4> <events.log> <output-dir>`. | 0 written; 1 ffmpeg/ImageMagick failed; 2 usage or missing input |
-| `build_apk.sh` | Builds named release-mode APK/AAB artifacts, checksums and version metadata in `dist/`; local builds without a production keystore are debug-signed and named `-debugsigned`. | 0 success; 1 build failure; 2 usage |
+| `build_apk.sh` | Builds named release-mode APK/AAB artifacts, checksums and version metadata in `dist/`; local builds without a production keystore are debug-signed and named `-debugsigned`. The embedded commit (`HEAD` or `--commit`) gets `-dirty` when the checkout has uncommitted or untracked changes. | 0 success; 1 build failure; 2 usage |
 | `render_screenshots.sh` | Renders the README screenshots of every monitor state (ready, green, yellow, red, Mia hiding, sleeping, waking up, error) with an overview, and a language row (Settings language choice, monitor in English, Croatian and Chinese), and the winter edition (`winter.png`), from the real widgets with the pinned SDK fonts plus Noto Sans CJK (`RAUMFREUND_CJK_FONT`), no emulator (`screenshots/screenshots_test.dart`). Optional output directory, default `docs/screenshots`. | exit code of `flutter test` |
-| `release_debug.sh` | One-command public debug APK release: preconditions, local build with this machine's debug keystore (CI keystores differ per run and could not update installs), verification, notes, tag and `gh release create --latest`; `--dry-run` skips tag/push/publish. | 0 success; 1 precondition/build/verification failure; 2 usage/tool missing |
+| `release_debug.sh` | One-command public debug APK release: preconditions (a failed git query stops it), the `CHANGELOG.md` entries since the previous debug release (missing entry stops it before the build), local build with this machine's debug keystore (CI keystores differ per run and could not update installs), verification including the single signer against the fingerprint pinned in `config/debug-release-certificate.sha256`, notes, tag and `gh release create --latest --repo <origin>`; a failed push or release inspects `origin` and deletes a tag only when no release uses it; `--dry-run` skips tag/push/publish. | 0 success; 1 precondition/build/verification/publication failure; 2 usage/tool missing |
 | `write_signing_config.sh` | Materializes/removes ignored Android signing files from CI secrets. | 0 success; 1 missing/invalid secret |
-| `check_release_version.sh` | Checks tag, pubspec, changelog and monotonic build consistency. | 0 valid; 1 inconsistent; 2 usage |
+| `check_release_version.sh` | Checks tag, pubspec, changelog and monotonic build consistency; only `vX.Y.Z` tags, prerelease tags are rejected. | 0 valid; 1 inconsistent; 2 usage |
 | `write_release_notes.sh` | Renders concise notes for a verified artifact directory. | 0 success; 1 missing artifacts; 2 usage |
-| `publish_release.sh` | Creates one GitHub Release from verified notes and artifacts. | `gh` status; 1 missing files; 2 usage/tool missing |
+| `publish_release.sh` | Creates one GitHub Release from verified notes and artifacts; only `vX.Y.Z` tags, prerelease tags (`vX.Y.Z-rc.1`) are rejected before `gh` runs. | `gh` status; 1 missing files; 2 usage/invalid tag/tool missing |
 | `docker_check.sh` | Builds/starts the APK server and verifies health, version, download, checksum and APK structure. | 0 success; 1 failed check; 2 usage/Docker missing |
 
 Typical first run:
@@ -44,6 +44,11 @@ tool/check_function_length.sh
 
 `lib/android_sdk.sh` is a sourced helper (not executable) that requires pinned
 Android build-tools 36.0.0; `release_debug.sh` and `check_privacy.sh` share it.
+`lib/release_tag.sh` holds the release-tag policy (`vX.Y.Z` only) shared by
+`check_release_version.sh` and `publish_release.sh`. `lib/build_provenance.sh`
+appends `-dirty` to a build commit for `build_apk.sh` and `docker_check.sh`.
+The tests in `tests/` use fake `git`, `gh`, `flutter` and SDK commands or
+temporary repositories; they never publish or push.
 
 ## Pinned binary tools
 

@@ -56,12 +56,17 @@ baseline; the list is not padded to twenty. Device-only behaviour remains open.
    `tool/release_debug.sh:124`. Checking only `CN=Android Debug` accepts a
    regenerated keystore with a different fingerprint, although Android then
    rejects updates over the previous debug release. Compare the certificate to
-   a trusted previous release before publication. **Status: open.**
+   a trusted previous release before publication. **Status: fixed: the APK's
+   only signer must match the fingerprint pinned in
+   `config/debug-release-certificate.sha256`.**
 8. **MEDIUM · Code · Prerelease tags can become normal releases** —
    `tool/check_release_version.sh:36` and `tool/publish_release.sh:30`. The
    version checker accepts beta/RC tags but publication does not mark them as
    prereleases, so they may appear as the latest stable release. Apply a
-   consistent prerelease policy and test it. **Status: open.**
+   consistent prerelease policy and test it. **Status: fixed: production
+   prerelease tags are rejected for now; both scripts share the `vX.Y.Z`-only
+   policy in `tool/lib/release_tag.sh`, and `tool/bump_version.sh` stops on
+   a version it cannot parse, such as `X.Y.Z-rc.1+N`.**
 9. **MEDIUM · Architecture · Release instructions omit committing the version** —
    `docs/releasing.md:14`. Following the instructions tags the old commit after
    editing the version and changelog, so the release checks the wrong source or
@@ -81,19 +86,24 @@ baseline; the list is not padded to twenty. Device-only behaviour remains open.
 12. **LOW · Code · Failed debug tag push leaves a blocking local tag** —
    `tool/release_debug.sh:205`. A failed push exits after creating the local
    tag; the next attempt refuses the existing tag. Recover safely and test the
-   failed-push path. **Status: open.**
+   failed-push path. **Status: fixed: after a failed push the local tag is
+   deleted only when `origin` proves it absent, otherwise kept with recovery
+   commands.**
 13. **LOW · Code · Release creation failure is treated as atomic** —
     `tool/release_debug.sh:207`. `gh release create` can fail after creating a
     draft or after an ambiguous network response; unconditional tag deletion
     can leave a release without the intended tag, and ignored cleanup errors
     are reported as success. Inspect remote state and report safe recovery.
-    **Status: open.**
+    **Status: fixed: tags are deleted only when a successful release listing,
+    drafts included, shows no release for them, and every cleanup result is
+    reported.**
 14. **LOW · Code · Debug release uses the caller's GitHub repository** —
     `tool/release_debug.sh:207`. Git uses `-C` for the script's checkout, but
     `gh release create` resolves its repository from the caller's directory.
     Running the script from elsewhere can fail after pushing a tag or target a
     different repository. Bind `gh` to the checkout and test this invocation.
-    **Status: open.**
+    **Status: fixed: every `gh` release call runs in the checkout with
+    `--repo` derived from `origin`.**
 15. **LOW · Code · Timeline's now marker can show old data as current** —
     `lib/features/monitor/presentation/level_timeline.dart:180`. The chart
     anchors its window to its last bucket even after measurement stops, so
@@ -129,7 +139,8 @@ baseline; the list is not padded to twenty. Device-only behaviour remains open.
     uncommitted source changes are included, so About and Docker artifacts
     appear tied to a commit that does not fully describe their source.
     Mark dirty builds or require clean source when claiming a commit identity.
-    **Status: open.**
+    **Status: fixed: `build_apk.sh` and `docker_check.sh` append `-dirty` for
+    uncommitted or untracked changes.**
 
 ### Additional documentation findings
 

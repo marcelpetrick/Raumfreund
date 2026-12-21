@@ -25,7 +25,7 @@ worktrees with separate file scopes. Local `main` was fast-forwarded to
 | Enforce 99 % line and branch coverage where it can be measured | Subagent, then review in a fresh context | in progress |
 | Update to releases published after 2026-12-08 | Coordinator and owner | full gate without Docker passed, lands next: Flutter 3.50.3, Gradle 9.9.4, uv 0.14.0, OSV-Scanner 2.8.0 |
 | Review findings 4, 5, 15, 16 (monitor and timeline) | Subagent, then review in a fresh context | done in this update; the review's layout-switch defect and test gap are fixed |
-| Review findings 7, 8, 12, 13, 14, 20 (release tooling) | Subagent, then review in a fresh context | implemented and reviewed; review fixes in progress |
+| Review findings 7, 8, 12, 13, 14, 20 (release tooling) | Subagent, then review in a fresh context | done in this update; five review defects fixed |
 | Review findings 3, 11, 17, 19 and issue #21 (settings, permission, labels) | Subagent | queued; finding 18 is fixed with the winter edition |
 | Winter edition: rules and persistence in one package, concepts and scene in another | see the next section | done in this update (0.12.0) |
 | Repository-wide coverage gates, production signing, real-device checks | Owner decisions | open, see the maintenance deferrals once landed |
