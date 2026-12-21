@@ -336,6 +336,9 @@ final class MonitorController extends ChangeNotifier {
 
   Future<void> _startRecording(int session) async {
     _emit(_state.copyWith(status: MonitorStatus.starting));
+    // A listener may have ended the session just now. Subscribing after its
+    // teardown would leak the subscription and count later readings twice.
+    if (!_isCurrent(session)) return;
     _subscription = _levelSource.events.listen(
       _onEvent,
       onError: (Object error, StackTrace stack) {
@@ -343,7 +346,6 @@ final class MonitorController extends ChangeNotifier {
       },
       onDone: () => _onStreamDone(session),
     );
-    if (!_isCurrent(session)) return;
     try {
       await _levelSource.start(session);
     } on LevelSourceException catch (error) {

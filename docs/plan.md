@@ -23,6 +23,7 @@ worktrees with separate file scopes. Local `main` was fast-forwarded to
 | Land the dependency refresh, working rules and raw winter requirements | Coordinator | done: `ca2ac5c`, `9a3cd1d`, `dca4f61`. Full gate without Docker passed (715 tests, 99.75 % lines) |
 | Land the prepared Markdown and Mermaid fixes of 2026-12-09 and the [deferrals register](maintenance-deferrals.md) | Coordinator | done in this update |
 | Enforce 99 % line and branch coverage where it can be measured | Subagent, then review in a fresh context | in progress |
+| Review everything since 0.11.0 (`12162e6` to `138e274`) in the main session | Coordinator | two findings: a level subscription leaked when a listener stopped a starting session (fixed in 0.12.3), and corrupt stored settings lock the Settings page (open, waits for the settings package) |
 | Update to releases published after 2026-12-08 | Coordinator and owner | full gate without Docker passed, lands next: Flutter 3.50.3, Gradle 9.9.4, uv 0.14.0, OSV-Scanner 2.8.0 |
 | Review findings 4, 5, 15, 16 (monitor and timeline) | Subagent, then review in a fresh context | done in this update; the review's layout-switch defect and test gap are fixed |
 | Review findings 7, 8, 12, 13, 14, 20 (release tooling) | Subagent, then review in a fresh context | done in this update; five review defects fixed |
