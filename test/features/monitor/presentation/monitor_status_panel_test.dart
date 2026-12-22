@@ -209,6 +209,29 @@ void _errorHeadlineTests() {
 }
 
 void _levelUpTests() {
+  testWidgets('a new star stays readable for four seconds', (tester) async {
+    await _panelHeight(tester, _data(wallet: 7), 1);
+    await _panelHeight(tester, _data(wallet: 8, starEarned: true), 1);
+    // The next reading, 0.1 s later, no longer carries the event.
+    await _panelHeight(tester, _data(wallet: 8), 1);
+    await tester.pump(const Duration(milliseconds: 3900));
+    expect(find.text(l10nDe.starsJustEarned), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.text(l10nDe.starsJustEarned), findsNothing);
+  });
+
+  testWidgets('a level-up is not replaced by its star', (tester) async {
+    await _panelHeight(tester, _data(kittyLevel: 1), 1);
+    await _panelHeight(tester, _data(kittyLevel: 2, levelUpSequence: 1), 1);
+    await _panelHeight(
+      tester,
+      _data(kittyLevel: 2, levelUpSequence: 1, starEarned: true),
+      1,
+    );
+    expect(find.text(l10nDe.levelUpMessage(2)), findsOneWidget);
+    await tester.pump(const Duration(seconds: 4));
+  });
+
   testWidgets('announces a live level up briefly, but not on initial load', (
     tester,
   ) async {

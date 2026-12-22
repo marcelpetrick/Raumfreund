@@ -196,6 +196,7 @@ class _QuietStars extends StatefulWidget {
 class _QuietStarsState extends State<_QuietStars> {
   Timer? _celebration;
   int? _celebratedLevel;
+  bool _starCelebrated = false;
 
   @override
   void didUpdateWidget(_QuietStars oldWidget) {
@@ -204,15 +205,38 @@ class _QuietStarsState extends State<_QuietStars> {
     if (data.levelUpSequence != oldWidget.data.levelUpSequence &&
         data.isActive &&
         data.kittyLevel != null) {
-      _celebration?.cancel();
       _celebratedLevel = data.kittyLevel;
-      _celebration = Timer(const Duration(seconds: 4), () {
-        if (mounted) setState(() => _celebratedLevel = null);
-      });
+      _startCelebration();
     } else if (!data.isActive) {
       _celebration?.cancel();
-      _celebratedLevel = null;
+      _endCelebration();
+    } else if (data.starJustEarned &&
+        !oldWidget.data.starJustEarned &&
+        _celebratedLevel == null) {
+      // The state is true for one reading (0.1 s), too short to read.
+      _starCelebrated = true;
+      _startCelebration();
     }
+  }
+
+  void _startCelebration() {
+    _celebration?.cancel();
+    _celebration = Timer(const Duration(seconds: 4), () {
+      if (mounted) setState(_endCelebration);
+    });
+  }
+
+  void _endCelebration() {
+    _celebratedLevel = null;
+    _starCelebrated = false;
+  }
+
+  String? _celebrationText(AppLocalizations l10n) {
+    final level = _celebratedLevel;
+    if (level != null) return PetTexts(widget.data.pet, l10n).levelUp(level);
+    return _starCelebrated || widget.data.starJustEarned
+        ? l10n.starsJustEarned
+        : null;
   }
 
   @override
@@ -243,9 +267,7 @@ class _QuietStarsState extends State<_QuietStars> {
     final percent = (data.starProgress * 100).round();
     final starText = _starText(l10n);
     final progress = l10n.starsProgress(percent);
-    final celebration = _celebratedLevel == null
-        ? null
-        : PetTexts(data.pet, l10n).levelUp(_celebratedLevel!);
+    final celebration = _celebrationText(l10n);
     return Semantics(
       liveRegion: celebration != null,
       label: [?celebration, ?starText, progress].join('. '),
@@ -259,11 +281,7 @@ class _QuietStarsState extends State<_QuietStars> {
               // Flexible so large text scales wrap instead of overflowing.
               Flexible(
                 child: StableText(
-                  text:
-                      celebration ??
-                      (data.starJustEarned
-                          ? l10n.starsJustEarned
-                          : starText ?? ''),
+                  text: celebration ?? starText ?? '',
                   variants: [
                     for (final pet in PetKind.values)
                       PetTexts(pet, l10n).levelUp(999),
