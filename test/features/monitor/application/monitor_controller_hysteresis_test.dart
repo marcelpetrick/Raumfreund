@@ -39,7 +39,8 @@ void zoneTests() {
       h.readings(greenDbfs, 11);
       h.readings(redDbfs, 4);
       expect(h.state.zone, Zone.green);
-      expect(h.state.alarmLevelDb, 90);
+      // The gauge already shows red; the zone still waits.
+      expect(h.state.displayLevelDb, greaterThan(h.state.thresholds.redDb));
       h.reading(redDbfs);
       expect(h.state.zone, Zone.red);
       expect(h.state.remainingUntilAlarm, const Duration(milliseconds: 9600));
@@ -60,12 +61,11 @@ void zoneTests() {
       expect(h.state.alarmPlaying, isTrue);
       final history = h.state.history;
       final display = h.state.displayLevelDb;
-      final now = h.state.historyNow;
+      final emittedStates = h.statuses.length;
       h.readings(greenDbfs, 30);
       expect(h.state.history, same(history));
       expect(h.state.displayLevelDb, display);
-      expect(h.state.alarmLevelDb, 90);
-      expect(h.state.historyNow, now);
+      expect(h.statuses, hasLength(emittedStates));
     });
 
     test('a short red blip does not interrupt the quiet minute', () {

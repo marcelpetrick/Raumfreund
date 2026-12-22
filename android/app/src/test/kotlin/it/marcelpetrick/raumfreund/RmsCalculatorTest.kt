@@ -6,6 +6,7 @@ package it.marcelpetrick.raumfreund
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
 import org.junit.Test
+import java.io.File
 import kotlin.math.PI
 import kotlin.math.roundToInt
 import kotlin.math.sin
@@ -22,6 +23,14 @@ class RmsCalculatorTest {
     @Test
     fun `silence is reported as the floor`() {
         assertEquals(RmsCalculator.FLOOR_DBFS, RmsCalculator.dbfs(ShortArray(window)), 0.0)
+    }
+
+    @Test
+    fun `Dart treats exactly the floor as digital silence`() {
+        val source = File("../../lib/features/monitor/domain/calibration.dart").readText()
+        val pattern = Regex("digitalSilenceDbfs =\\s*(-?\\d+(?:\\.\\d+)?);")
+        val dartDbfs = checkNotNull(pattern.find(source)).groupValues[1].toDouble()
+        assertEquals(RmsCalculator.FLOOR_DBFS, dartDbfs, 0.0)
     }
 
     @Test

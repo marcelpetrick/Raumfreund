@@ -5,6 +5,7 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:raumfreund/features/monitor/application/monitor_state.dart';
+import 'package:raumfreund/features/monitor/domain/level_history_point.dart';
 import 'package:raumfreund/features/monitor/domain/thresholds.dart';
 import 'package:raumfreund/features/monitor/domain/zone.dart';
 import 'package:raumfreund/features/settings/domain/app_settings.dart';
@@ -30,23 +31,26 @@ void readingTests() {
 
     test('a reading updates levels, zone, history and countdown', () {
       h.reading(yellowDbfs);
-      expect(h.state.alarmLevelDb, 70);
       expect(h.state.displayLevelDb, 70);
       expect(h.state.zone, Zone.yellow);
       expect(h.state.remainingUntilAlarm, const Duration(seconds: 10));
-      expect(h.state.history, hasLength(1));
-      expect(h.state.historyNow, h.clock.now);
+      // The clock starts at 100 s; the point carries its bucket start.
+      expect(h.state.history, [
+        const LevelHistoryPoint(timestamp: Duration(seconds: 100), levelDb: 70),
+      ]);
     });
 
-    test('display is smoothed, alarm value is not', () {
+    test('display is smoothed, the level of the alarm is not', () {
       h
-        ..reading(greenDbfs)
+        ..readings(greenDbfs, 11)
         ..reading(redDbfs);
-      expect(h.state.alarmLevelDb, 90);
       // One red sample is only a candidate (1 s hysteresis, ADR 0004).
       expect(h.state.zone, Zone.green);
       expect(h.state.displayLevelDb, greaterThan(50));
-      expect(h.state.displayLevelDb, lessThan(90));
+      expect(h.state.displayLevelDb, lessThan(h.state.thresholds.redDb));
+      // Five red samples confirm red. Smoothed, the first would be yellow.
+      h.readings(redDbfs, 4);
+      expect(h.state.zone, Zone.red);
     });
 
     test('invalid readings are ignored', () {
@@ -54,7 +58,7 @@ void readingTests() {
         ..reading(greenDbfs)
         ..reading(double.nan)
         ..reading(double.infinity);
-      expect(h.state.alarmLevelDb, 50);
+      expect(h.state.displayLevelDb, 50);
       expect(h.state.history, hasLength(1));
     });
 
@@ -62,7 +66,6 @@ void readingTests() {
       // 10.5 s of readings span two 10 s history buckets.
       h.readings(greenDbfs, 105);
       await h.controller.stop();
-      expect(h.state.alarmLevelDb, isNull);
       expect(h.state.displayLevelDb, isNull);
       expect(h.state.zone, isNull);
       expect(h.state.history, hasLength(2));
@@ -189,7 +192,7 @@ void alarmOutputTests() {
       expect(h.state.alarmPlaying, isTrue);
       final history = h.state.history;
       h.readings(redDbfs, 101);
-      expect(h.state.alarmLevelDb, isNull);
+      expect(h.state.displayLevelDb, isNull);
       expect(h.state.history, history);
       expect(h.alarm.calls, hasLength(1));
       h.alarm.finish();
@@ -251,7 +254,7 @@ void settingsTests() {
       expect(h.controller.settings, settings);
       await h.controller.start();
       h.reading(greenDbfs);
-      expect(h.state.alarmLevelDb, 60);
+      expect(h.state.displayLevelDb, 60);
       expect(h.state.zone, Zone.red);
     });
 

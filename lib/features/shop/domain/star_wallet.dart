@@ -141,17 +141,6 @@ final class StarWallet {
     );
   }
 
-  /// Validating factory for persisted data: null if an invariant is
-  /// violated.
-  static StarWallet? tryCreate({
-    required int balance,
-    required Set<KittyAccessory> owned,
-    required Set<KittyAccessory> equipped,
-  }) {
-    if (balance < 0 || !owned.containsAll(equipped)) return null;
-    return StarWallet(balance: balance, owned: owned, equipped: equipped);
-  }
-
   /// Number of earned stars needed to advance each level.
   static const int starsPerLevel = 5;
 

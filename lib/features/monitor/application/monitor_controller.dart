@@ -430,7 +430,6 @@ final class MonitorController extends ChangeNotifier {
     _emit(
       _state.copyWith(
         displayLevelDb: display,
-        alarmLevelDb: level,
         zone: zone,
         remainingUntilAlarm: snapshot.remainingUntilAlarm,
         clearRemaining: snapshot.remainingUntilAlarm == null,
@@ -438,7 +437,6 @@ final class MonitorController extends ChangeNotifier {
         kittyAway: _kittyAway(snapshot),
         signalThin: snapshot.signalThin,
         history: _history.points,
-        historyNow: now,
         stars: _stars.stars,
         starProgress: _stars.progress,
         starJustEarned: _stars.earnedStarNow,

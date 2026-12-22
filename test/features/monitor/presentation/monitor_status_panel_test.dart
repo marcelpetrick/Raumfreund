@@ -132,7 +132,10 @@ void _totalTests() {
       );
     }
   });
+}
 
+/// Tests for what a screen reader says about the stars.
+void _starSemanticsTests() {
   testWidgets('idle with an unknown wallet shows no count', (tester) async {
     final handle = tester.ensureSemantics();
     await _panelHeight(tester, _data(phase: MonitorPhase.idle, stars: 2), 1);
@@ -145,15 +148,46 @@ void _totalTests() {
     handle.dispose();
   });
 
-  testWidgets('the star semantics label includes the total', (tester) async {
+  testWidgets('screen readers hear stars, progress and hint once', (
+    tester,
+  ) async {
     final handle = tester.ensureSemantics();
+    final progress = l10nDe.starsProgress(40);
+    String spoken() =>
+        tester.getSemantics(find.text(l10nDe.starsHint)).label.trim();
+
     await _panelHeight(tester, _data(stars: 2, wallet: 7), 1);
+    expect(
+      spoken(),
+      '2 Sterne in dieser Messung · 7 im Sternenladen. $progress\n'
+      '${l10nDe.starsHint}',
+    );
+
+    await _panelHeight(tester, _data(phase: MonitorPhase.idle, wallet: 7), 1);
+    expect(
+      spoken(),
+      '7 Sterne im Sternenladen. $progress\n${l10nDe.starsHint}',
+    );
+
+    await _panelHeight(tester, _data(phase: MonitorPhase.idle), 1);
+    expect(spoken(), '$progress\n${l10nDe.starsHint}');
+    handle.dispose();
+  });
+
+  testWidgets('a celebration leaves the star count spoken once', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await _panelHeight(tester, _data(wallet: 8, starEarned: true), 1);
 
     expect(
-      find.bySemanticsLabel(
-        RegExp('2 Sterne in dieser Messung · 7 im Sternenladen'),
-      ),
-      findsOneWidget,
+      tester.getSemantics(find.text(l10nDe.starsHint)).label.trim(),
+      '3 Sterne in dieser Messung · 8 im Sternenladen. '
+      '${l10nDe.starsProgress(40)}\n${l10nDe.starsHint}',
+    );
+    expect(
+      tester.getSemantics(find.text(l10nDe.starsJustEarned)),
+      isSemantics(label: l10nDe.starsJustEarned, isLiveRegion: true),
     );
     handle.dispose();
   });
@@ -299,6 +333,7 @@ void main() {
   }
 
   _totalTests();
+  _starSemanticsTests();
   _errorHeadlineTests();
 
   testWidgets('only the visible variant is exposed to semantics', (

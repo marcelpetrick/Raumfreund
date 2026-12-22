@@ -491,7 +491,7 @@ void staleSessionTests() {
       await h.controller.start();
       h.reading(redDbfs, session: 7);
       h.source.emitError(7, LevelFailure.recordingAborted);
-      expect(h.state.alarmLevelDb, isNull);
+      expect(h.state.displayLevelDb, isNull);
       expect(h.state.status, MonitorStatus.measuring);
     });
 
@@ -502,9 +502,9 @@ void staleSessionTests() {
       h.source.emitError(1, LevelFailure.recordingAborted);
       h.reading(greenDbfs, session: 1);
       expect(h.state.status, MonitorStatus.measuring);
-      expect(h.state.alarmLevelDb, isNull);
+      expect(h.state.displayLevelDb, isNull);
       h.reading(greenDbfs);
-      expect(h.state.alarmLevelDb, 50);
+      expect(h.state.displayLevelDb, 50);
     });
   });
 }

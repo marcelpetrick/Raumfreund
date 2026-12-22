@@ -284,21 +284,26 @@ class _QuietStarsState extends State<_QuietStars> {
                 child: Semantics(
                   container: celebration != null,
                   liveRegion: celebration != null,
-                  child: StableText(
-                    text: celebration ?? starText ?? '',
-                    variants: [
-                      for (final pet in PetKind.values)
-                        PetTexts(pet, l10n).levelUp(999),
-                      l10n.starsJustEarned,
-                      ?starText,
-                      // Longest realistic texts: no stars yet with a 3-digit
-                      // wallet, the widest session count with it, and the
-                      // wallet alone, so starting or stopping never jumps.
-                      l10n.starsWithTotal(0, 999),
-                      l10n.starsWithTotal(data.stars, 999),
-                      l10n.starsInShop(999),
-                    ],
-                    textAlign: TextAlign.center,
+                  // The outer label already speaks the star count.
+                  child: ExcludeSemantics(
+                    excluding: celebration == null,
+                    child: StableText(
+                      text: celebration ?? starText ?? '',
+                      variants: [
+                        for (final pet in PetKind.values)
+                          PetTexts(pet, l10n).levelUp(999),
+                        l10n.starsJustEarned,
+                        ?starText,
+                        // Longest realistic texts: no stars yet with a
+                        // 3-digit wallet, the widest session count with it,
+                        // and the wallet alone, so starting or stopping
+                        // never jumps.
+                        l10n.starsWithTotal(0, 999),
+                        l10n.starsWithTotal(data.stars, 999),
+                        l10n.starsInShop(999),
+                      ],
+                      textAlign: TextAlign.center,
+                    ),
                   ),
                 ),
               ),

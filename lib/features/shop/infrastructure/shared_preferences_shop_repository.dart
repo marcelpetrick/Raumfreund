@@ -10,8 +10,8 @@ import '../domain/seasonal_item.dart';
 import '../domain/shop_repository.dart';
 import '../domain/star_wallet.dart';
 
-/// Thrown by [SharedPreferencesShopRepository.save] when the wallet could
-/// not be stored.
+/// Thrown by [SharedPreferencesShopRepository] when the wallet could not be
+/// stored, or when the storage could not be opened or read.
 final class ShopStorageException implements Exception {
   /// Creates the exception.
   const ShopStorageException(this.message, [this.cause]);
@@ -44,8 +44,10 @@ final class ShopNewerSchemaException extends ShopStorageException {
 /// Balance and inventory belong together, so they are written as one JSON
 /// snapshot under [snapshotKey] (atomic replace). The snapshot holds the
 /// balance, lifetime earned stars, owned and equipped item names, the selected
-/// pet and the schema version. Nothing else is stored, and it never leaves
-/// the device.
+/// pet and the schema version, plus four winter fields: owned and equipped
+/// seasonal item ids, and, only while they apply, the season year of the
+/// selection and the pet to return to. Nothing else is stored, and it never
+/// leaves the device.
 ///
 /// Loading follows the settings policy for *bad data* and throws for
 /// *unavailable or unreadable storage* and for *newer data*, so the caller

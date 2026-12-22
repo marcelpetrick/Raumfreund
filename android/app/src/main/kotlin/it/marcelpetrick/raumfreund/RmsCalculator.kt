@@ -15,7 +15,14 @@ import kotlin.math.sqrt
  * always finite and within [FLOOR_DBFS]..0.
  */
 object RmsCalculator {
-    /** Lowest reported level; also the value for digital silence. */
+    /**
+     * Lowest reported level; also the value for digital silence.
+     *
+     * Must equal `Calibration.digitalSilenceDbfs` in
+     * `lib/features/monitor/domain/calibration.dart`: Dart drops readings at
+     * this level, otherwise a muted microphone would look like a quiet green
+     * room. `RmsCalculatorTest` compares both values.
+     */
     const val FLOOR_DBFS = -100.0
 
     private const val FULL_SCALE = 32768.0

@@ -11,7 +11,8 @@ import 'zone.dart';
 /// [onSample]) or [reset] restart the current minute, and a star is earned
 /// only on a sample that is backed by enough recent samples to judge the
 /// room. Readings too sparse for an alarm therefore never earn a star. The
-/// star count lives in RAM for the app session only.
+/// star count lives in RAM only: it survives a pause ([reset]), and every
+/// manual start clears it ([clear]).
 final class QuietStars {
   /// Creates a counter without stars.
   QuietStars({Duration minute = defaultMinute, this.maxGap = defaultMaxGap})

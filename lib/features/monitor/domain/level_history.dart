@@ -5,8 +5,6 @@ import 'dart:collection';
 
 import 'level_history_point.dart';
 import 'peak_envelope.dart';
-import 'thresholds.dart';
-import 'zone.dart';
 
 /// RAM-only timeline of estimated levels for the "heartbeat" chart.
 ///
@@ -129,35 +127,6 @@ final class LevelHistory {
   /// Splits [points] into runs without breaks (see [splitHistorySegments]).
   List<List<LevelHistoryPoint>> segments() => splitHistorySegments(points);
 
-  /// Summary of the chart points for accessibility texts; null when empty.
-  /// The open bucket counts as one full bucket.
-  ///
-  /// Zones are classified from the smoothed bucket means, so the shares
-  /// describe the chart, not the alarm's confirmed zone (which uses raw
-  /// levels and hold times).
-  LevelHistorySummary? summarize(Thresholds thresholds) {
-    final all = points;
-    if (all.isEmpty) return null;
-    var max = double.negativeInfinity;
-    var sum = 0.0;
-    final counts = {for (final zone in Zone.values) zone: 0};
-    for (final point in all) {
-      if (point.levelDb > max) max = point.levelDb;
-      sum += point.levelDb;
-      final zone = thresholds.classify(point.levelDb);
-      counts[zone] = counts[zone]! + 1;
-    }
-    final total = all.length;
-    return LevelHistorySummary(
-      maxDb: max,
-      averageDb: sum / total,
-      zoneShare: Map.unmodifiable({
-        for (final entry in counts.entries) entry.key: entry.value / total,
-      }),
-      coveredDuration: bucket * total,
-    );
-  }
-
   static Duration _bucketStart(Duration timestamp) {
     final micros = bucket.inMicroseconds;
     final index = (timestamp.inMicroseconds / micros).floor();
@@ -241,28 +210,4 @@ final class _OpenBucket {
     livePoint = finalPoint;
     return true;
   }
-}
-
-/// Aggregated numbers of a [LevelHistory] (bucket means).
-final class LevelHistorySummary {
-  /// Creates a summary.
-  const LevelHistorySummary({
-    required this.maxDb,
-    required this.averageDb,
-    required this.zoneShare,
-    required this.coveredDuration,
-  });
-
-  /// Highest bucket mean.
-  final double maxDb;
-
-  /// Mean of the bucket means.
-  final double averageDb;
-
-  /// Share (0..1) of chart points (bucket means) per zone; sums to 1.
-  final Map<Zone, double> zoneShare;
-
-  /// Measured time (number of buckets × [LevelHistory.bucket]), excluding
-  /// gaps.
-  final Duration coveredDuration;
 }

@@ -14,8 +14,6 @@ import '../application/language_controller.dart';
 import '../domain/app_language.dart';
 import '../domain/app_settings.dart';
 
-/// Editable settings page.
-///
 /// Outcome of the teacher's star reset, reported to the settings page.
 enum StarResetResult {
   /// Cleared and stored.
@@ -28,6 +26,8 @@ enum StarResetResult {
   saveFailed,
 }
 
+/// Editable settings page.
+///
 /// Save awaits application-layer persistence and closes only after success.
 /// Cancel always discards the independent draft.
 class SettingsPage extends StatefulWidget {

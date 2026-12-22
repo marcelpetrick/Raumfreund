@@ -90,21 +90,6 @@ void constructionTests() {
       expect(() => wallet.owned.add(hat), throwsUnsupportedError);
     });
 
-    test('tryCreate validates', () {
-      expect(
-        StarWallet.tryCreate(balance: -1, owned: {}, equipped: {}),
-        isNull,
-      );
-      expect(
-        StarWallet.tryCreate(balance: 1, owned: {}, equipped: {bow}),
-        isNull,
-      );
-      expect(
-        StarWallet.tryCreate(balance: 2, owned: {bow}, equipped: {bow}),
-        StarWallet(balance: 2, owned: {bow}, equipped: {bow}),
-      );
-    });
-
     test('sanitized repairs', () {
       final wallet = StarWallet.sanitized(
         balance: -5,

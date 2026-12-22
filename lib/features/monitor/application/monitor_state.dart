@@ -61,7 +61,6 @@ final class MonitorState {
     required this.thresholds,
     this.failure,
     this.displayLevelDb,
-    this.alarmLevelDb,
     this.zone,
     this.remainingUntilAlarm,
     this.alarmFiredInPhase = false,
@@ -70,7 +69,6 @@ final class MonitorState {
     this.alarmOutputFailed = false,
     this.signalThin = false,
     this.history = const [],
-    this.historyNow = Duration.zero,
     this.stars = 0,
     this.starProgress = 0,
     this.starJustEarned = false,
@@ -90,12 +88,9 @@ final class MonitorState {
   /// Smoothed estimated level for the gauge; null without a sample.
   final double? displayLevelDb;
 
-  /// Unsmoothed estimated level used for zones and the alarm.
-  final double? alarmLevelDb;
-
-  /// Confirmed zone (1 s hysteresis, ADR 0004) of the recent
-  /// [alarmLevelDb] samples; null without a sample. A single sample across a
-  /// threshold does not change it.
+  /// Confirmed zone (1 s hysteresis, ADR 0004) of the recent unsmoothed
+  /// levels, which also drive the alarm; null without a sample. A single
+  /// sample across a threshold does not change it.
   final Zone? zone;
 
   /// Countdown of the current yellow/red phase; null otherwise.
@@ -104,9 +99,10 @@ final class MonitorState {
   /// Whether the alarm of the current phase has fired.
   final bool alarmFiredInPhase;
 
-  /// Whether Mia has walked away: set when the alarm of a confirmed red
-  /// phase fires, kept (also in yellow) until the confirmed zone is green or
-  /// the measurement stops, resets or fails.
+  /// Whether the companion has walked away: set once the alarm has fired and
+  /// the room is red (also when a room that alarmed in yellow turns red
+  /// later), kept (also in yellow, and after the own alarm tone) until green
+  /// is confirmed and settled, or the measurement stops, resets or fails.
   final bool kittyAway;
 
   /// Whether the alarm output is playing (measurement paused for alarms).
@@ -123,11 +119,9 @@ final class MonitorState {
   /// Zone limits of the current/next measurement.
   final Thresholds thresholds;
 
-  /// Timeline of 1 s level peaks (unmodifiable, RAM only).
+  /// Timeline of 10 s means of the level's peak envelope; the last point is
+  /// still being measured (unmodifiable, RAM only).
   final List<LevelHistoryPoint> history;
-
-  /// Monotonic time at which this state was created (x-axis reference).
-  final Duration historyNow;
 
   /// Quiet stars earned in the current measurement (kept across a pause).
   final int stars;
@@ -161,7 +155,6 @@ final class MonitorState {
     MonitorFailure? failure,
     bool clearFailure = false,
     double? displayLevelDb,
-    double? alarmLevelDb,
     Zone? zone,
     bool clearLevels = false,
     Duration? remainingUntilAlarm,
@@ -173,7 +166,6 @@ final class MonitorState {
     bool? signalThin,
     Thresholds? thresholds,
     List<LevelHistoryPoint>? history,
-    Duration? historyNow,
     int? stars,
     double? starProgress,
     bool? starJustEarned,
@@ -182,7 +174,6 @@ final class MonitorState {
     status: status ?? this.status,
     failure: clearFailure ? null : failure ?? this.failure,
     displayLevelDb: clearLevels ? null : displayLevelDb ?? this.displayLevelDb,
-    alarmLevelDb: clearLevels ? null : alarmLevelDb ?? this.alarmLevelDb,
     zone: clearLevels ? null : zone ?? this.zone,
     remainingUntilAlarm: clearRemaining
         ? null
@@ -194,7 +185,6 @@ final class MonitorState {
     signalThin: signalThin ?? this.signalThin,
     thresholds: thresholds ?? this.thresholds,
     history: history ?? this.history,
-    historyNow: historyNow ?? this.historyNow,
     stars: stars ?? this.stars,
     starProgress: starProgress ?? this.starProgress,
     starJustEarned: starJustEarned ?? this.starJustEarned,

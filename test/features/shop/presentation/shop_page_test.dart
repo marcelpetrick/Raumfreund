@@ -2,6 +2,7 @@
 // Copyright (C) 2026 Marcel Petrick <mail@marcelpetrick.it>
 
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -415,19 +416,63 @@ void _hintAndLayoutTests() {
     handle.dispose();
   });
 
-  testWidgets('fits 320 dp at 200 % text without overflow and keeps 48 dp', (
-    tester,
-  ) async {
-    setScreenSize(tester, const Size(320, 640));
-    await _pump(tester, wallet: StarWallet(balance: 12), textScale: 2);
-    expect(tester.takeException(), isNull);
-    for (final button in tester.widgetList(find.byType(ButtonStyleButton))) {
-      expect(button, isA<ButtonStyleButton>());
-    }
-    final buy = tester.getSize(_button(l10nDe.shopBuy).first);
-    expect(buy.height, greaterThanOrEqualTo(48));
-    await tester.drag(find.byType(ListView), const Offset(0, -2000));
+  // 200 % text makes every button tall, so normal text is checked too.
+  for (final scale in [1.0, 2.0]) {
+    testWidgets('fits 320 dp at text scale $scale and keeps 48 dp', (
+      tester,
+    ) async {
+      setScreenSize(tester, const Size(320, 640));
+      // One item each to take off, put on and buy; the others cost too much.
+      final wallet = StarWallet(
+        balance: 5,
+        owned: {KittyAccessory.bow, KittyAccessory.hat},
+        equipped: {KittyAccessory.bow},
+      );
+      await _pump(tester, wallet: wallet, textScale: scale);
+      expect(
+        await _checkWholeList(tester),
+        containsAll([
+          l10nDe.shopDance,
+          l10nDe.shopUnequip,
+          l10nDe.shopEquip,
+          l10nDe.shopBuy,
+          l10nDe.shopMissing(5),
+        ]),
+      );
+    });
+  }
+}
+
+/// Runs [_checkedButtons] on every screenful, because the list builds lazily.
+Future<Set<String>> _checkWholeList(WidgetTester tester) async {
+  final position = tester
+      .state<ScrollableState>(find.byType(Scrollable).first)
+      .position;
+  final seen = {..._checkedButtons(tester)};
+  while (position.pixels < position.maxScrollExtent) {
+    position.jumpTo(math.min(position.pixels + 300, position.maxScrollExtent));
     await tester.pump();
-    expect(tester.takeException(), isNull);
-  });
+    seen.addAll(_checkedButtons(tester));
+  }
+  return seen;
+}
+
+/// Checks that nothing overflows and that the drawn shape of every built
+/// button, without its invisible tap padding, is at least 48 dp high.
+/// Returns the button texts.
+Iterable<String> _checkedButtons(WidgetTester tester) {
+  expect(tester.takeException(), isNull);
+  return [
+    for (final button in find.bySubtype<ButtonStyleButton>().evaluate())
+      _checkedButton(tester, find.byElementPredicate((e) => e == button)),
+  ];
+}
+
+String _checkedButton(WidgetTester tester, Finder button) {
+  Finder part(Type type) =>
+      find.descendant(of: button, matching: find.byType(type));
+  final text = tester.widget<Text>(part(Text)).data!;
+  final height = tester.getSize(part(Material)).height;
+  expect(height, greaterThanOrEqualTo(48), reason: text);
+  return text;
 }

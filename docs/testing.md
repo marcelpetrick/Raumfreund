@@ -90,6 +90,9 @@ which simulates the Android 16 platform; the microphone is a scripted fake
 (`FakeAudioRecord.kt`), and code for older Android versions runs with a
 pretended API level. These tests prove the app's own logic, not the behaviour
 of a real microphone, speaker or permission dialog; those stay device checks.
+Two of them read constants from the Dart sources, so the two sides cannot
+drift apart: the alarm output timeout (`PoliciesTest`) and the level of digital
+silence (`RmsCalculatorTest`).
 The one missing Kotlin branch is a null check the compiler adds in
 `SessionTracker.isCurrent`: a running session always has a token. The first
 run downloads the simulated platform (about 200 MB) to `~/.m2`.

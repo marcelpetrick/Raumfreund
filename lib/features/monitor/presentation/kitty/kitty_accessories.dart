@@ -9,7 +9,7 @@ import '../../../shop/domain/kitty_accessory.dart';
 import 'kitty_body.dart';
 import 'kitty_pose.dart';
 
-/// German item names; shared by the screen-reader label and the shop.
+/// Localized item names; shared by the screen-reader label and the shop.
 extension KittyAccessoryNames on KittyAccessory {
   /// Localized name of the item.
   String describe(AppLocalizations l10n) => switch (this) {

@@ -153,3 +153,4 @@ these lines (see docs/releasing.md).
 * v0.13.24 updates the README: live release and download badges, privacy and language badges, Rudi in the introduction and missing document links
 * v0.13.25 updates the pinned toolchain: Flutter 3.50.4 with Dart 3.14.4, OSV-Scanner 2.8.1, and in the Docker image platform-tools 37.0.4 and the current JDK base image
 * v0.13.26 makes the Docker publication safe: pushes are retried, latest moves only for the newest commit and after the attestation, version tags are checked first, and update proposals also cover the setup action, the Docker images and the Python tools
+* v0.13.27 lets screen readers say the star count once, checks the height of every shop button, ties the silence level of Kotlin and Dart together, and removes unused code

@@ -6,8 +6,6 @@ import 'dart:math' as math;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:raumfreund/features/monitor/domain/level_history.dart';
 import 'package:raumfreund/features/monitor/domain/level_history_point.dart';
-import 'package:raumfreund/features/monitor/domain/thresholds.dart';
-import 'package:raumfreund/features/monitor/domain/zone.dart';
 
 Duration ms(int value) => Duration(milliseconds: value);
 
@@ -40,7 +38,6 @@ void bucketTests() {
     expect(history.isEmpty, isTrue);
     expect(history.points, isEmpty);
     expect(history.segments(), isEmpty);
-    expect(history.summarize(Thresholds.defaults), isNull);
     expect(history.window, const Duration(minutes: 10));
     expect(LevelHistory.bucket, const Duration(seconds: 10));
   });
@@ -146,19 +143,16 @@ void windowTests() {
     expect(history.points, [point(0, 40)]);
   });
 
-  test('summary reports max, average and zone shares', () {
+  test('rising levels reach their buckets without delay', () {
     feed(history, 0, 20000, 50);
     feed(history, 20000, 30000, 70);
     history.add(timestamp: ms(30000), levelDb: 90);
-    final summary = history.summarize(Thresholds.defaults)!;
-    expect(summary.maxDb, 90);
-    expect(summary.averageDb, 65);
-    expect(summary.zoneShare, {
-      Zone.green: 0.5,
-      Zone.yellow: 0.25,
-      Zone.red: 0.25,
-    });
-    expect(summary.coveredDuration, const Duration(seconds: 40));
+    expect(history.points, [
+      point(0, 50),
+      point(10, 50),
+      point(20, 70),
+      point(30, 90),
+    ]);
   });
 }
 
