@@ -24,6 +24,7 @@ reset, the shop filter or the recorder.
 | At doubled text size on a small phone the reset warning, a purchase button and the About headings were cut off | fixed in 0.13.9 and 0.13.10, tested in all four languages |
 | "Neuer Stern!" was shown for one reading (0.1 s) | fixed in 0.13.11: four seconds, announced to screen readers |
 | Chinese texts used two names for Mia | fixed in 0.13.12 |
+| `release_debug.sh` tagged whatever was checked out after the build, not what was built (medium) | fixed in 0.13.13; no published release was affected |
 
 ## Active: maintenance continuation and open work (2026-12-21)
 

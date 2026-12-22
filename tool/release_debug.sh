@@ -357,9 +357,20 @@ recover_failed_release() {
 	die "gh release create failed; no release uses ${tag}, tag removed locally and on origin; retry later"
 }
 
+# Dies unless the checkout still is what was built: the build takes minutes,
+# and a commit or edit made meanwhile must not end up under the tag.
+check_unchanged_since() {
+	local commit="$1" changes head
+	head="$(git_root rev-parse HEAD)" || die "cannot resolve HEAD after the build; nothing tagged"
+	[[ "${head}" == "${commit}" ]] || die "HEAD changed during the build; nothing tagged, run again"
+	changes="$(git_root status --porcelain)" || die "cannot read the working tree status after the build; nothing tagged"
+	[[ -z "${changes}" ]] || die "the working tree changed during the build; nothing tagged"
+}
+
+# Tags commit $4, the one that was built, never whatever HEAD is by now.
 publish() {
-	local tag="$1" version="$2" notes="$3"
-	git_root tag -a "${tag}" -m "Raumfreund ${version} debug APK" HEAD || die "cannot create tag ${tag}"
+	local tag="$1" version="$2" notes="$3" commit="$4"
+	git_root tag -a "${tag}" -m "Raumfreund ${version} debug APK" "${commit}" || die "cannot create tag ${tag}"
 	push_tag "${tag}"
 	gh_repo_call release create "${tag}" \
 		"${dist}/raumfreund-${version%+*}-debugsigned.apk" "${dist}/SHA256SUMS" "${dist}/VERSION" \
@@ -390,7 +401,8 @@ main() {
 		echo "release_debug: dry run, would publish ${tag}; nothing tagged or pushed" >&2
 		return 0
 	fi
-	publish "${tag}" "${version}" "${notes}"
+	check_unchanged_since "${commit}"
+	publish "${tag}" "${version}" "${notes}" "${commit}"
 	echo "release_debug: published ${tag}"
 }
 

@@ -87,6 +87,11 @@ remote_tag() { [[ -n "${FAKE_REMOTE_TAG:-}" || -f "${STATE}/remote_tag" ]]; }
 case "$1" in
 branch) echo "${FAKE_BRANCH:-main}" ;;
 status) [[ "${FAKE_STATUS_FAILS:-}" != 1 ]] || exit 128
+	# *_LATE: only once the build has run.
+	if grep -q '^build_apk$' "${CALLS}"; then
+		[[ "${FAKE_STATUS_FAILS_LATE:-}" != 1 ]] || exit 128
+		echo "${FAKE_DIRTY_LATE:-}"
+	fi
 	echo "${FAKE_DIRTY:-}" ;;
 fetch) [[ "${FAKE_FETCH_FAILS:-}" != 1 ]] || exit 1 ;;
 remote) echo "${FAKE_ORIGIN_URL:-https://github.com/marcelpetrick/Raumfreund.git}" ;;
@@ -100,6 +105,11 @@ rev-parse) case "$*" in
 		# FAKE_HEAD_FAILS_LATE: only lookups after the first one fail.
 		[[ "${FAKE_HEAD_FAILS_LATE:-}" != 1 || ! -f "${STATE}/head_read" ]] || exit 128
 		touch "${STATE}/head_read"
+		if [[ -n "${FAKE_HEAD_LATE:-}" ]] && grep -q '^build_apk$' "${CALLS}"; then
+			[[ "${FAKE_HEAD_LATE}" != fails ]] || exit 128
+			echo "${FAKE_HEAD_LATE}"
+			exit 0
+		fi
 		echo "${FAKE_HEAD:-aaaaaaaaaaaaaaaa}" ;;
 	esac ;;
 ls-remote)
@@ -277,9 +287,22 @@ test_repository_binding() {
 	expect_call 'gh release create .*--repo marcelpetrick/Raumfreund'
 }
 
+# The build takes minutes; what changes meanwhile is never tagged.
+test_changes_during_build() {
+	local case_env
+	for case_env in "FAKE_HEAD_LATE=cccc|HEAD changed during the build" \
+		"FAKE_HEAD_LATE=fails|cannot resolve HEAD after the build" \
+		"FAKE_DIRTY_LATE= M x|working tree changed during the build" \
+		"FAKE_STATUS_FAILS_LATE=1|cannot read the working tree status after the build"; do
+		run_release 1 "${case_env#*|}" "${env_base[@]}" "${case_env%%|*}" "${script}"
+		expect_call '^build_apk$'
+		expect_no_call 'git .*(tag -a|push)|gh release create'
+	done
+}
+
 test_publish() {
 	run_release 0 "published ${tag}" "${env_base[@]}" "${script}"
-	expect_call "git -C .* tag -a ${tag}"
+	expect_call "git -C .* tag -a ${tag} .* aaaaaaaaaaaaaaaa$"
 	expect_call "gh release create ${tag} .* --latest"
 	expect_call '--title Raumfreund 1.2.3\+45 – Debug APK'
 	expect_call 'gh release create .*--repo marcelpetrick/Raumfreund'
@@ -343,6 +366,7 @@ test_dry_run
 test_changelog_range
 test_certificate_pin
 test_repository_binding
+test_changes_during_build
 test_publish
 test_failed_push
 test_failed_release
