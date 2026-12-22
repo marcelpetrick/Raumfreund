@@ -33,6 +33,51 @@ are no golden (image comparison) tests: `test/l10n/small_screen_large_text_test.
 and the layout tests check sizes and overflow instead, and the README
 screenshots are rendered on request with `tool/render_screenshots.sh`.
 
+## End-to-end tests
+
+`test/e2e/` proves the wired app: every test starts `main()` with the real
+controllers, repositories and platform adapters, taps what a user sees, and
+checks the screen as well as the native calls or the stored data. The tests run
+with `flutter test`, so they are part of the `test` step:
+
+```sh
+tool/flutter.sh test test/e2e
+```
+
+Only the outer boundary is simulated, in `test/e2e/harness/`:
+
+- `native_host.dart`: the Android side of
+  [`platform-channels.md`](platform-channels.md), with the real channel names,
+  message encoding, error codes and session rules;
+- `device_store.dart`: the platform channel of the shared_preferences plugin;
+  its data survives a restart of the app;
+- `e2e_app.dart`: the driver (start, restart, room level over time, taps,
+  leaving and returning).
+
+Time and date are the one exception. The app measures with a `Stopwatch` and
+reads `DateTime.now()`, which ignore the fake time of widget tests. The harness
+therefore replaces both in the widget that `main()` hands to `runApp`; for this
+it composes the `MonitorController` itself, like `RaumfreundApp` does. One test
+runs `main()` without this change, so the production composition is covered too.
+
+| File | Topic |
+| --- | --- |
+| `first_start_test.dart` | defaults, permission, start and stop |
+| `light_test.dart` | zones, hysteresis, brief peaks |
+| `alarm_test.dart` | countdown, repetition, outputs, companion |
+| `settings_test.dart` | saved changes, drafts, limits, test mode |
+| `language_test.dart` | four languages, large text, phone and tablet |
+| `stars_test.dart` | stars, levels, shop, reset, old wallets |
+| `winter_test.dart` | December, January, next December |
+| `lifecycle_test.dart` | background, navigation, double taps |
+| `failure_test.dart` | recorder, storage and build-information errors |
+| `privacy_test.dart` | what a full session stores |
+
+The microphone, the sound, the vibration and the system dialogs themselves stay
+device checks.
+
+## Open device checks
+
 Open device acceptance work:
 
 - microphone permission and settings redirection on two manufacturers;

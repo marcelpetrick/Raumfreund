@@ -34,6 +34,10 @@ updates:
     directory: /docker
     schedule:
       interval: weekly
+    # The build uses the LTS release JDK 21, as in CI (docs/toolchain.md).
+    ignore:
+      - dependency-name: eclipse-temurin
+        update-types: [version-update:semver-major]
     open-pull-requests-limit: 3
   # uv, not pip: requirements-dev.txt is locked with "uv pip compile"
   # (review rule for these proposals: docs/toolchain.md).

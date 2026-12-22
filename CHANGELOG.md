@@ -155,3 +155,4 @@ these lines (see docs/releasing.md).
 * v0.13.26 makes the Docker publication safe: pushes are retried, latest moves only for the newest commit and after the attestation, version tags are checked first, and update proposals also cover the setup action, the Docker images and the Python tools
 * v0.13.27 lets screen readers say the star count once, checks the height of every shop button, ties the silence level of Kotlin and Dart together, and removes unused code
 * v0.13.28 adds an SPDX 2.3 SBOM of every release, checked with the official SPDX validator, pins the certificate of production releases, and lets CI fail when it misses a pipeline step
+* v0.13.29 adds 88 end-to-end tests that drive the real app from its entry point against a simulated Android side

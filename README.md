@@ -49,8 +49,9 @@ living status and external blockers are in [`docs/plan.md`](docs/plan.md).
 The coverage badges show the enforced minimum of 99% line and 99% branch
 coverage for the first-party Dart code, the Kotlin host code, the Python
 tooling and the Dart function-length checker; `./localPipeline.sh` prints the
-measured values (Dart app 99.96% of lines and 99.62% of branches with 958
-tests, Kotlin host 100% and 99.58% with 112 tests, measured 2026-12-22).
+measured values (Dart app 99.96% of lines and 99.62% of branches with 1047
+tests, 88 of them end to end; Kotlin host 100% and 99.58% with 113 tests,
+measured 2026-12-23).
 Neither is a claim that every platform path or product requirement is already
 covered. Real microphone and lifecycle tests on two Android devices remain
 mandatory before a production release.
