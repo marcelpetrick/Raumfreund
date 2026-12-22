@@ -6,7 +6,7 @@ Copyright (C) 2026 Marcel Petrick <mail@marcelpetrick.it>
 # Third-party licenses
 
 This is the inventory of third-party software in Raumfreund
-(Flutter `3.50.3`, Dart `3.14.3`). Raumfreund itself is GPL-3.0-only. All
+(Flutter `3.50.4`, Dart `3.14.4`). Raumfreund itself is GPL-3.0-only. All
 listed licenses are permissive (BSD-3-Clause, Apache-2.0, MIT for the
 `yaml` package, CC-BY-4.0 for the Material Icons font, CC0 1.0 for the two
 alarm-sound recordings) and compatible with
@@ -44,11 +44,11 @@ Only `dependencies` (and their transitive closure) are part of the app; the
 
 | Component | Version | License | Source |
 | --- | --- | --- | --- |
-| Flutter framework (`flutter`, `flutter_localizations`, `sky_engine`) | 3.50.3 | BSD-3-Clause | [flutter/flutter](https://github.com/flutter/flutter), `LICENSE` of the SDK |
-| Flutter engine (`libflutter.so`, per ABI) | `95122026668d749d712dbdb069255e7385e5029f` | BSD-3-Clause plus bundled third-party code | [flutter/flutter `engine/`](https://github.com/flutter/flutter/tree/3.50.3/engine) |
-| Dart runtime (inside `libflutter.so` / `libapp.so`) | 3.14.3 | BSD-3-Clause | [dart-lang/sdk](https://github.com/dart-lang/sdk) |
-| Material Icons font (`MaterialIcons-Regular.otf`) | bundled with Flutter 3.50.3 | CC-BY-4.0 (the licence file the SDK ships with the font) | `bin/cache/artifacts/material_fonts/MaterialIcons_LICENSE.txt` in the SDK |
-| Fragment shaders `ink_sparkle.frag`, `stretch_effect.frag` | bundled with Flutter 3.50.3 | BSD-3-Clause | Flutter SDK |
+| Flutter framework (`flutter`, `flutter_localizations`, `sky_engine`) | 3.50.4 | BSD-3-Clause | [flutter/flutter](https://github.com/flutter/flutter), `LICENSE` of the SDK |
+| Flutter engine (`libflutter.so`, per ABI) | `9cd60c2018612c4602571f959abc20236181c996` | BSD-3-Clause plus bundled third-party code | [flutter/flutter `engine/`](https://github.com/flutter/flutter/tree/3.50.4/engine) |
+| Dart runtime (inside `libflutter.so` / `libapp.so`) | 3.14.4 | BSD-3-Clause | [dart-lang/sdk](https://github.com/dart-lang/sdk) |
+| Material Icons font (`MaterialIcons-Regular.otf`) | bundled with Flutter 3.50.4 | CC-BY-4.0 (the licence file the SDK ships with the font) | `bin/cache/artifacts/material_fonts/MaterialIcons_LICENSE.txt` in the SDK |
+| Fragment shaders `ink_sparkle.frag`, `stretch_effect.frag` | bundled with Flutter 3.50.4 | BSD-3-Clause | Flutter SDK |
 
 The engine statically bundles further third-party code (Skia, ICU, FreeType,
 HarfBuzz, libpng, libjpeg-turbo, libwebp, zlib, BoringSSL, Impeller
@@ -147,10 +147,10 @@ standard library and everything else is pulled in transitively.
 | --- | --- | --- | --- | --- |
 | `org.jetbrains.kotlin` | `kotlin-stdlib` | 2.4.21 | Apache-2.0 | Maven Central |
 | `org.jetbrains` | `annotations` | 23.0.0 | Apache-2.0 | Maven Central |
-| `io.flutter` | `armeabi_v7a_release` | 1.0.0-95122026668d749d712dbdb069255e7385e5029f | BSD-3-Clause | Flutter engine Maven repository |
-| `io.flutter` | `arm64_v8a_release` | 1.0.0-95122026668d749d712dbdb069255e7385e5029f | BSD-3-Clause | Flutter engine Maven repository |
-| `io.flutter` | `x86_64_release` | 1.0.0-95122026668d749d712dbdb069255e7385e5029f | BSD-3-Clause | Flutter engine Maven repository |
-| `io.flutter` | `flutter_embedding_release` | 1.0.0-95122026668d749d712dbdb069255e7385e5029f | BSD-3-Clause | Flutter engine Maven repository |
+| `io.flutter` | `armeabi_v7a_release` | 1.0.0-9cd60c2018612c4602571f959abc20236181c996 | BSD-3-Clause | Flutter engine Maven repository |
+| `io.flutter` | `arm64_v8a_release` | 1.0.0-9cd60c2018612c4602571f959abc20236181c996 | BSD-3-Clause | Flutter engine Maven repository |
+| `io.flutter` | `x86_64_release` | 1.0.0-9cd60c2018612c4602571f959abc20236181c996 | BSD-3-Clause | Flutter engine Maven repository |
+| `io.flutter` | `flutter_embedding_release` | 1.0.0-9cd60c2018612c4602571f959abc20236181c996 | BSD-3-Clause | Flutter engine Maven repository |
 | `androidx.lifecycle` | `lifecycle-common` | 2.7.0 | Apache-2.0 | Google Maven |
 | `androidx.annotation` | `annotation` | 1.9.1 | Apache-2.0 | Google Maven |
 | `androidx.annotation` | `annotation-jvm` | 1.9.1 | Apache-2.0 | Google Maven |
@@ -274,7 +274,7 @@ strictly ships.
 
 | Tool | Version | License | Where pinned |
 | --- | --- | --- | --- |
-| Flutter SDK / Dart SDK | 3.50.3 / 3.14.3 | BSD-3-Clause | `.flutter-version`, `.flutter-sha256` |
+| Flutter SDK / Dart SDK | 3.50.4 / 3.14.4 | BSD-3-Clause | `.flutter-version`, `.flutter-sha256` |
 | Gradle (wrapper) | 9.9.4 | Apache-2.0 | `android/gradle/wrapper/gradle-wrapper.properties` |
 | Android Gradle Plugin | 9.3.3 | Apache-2.0 | `android/settings.gradle.kts` |
 | Kotlin Gradle plugin and compiler | 2.4.21 | Apache-2.0 | `android/settings.gradle.kts` |

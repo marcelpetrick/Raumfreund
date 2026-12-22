@@ -10,7 +10,25 @@ is [`vision.md`](vision.md); the binding workflow is
 [`AGENTS.md`](../AGENTS.md). Every package lands as an atomic Conventional Commit,
 versioned with `tool/bump_version.sh`, after a green `./localPipeline.sh`.
 
-## Active: Docker SDK pinning, documents, release (2026-12-22)
+## Active: reviews, end-to-end tests, SBOM, updates, release (2026-12-22)
+
+Owner requests of 2026-12-22: three review rounds of code, architecture and
+documents with up to twenty findings each, fix all; many end-to-end tests; a
+valid SPDX SBOM; pipeline and GitHub Actions reviewed and current; then a new
+debug release. Emulator tests stay excluded, so the end-to-end tests run on the
+host against the real `main()` with a simulated Android channel.
+
+| Work | Owner | Status |
+| --- | --- | --- |
+| Refresh description, topics and README badges; release 0.13.24 | Coordinator | done: `debug-v0.13.24-build148` on `6e4eada`, CI and Docker green |
+| Update Flutter, OSV-Scanner and the Docker inputs; check all GitHub Actions | Coordinator | done in 0.13.25; every action already is the newest release |
+| Review round 1: code, architecture, documents | Three reviewers | reports in, fixes in work |
+| Review rounds 2 and 3 | Three reviewers each | open |
+| End-to-end tests through the real entry point | Test package | in work |
+| SPDX SBOM, validated in the pipeline and attached to every release | Tooling package | open |
+| Full gate, CI, Docker, debug release | Coordinator | open |
+
+## Completed: Docker SDK pinning, documents, release (2026-12-22)
 
 Owner decisions of 2026-12-22: pin the Android SDK in the Docker image, remove
 the old stash and the leftover Dependabot branch, check and fix all documents,
@@ -26,7 +44,7 @@ postponed.
 | Full gate, push, CI, debug release | Coordinator | done: gate with 958 tests, CI and Docker green on `cca63aa`, published as `debug-v0.13.22-build146` |
 | Owner request: private vulnerability reporting and a complete security policy | Coordinator | done in 0.13.23; the GitHub form was switched on on 2026-12-22 |
 | Owner request: public debug release of 0.13.23 | Coordinator | done: `debug-v0.13.23-build147` on `7a014d5`, CI and Docker green |
-| Owner request: review the README and its badges, refresh the GitHub description and topics, then another debug release | Coordinator | README done in 0.13.24; description, topics, remote checks and release follow the push |
+| Owner request: review the README and its badges, refresh the GitHub description and topics, then another debug release | Coordinator | done in 0.13.24, published as `debug-v0.13.24-build148` |
 
 ## Completed: third review of code and documents (2026-12-22)
 

@@ -48,7 +48,7 @@ tools=(
 	"shfmt|3.15.0|bin|${gh}/mvdan/sh/releases/download/v3.15.0/shfmt_v3.15.0_linux_amd64|f2492d84c0608cccadabf7b1f94f0b669352f17c5d19ecac5f1418b6835f5e41"
 	"actionlint|1.7.12|tgz|${gh}/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz|8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8"
 	"gitleaks|8.30.1|tgz|${gh}/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz|551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb"
-	"osv-scanner|2.8.0|bin|${gh}/google/osv-scanner/releases/download/v2.8.0/osv-scanner_linux_amd64|8ef2f8645e489d8801cfa658c6e7baca2a51e8972170a09e80bedd4ccb768494"
+	"osv-scanner|2.8.1|bin|${gh}/google/osv-scanner/releases/download/v2.8.1/osv-scanner_linux_amd64|57f5f728d1d2e5fe74c38e9e900d3ce707316b206360cfc3a798eb997d183b1f"
 	"ktlint|1.8.0|bin|${gh}/ktlint/ktlint/releases/download/1.8.0/ktlint|a3fd620207d5c40da6ca789b95e7f823c54e854b7fade7f613e91096a3706d75"
 	"detekt|1.23.8|jar|${maven}/io/gitlab/arturbosch/detekt/detekt-cli/1.23.8/detekt-cli-1.23.8-all.jar|3afe89a11120303c73c9bdda3d8fe558dd9070a6937d27819ddc04b275381245"
 )

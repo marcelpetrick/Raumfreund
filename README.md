@@ -10,8 +10,8 @@ Copyright (C) 2026 Marcel Petrick <mail@marcelpetrick.it>
 [![Latest debug APK](https://img.shields.io/github/v/release/marcelpetrick/Raumfreund?label=debug%20APK&color=brightgreen)](https://github.com/marcelpetrick/Raumfreund/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/marcelpetrick/Raumfreund/total?label=downloads)](https://github.com/marcelpetrick/Raumfreund/releases)
 [![License: GPL-3.0-only](https://img.shields.io/badge/license-GPL--3.0--only-blue.svg)](LICENSE)
-[![Flutter 3.50.3](https://img.shields.io/badge/Flutter-3.50.3-02569B.svg)](https://docs.flutter.dev/install/archive)
-[![Dart 3.14.3](https://img.shields.io/badge/Dart-3.14.3-0175C2.svg)](https://dart.dev/)
+[![Flutter 3.50.4](https://img.shields.io/badge/Flutter-3.50.4-02569B.svg)](https://docs.flutter.dev/install/archive)
+[![Dart 3.14.4](https://img.shields.io/badge/Dart-3.14.4-0175C2.svg)](https://dart.dev/)
 [![Android 7+](https://img.shields.io/badge/Android-7.0%2B-3DDC84.svg)](docs/toolchain.md)
 [![Line coverage gate: 99%](https://img.shields.io/badge/line%20coverage-%E2%89%A5%2099%25-brightgreen.svg)](docs/testing.md#coverage)
 [![Branch coverage gate: 99%](https://img.shields.io/badge/branch%20coverage-%E2%89%A5%2099%25-brightgreen.svg)](docs/testing.md#coverage)
@@ -196,7 +196,7 @@ immediately and is not part of Speichern/Abbrechen.
 
 ## Build and test
 
-The repository pins Flutter `3.50.3` and its bundled Dart `3.14.3`. On supported
+The repository pins Flutter `3.50.4` and its bundled Dart `3.14.4`. On supported
 Linux x86-64 development hosts, the single quality gate is:
 
 ```sh

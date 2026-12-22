@@ -6,7 +6,7 @@
 #
 # Stages:
 #   toolchain  pinned JDK 21, Android SDK (cmdline-tools 24.0, platforms 35
-#              and 36, build-tools 36.0.0, platform-tools 37.0.3, NDK 28.2,
+#              and 36, build-tools 36.0.0, platform-tools 37.0.4, NDK 28.2,
 #              CMake 3.22.1) and Flutter (.flutter-version)
 #   build      runs the Dart quality gates (format, analyze, tests, coverage)
 #              and builds the release APK via tool/build_apk.sh
@@ -18,12 +18,12 @@
 # "keystore" (see docs/releasing.md); without it the APK is debug-signed and
 # named *-debugsigned.apk.
 
-FROM eclipse-temurin:21-jdk-noble@sha256:43151467884a80872f6b3683c08969a8d07188ce3d0c357da52bb7e931c350c1 AS toolchain
+FROM eclipse-temurin:21-jdk-noble@sha256:94b1944cddd1829ecf6adec6f7b0dd9eb8727320d91309cf053ee9429baf5630 AS toolchain
 
 ARG ANDROID_CMDLINE_TOOLS_BUILD=17093898
 ARG ANDROID_CMDLINE_TOOLS_SHA256=c71a5ad028f8cd0ed744b0876beb0007f93d082a7ba3e215685bb2b6420da9d3
-ARG ANDROID_PLATFORM_TOOLS_VERSION=37.0.3
-ARG ANDROID_PLATFORM_TOOLS_SHA256=214548146cadb2ca3508143d8a1d4be4c59de5bb837253e3ede89ed74cf450d1
+ARG ANDROID_PLATFORM_TOOLS_VERSION=37.0.4
+ARG ANDROID_PLATFORM_TOOLS_SHA256=dc3b78d8707b2163a510bc6a4715315e7735df71282d5112544fceeb96ad9ec8
 ENV ANDROID_HOME=/opt/android-sdk \
     ANDROID_SDK_ROOT=/opt/android-sdk \
     PUB_CACHE=/opt/pub-cache \

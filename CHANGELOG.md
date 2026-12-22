@@ -151,3 +151,4 @@ these lines (see docs/releasing.md).
 * v0.13.22 corrects the security contact, outdated issue states and the list of known build warnings in the documents
 * v0.13.23 adds a complete security policy with a private way to report vulnerabilities
 * v0.13.24 updates the README: live release and download badges, privacy and language badges, Rudi in the introduction and missing document links
+* v0.13.25 updates the pinned toolchain: Flutter 3.50.4 with Dart 3.14.4, OSV-Scanner 2.8.1, and in the Docker image platform-tools 37.0.4 and the current JDK base image
