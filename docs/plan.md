@@ -28,6 +28,7 @@ reset, the shop filter or the recorder.
 | After a slow sound preparation the microphone listened while the phone still vibrated | fixed in 0.13.14 |
 | CI skipped waiting runs of quick pushes, scanned only the newest commit for secrets, and left Dart code below `tool/` unchecked | fixed in 0.13.15 |
 | The production release workflow silently left out the promised license inventory (medium) | fixed in 0.13.16; no production release exists yet |
+| Chinese hint for too few readings said something else than the other languages | fixed in 0.13.17 |
 
 ## Active: maintenance continuation and open work (2026-12-21)
 

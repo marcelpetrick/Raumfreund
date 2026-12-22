@@ -137,7 +137,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get alarmOutputFailed => '无法播放提示音。测量会继续进行。';
 
   @override
-  String get signalThin => '测量受到干扰——测量值太少。手机可能在限制麦克风。';
+  String get signalThin => '测量结果不可靠——测量值太少。手机可能在限制麦克风。';
 
   @override
   String get kittyIdle => 'Mia 舒舒服服地坐着等待';

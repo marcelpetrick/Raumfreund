@@ -143,3 +143,4 @@ these lines (see docs/releasing.md).
 * v0.13.14 ends the alarm vibration before the microphone listens again, also when the sound takes long to prepare
 * v0.13.15 checks the Dart tools, the whole Git history for secrets and every push to main
 * v0.13.16 puts the license inventory into every production release
+* v0.13.17 corrects the Chinese hint for too few measurements

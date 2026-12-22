@@ -41,7 +41,7 @@
   "timelineSummary": "图表中的点是 10 秒平均值：最高 {max} dB，平均 {average} dB，{greenPercent}% 的点在绿色区域",
   "timelineEmpty": "还没有测量值",
   "alarmOutputFailed": "无法播放提示音。测量会继续进行。",
-  "signalThin": "测量受到干扰——测量值太少。手机可能在限制麦克风。",
+  "signalThin": "测量结果不可靠——测量值太少。手机可能在限制麦克风。",
   "kittyIdle": "Mia 舒舒服服地坐着等待",
   "kittyHappy": "Mia 很开心，正在呼噜呼噜",
   "kittyUneasy": "Mia 有点不安，她觉得太吵了",
