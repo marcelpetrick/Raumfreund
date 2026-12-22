@@ -7,21 +7,24 @@ Copyright (C) 2026 Marcel Petrick <mail@marcelpetrick.it>
 
 [![CI](https://github.com/marcelpetrick/Raumfreund/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/marcelpetrick/Raumfreund/actions/workflows/ci.yml)
 [![Docker](https://github.com/marcelpetrick/Raumfreund/actions/workflows/docker.yml/badge.svg?branch=main)](https://github.com/marcelpetrick/Raumfreund/actions/workflows/docker.yml)
-[![Latest debug APK](https://img.shields.io/badge/debug%20APK-latest-brightgreen.svg)](https://github.com/marcelpetrick/Raumfreund/releases/latest)
+[![Latest debug APK](https://img.shields.io/github/v/release/marcelpetrick/Raumfreund?label=debug%20APK&color=brightgreen)](https://github.com/marcelpetrick/Raumfreund/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/marcelpetrick/Raumfreund/total?label=downloads)](https://github.com/marcelpetrick/Raumfreund/releases)
 [![License: GPL-3.0-only](https://img.shields.io/badge/license-GPL--3.0--only-blue.svg)](LICENSE)
 [![Flutter 3.50.3](https://img.shields.io/badge/Flutter-3.50.3-02569B.svg)](https://docs.flutter.dev/install/archive)
 [![Dart 3.14.3](https://img.shields.io/badge/Dart-3.14.3-0175C2.svg)](https://dart.dev/)
 [![Android 7+](https://img.shields.io/badge/Android-7.0%2B-3DDC84.svg)](docs/toolchain.md)
 [![Line coverage gate: 99%](https://img.shields.io/badge/line%20coverage-%E2%89%A5%2099%25-brightgreen.svg)](docs/testing.md#coverage)
 [![Branch coverage gate: 99%](https://img.shields.io/badge/branch%20coverage-%E2%89%A5%2099%25-brightgreen.svg)](docs/testing.md#coverage)
+[![Privacy: no Internet permission](https://img.shields.io/badge/privacy-no%20Internet%20permission-brightgreen.svg)](docs/privacy.md)
+[![Languages: German, English, Croatian, Chinese](https://img.shields.io/badge/languages-de%20%7C%20en%20%7C%20hr%20%7C%20zh-blue.svg)](docs/adr/0006-ui-languages.md)
 [![Status: release candidate](https://img.shields.io/badge/status-release%20candidate-blue.svg)](docs/plan.md)
 
 Raumfreund is a child-friendly Android noise traffic light for shared rooms.
 It estimates the current sound level locally, shows an accessible green,
-yellow or red state, and uses Mia the cat and unlockable Flocke the husky to
-encourage a quieter room. It is an offline Flutter app for Android phones and
-tablets: no account, advertising,
-tracking, audio archive or upload.
+yellow or red state, and uses Mia the cat, unlockable Flocke the husky and, in
+December, Rudi the reindeer to encourage a quieter room. It is an offline
+Flutter app for Android phones and tablets: no account, advertising, tracking,
+audio archive or upload.
 
 **Author:** Marcel Petrick <mail@marcelpetrick.it>
 
@@ -233,10 +236,14 @@ evidence; the presence of this script is not proof of a green result.
 - [`docs/testing.md`](docs/testing.md) — automated tests, coverage and device checklist
 - [`docs/building.md`](docs/building.md) — local and Docker builds
 - [`docs/releasing.md`](docs/releasing.md) — signing, tags, artifacts and rollback
+- [`docs/toolchain.md`](docs/toolchain.md) — pinned versions and why they were chosen
+- [`docs/platform-channels.md`](docs/platform-channels.md) — protocol between the
+  Dart code and the Kotlin host
 - [`docs/play-store.md`](docs/play-store.md) — late-stage Play readiness
 - [`docs/third-party-licenses.md`](docs/third-party-licenses.md) — inventory of
   third-party dependencies and their licenses
 - [`docs/adr/`](docs/adr/) — accepted architecture decisions
+- [`CHANGELOG.md`](CHANGELOG.md) — one line per version
 
 Contributor workflow and security reporting are documented in
 [`CONTRIBUTING.md`](.github/CONTRIBUTING.md) and [`SECURITY.md`](.github/SECURITY.md).

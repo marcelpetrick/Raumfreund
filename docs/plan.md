@@ -25,6 +25,8 @@ postponed.
 | Check all Markdown files: lint, links, anchors, named files, issue states, versions | Coordinator | done in 0.13.22: stale issue states in this plan, a security contact that did not work, the diagnostics entry in the deferrals |
 | Full gate, push, CI, debug release | Coordinator | done: gate with 958 tests, CI and Docker green on `cca63aa`, published as `debug-v0.13.22-build146` |
 | Owner request: private vulnerability reporting and a complete security policy | Coordinator | done in 0.13.23; the GitHub form was switched on on 2026-12-22 |
+| Owner request: public debug release of 0.13.23 | Coordinator | done: `debug-v0.13.23-build147` on `7a014d5`, CI and Docker green |
+| Owner request: review the README and its badges, refresh the GitHub description and topics, then another debug release | Coordinator | README done in 0.13.24; description, topics, remote checks and release follow the push |
 
 ## Completed: third review of code and documents (2026-12-22)
 
