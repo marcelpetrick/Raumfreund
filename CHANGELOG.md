@@ -136,3 +136,4 @@ these lines (see docs/releasing.md).
 * v0.13.7 brings all documents in line with the current behaviour, versions and coverage gates
 * v0.13.8 waits for the whole vibration when the alarm sound fails, and tightens the host code tests
 * v0.13.9 asks before leaving Settings with unsaved changes; the back arrow used to drop them silently
+* v0.13.10 keeps every dialog and the About headings readable at doubled text size on small phones

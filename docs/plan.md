@@ -21,6 +21,7 @@ reset, the shop filter or the recorder.
 | Finding | Status |
 | --- | --- |
 | Going back from Settings dropped edits silently, for example a lowered red limit; a likely cause of #21 | fixed in 0.13.9: a question offers to save or discard; #21 stays open until the owner confirms |
+| At doubled text size on a small phone the reset warning, a purchase button and the About headings were cut off | fixed in 0.13.9 and 0.13.10, tested in all four languages |
 
 ## Active: maintenance continuation and open work (2026-12-21)
 

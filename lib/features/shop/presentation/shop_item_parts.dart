@@ -87,6 +87,7 @@ Future<bool> confirmPurchase(
   final confirmed = await showDialog<bool>(
     context: context,
     builder: (context) => AlertDialog(
+      scrollable: true,
       title: Text(l10n.shopConfirmTitle(name, l10n.shopPrice(price))),
       actions: [
         TextButton(

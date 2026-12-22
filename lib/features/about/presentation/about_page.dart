@@ -92,7 +92,13 @@ class AboutPage extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(children: [Icon(icon), const SizedBox(width: 10), Text(title)]),
+        Row(
+          children: [
+            Icon(icon),
+            const SizedBox(width: 10),
+            Expanded(child: Text(title)),
+          ],
+        ),
         const SizedBox(height: 10),
         Text(body),
       ],
