@@ -76,7 +76,10 @@ LevelHistory _lessonHistory() {
     final busy = math.exp(-math.pow(minute - 4.5, 2) / 1.2) * 22;
     final shout = math.exp(-math.pow(minute - 7.2, 2) / 0.05) * 38;
     final level = 44 + busy + shout + _wobble(second.toDouble());
-    history.add(timestamp: Duration(seconds: second), levelDb: level);
+    history.add(
+      timestamp: Duration(seconds: second),
+      levelDb: level,
+    );
   }
   return history;
 }

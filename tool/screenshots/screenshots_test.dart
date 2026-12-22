@@ -10,10 +10,10 @@ import 'dart:io';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:raumfreund/app/theme/app_theme.dart';
 import 'package:raumfreund/features/monitor/domain/level_history_point.dart';
 import 'package:raumfreund/features/monitor/domain/thresholds.dart';
@@ -21,7 +21,6 @@ import 'package:raumfreund/features/monitor/domain/zone.dart';
 import 'package:raumfreund/features/monitor/presentation/monitor_page.dart';
 import 'package:raumfreund/features/monitor/presentation/monitor_view_data.dart';
 import 'package:raumfreund/features/settings/application/language_controller.dart';
-import 'package:raumfreund/features/settings/domain/app_language.dart';
 import 'package:raumfreund/features/settings/domain/app_settings.dart';
 import 'package:raumfreund/features/settings/presentation/settings_page.dart';
 import 'package:raumfreund/features/shop/application/shop_controller.dart';
@@ -57,7 +56,7 @@ const String _cjkFamily = 'NotoSansCJK';
 
 final _boundary = GlobalKey();
 
-/// One screenshot: the page shown (optionally after [before]), its
+/// One screenshot: the page shown (optionally after `before`), its
 /// language and how long to animate first.
 typedef _Shot = ({
   String name,
@@ -346,9 +345,7 @@ Widget _monitor(MonitorViewData data) => MonitorPage(
 Widget _settings() => SettingsPage(
   initialSettings: AppSettings.defaults,
   onSave: (_) async => true,
-  languageController: LanguageController(
-    InMemoryLanguageRepository(AppLanguage.german),
-  ),
+  languageController: LanguageController(InMemoryLanguageRepository()),
 );
 
 Future<ui.Image> _render(WidgetTester tester, _Shot shot) async {

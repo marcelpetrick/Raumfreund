@@ -141,3 +141,4 @@ these lines (see docs/releasing.md).
 * v0.13.12 uses one name for Mia in all Chinese texts
 * v0.13.13 tags exactly the commit a debug release was built from and stops when the checkout changes during the build
 * v0.13.14 ends the alarm vibration before the microphone listens again, also when the sound takes long to prepare
+* v0.13.15 checks the Dart tools, the whole Git history for secrets and every push to main

@@ -167,7 +167,7 @@ step_native() {
 }
 
 step_format() {
-	local dart_bin dirs=(lib test)
+	local dart_bin dirs=(lib test tool)
 	dart_bin="$("${FLUTTER}" --ensure)/bin/dart"
 	[[ -d integration_test ]] && dirs+=(integration_test)
 	run_logged format "${dart_bin}" format --output=none --set-exit-if-changed \
@@ -178,7 +178,10 @@ step_analyze() {
 	# The git-ignored coverage import test lists every library below lib/;
 	# regenerate it first so a stale copy cannot reference removed files.
 	"${ROOT_DIR}/tool/generate_coverage_imports.sh" &&
-		run_logged analyze "${FLUTTER}" analyze --fatal-infos --fatal-warnings
+		run_logged analyze "${FLUTTER}" analyze --fatal-infos --fatal-warnings &&
+		# Excluded from the run above together with the rest of tool/.
+		run_logged analyze "$("${FLUTTER}" --ensure)/bin/dart" analyze --fatal-infos \
+			tool/demo tool/screenshots
 }
 
 step_shell() {
@@ -195,6 +198,7 @@ step_tooltests() {
 	done
 	# A failed run must not leave an older report for the gate to accept.
 	rm -f "${COVERAGE_DIR}/function_length_dart.lcov"
+	(cd "${CHECKER_DIR}" && run_logged tooltests "$("${FLUTTER}" --ensure)/bin/dart" analyze --fatal-infos .) || status=1
 	(cd "${CHECKER_DIR}" && run_logged tooltests "$("${FLUTTER}" --ensure)/bin/dart" test \
 		--coverage-path="${COVERAGE_DIR}/function_length_dart.lcov" --branch-coverage) || status=1
 	run_logged tooltests "${ROOT_DIR}/tool/coverage_gate.sh" --include '/tool/function_length/dart/lib/' \

@@ -19,8 +19,9 @@ analyzer:
     - build/**
     - android/**
     - .toolchain/**
-    # Separate Dart package with its own analysis_options.yaml, analyzed and
-    # tested by the pipeline's tooltests step.
+    # The function-length checker is a package of its own: the pipeline's
+    # tooltests step analyzes and tests it. The analyze step checks tool/demo
+    # and tool/screenshots by name.
     - tool/**
     - lib/l10n/generated/**
 

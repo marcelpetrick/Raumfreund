@@ -26,6 +26,7 @@ reset, the shop filter or the recorder.
 | Chinese texts used two names for Mia | fixed in 0.13.12 |
 | `release_debug.sh` tagged whatever was checked out after the build, not what was built (medium) | fixed in 0.13.13; no published release was affected |
 | After a slow sound preparation the microphone listened while the phone still vibrated | fixed in 0.13.14 |
+| CI skipped waiting runs of quick pushes, scanned only the newest commit for secrets, and left Dart code below `tool/` unchecked | fixed in 0.13.15 |
 
 ## Active: maintenance continuation and open work (2026-12-21)
 

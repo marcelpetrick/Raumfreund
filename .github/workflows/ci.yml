@@ -15,8 +15,10 @@ on:
 permissions:
   contents: read
 
+# A group keeps only one waiting run, so pushes to main get a group of their
+# own: none is skipped. A pull request only needs its newest commit.
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.ref }}-${{ github.event_name == 'pull_request' && 'pr' || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
@@ -26,6 +28,8 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # the secrets step scans the whole history
       - uses: ./.github/actions/setup
       - name: Static checks
         run: >-

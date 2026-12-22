@@ -16,6 +16,9 @@ on:
 permissions:
   contents: read
 
+# One image build at a time per ref, so an older commit never overwrites
+# "latest". Of several quick pushes only the newest waiting one is built;
+# the CI workflow checks every commit.
 concurrency:
   group: docker-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
