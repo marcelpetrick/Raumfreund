@@ -10,7 +10,22 @@ is [`vision.md`](vision.md); the binding workflow is
 [`AGENTS.md`](../AGENTS.md). Every package lands as an atomic Conventional Commit,
 versioned with `tool/bump_version.sh`, after a green `./localPipeline.sh`.
 
-## Active: third review of code and documents (2026-12-22)
+## Active: Docker SDK pinning, documents, release (2026-12-22)
+
+Owner decisions of 2026-12-22: pin the Android SDK in the Docker image, remove
+the old stash and the leftover Dependabot branch, check and fix all documents,
+publish a debug release. The production signing key comes later, mutation
+testing not now; the answers on #21 and on the alarm on a real phone are
+postponed.
+
+| Work | Owner | Status |
+| --- | --- | --- |
+| Pin the SDK packages of the Docker image and forbid Gradle to download others (review finding 10) | Coordinator | done in 0.13.21; image built and checked locally, and a build without platform 35 fails as intended |
+| Old stash and merged branches | Coordinator | removed; the stash's teardown fix had already landed as `77c335d` |
+| Check all Markdown files: lint, links, anchors, named files, issue states, versions | Coordinator | in progress |
+| Full gate, push, CI, debug release | Coordinator | next |
+
+## Completed: third review of code and documents (2026-12-22)
 
 Owner instruction: another round of reviews, fix the findings, then review and
 fix the documents, then publish a new debug release. Two reviews in a fresh
@@ -194,7 +209,7 @@ does not limit the review. Do not invent findings to fill the list.
 | UI, settings, shop and persistence | UI reviewer | reviewed; settings protection independently reviewed and locally gated (715 tests, 99.75% coverage) |
 | Tooling, CI, documentation, architecture and integration | Coordinator and reviewers | reviewed; Docker notice implemented and reviewed, documentation corrected |
 | Verify, rank and document findings | Coordinator | twenty ranked findings plus two additional documentation corrections in `docs/reviews/2026-11-07-current-state.md` |
-| Fix confirmed findings, test, independently review critical logic | Coordinator and reviewers | done except finding 10 (Android SDK packages in the Docker image are not pinned), still open in the [review](reviews/2026-11-07-current-state.md) |
+| Fix confirmed findings, test, independently review critical logic | Coordinator and reviewers | done; the last one, finding 10 (Android SDK packages in the Docker image), in 0.13.21, see the [review](reviews/2026-11-07-current-state.md) |
 | Full gate, atomic versioned commits, push and verify CI | Coordinator | done, last fixes in 0.13.1 |
 | Physical device behaviour and production acceptance | Owner | open |
 
@@ -276,7 +291,8 @@ available. Real-device checks remain open and no production signing is implied.
 Verdict: correct the confirmed detached-during-permission race and verify the
 Flocke selection flow end to end. The owner requested a review of the current
 code, focused on the new Flocke work, fixes for confirmed issues, updates to
-this plan and AGENTS.md, and a public debug release. Issue #17 remains open.
+this plan and AGENTS.md, and a public debug release. Issue #17 stayed open
+until 2026-11-08.
 The owner also asked to verify quick-star mode for testing Flocke on a phone.
 
 At that review, the `0.10.0+101` debug release was `debug-v0.10.0-build101` at
@@ -336,7 +352,7 @@ Decisions and assumptions:
   four languages. Reduced motion and large text must remain usable.
 - D5: This request authorizes implementation on `main` and a debug release,
   not a Play release; keep issues #9 and #17 open unless the owner explicitly
-  requests closure.
+  requests closure (both were closed on 2026-11-08).
 
 | Package | Owner | Status |
 | --- | --- | --- |
@@ -382,9 +398,9 @@ requested this release. It is not a production or Google Play release.
 - The public debug release `debug-v0.9.1-build94` predates the settings fix.
   Its minified APK has broken preferences JNI descriptors. The updated plugin
   and release-DEX gate are in `abea6bd`; 666 tests and 99.97% coverage passed.
-- PRs #15 and #16 were merged, issue #8 closed, and parent issue #9 remains
-  open. Child [#17](https://github.com/marcelpetrick/Raumfreund/issues/17)
-  contains the husky concepts, is assigned to the owner and remains open.
+- PRs #15 and #16 were merged, issue #8 closed, and parent issue #9 stayed
+  open until 2026-11-08. Child [#17](https://github.com/marcelpetrick/Raumfreund/issues/17)
+  contains the husky concepts, was assigned to the owner and closed the same day.
 - Docker login v4.8.0 is in `7e1a792`, with green GitHub checks; superseded
   Dependabot PR #13 is closed. GitHub issues and PRs are assigned to the owner;
   GitHub cannot request an author as reviewer of their own PR.
@@ -717,7 +733,7 @@ revert the change if a regression cannot be resolved.
 Verdict: make earned stars grow Mia's level, independent of spending, and
 unlock a playful dance in the shop. Keep the existing cat, offline wallet and
 quiet-star rules; no second pet or consumable economy is needed for this first
-increment. PR #16 was merged after PR #15; issue #9 remains open for ideas.
+increment. PR #16 was merged after PR #15; issue #9 was closed on 2026-11-08.
 
 - D1: Persist lifetime earned stars with the wallet, independent of spending.
   Migrate existing wallets from the balance plus owned item prices; items were

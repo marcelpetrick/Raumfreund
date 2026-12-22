@@ -20,7 +20,7 @@ proposals come from [`dependabot.yml`](../.github/dependabot.yml)).
 | targetSdk | 36 (Android 16) | Flutter default | meets Play requirement "new apps and updates must target API 36 from 2026-08-31" ([target-sdk](https://developer.android.com/google/play/requirements/target-sdk)) |
 | minSdk | 24 (Android 7.0) | Flutter default | Flutter 3.50.3 minimum supported Android version |
 | NDK | 28.2.13676358 | Flutter default | Flutter 3.50.3 `FlutterExtension.kt` |
-| CMake (Android SDK) | 3.22.1 | `docker/Dockerfile` | pinned CMake for the JNI build, used for the native `libdartjni.so` of the `jni` package (via `shared_preferences_android` 2.5); Gradle installs it on demand where it is missing |
+| CMake (Android SDK) | 3.22.1 | `docker/Dockerfile` | pinned CMake for the JNI build, used for the native `libdartjni.so` of the `jni` package (via `shared_preferences_android` 2.5); outside the image, Gradle installs it on demand where it is missing |
 | ABIs | arm64-v8a, armeabi-v7a, x86_64 | Flutter release defaults | Flutter Android release builds |
 
 AGP, Kotlin and Gradle follow the release lines of the template that
@@ -46,9 +46,15 @@ build-tools 36.0.0 instead of whichever SDK directory sorts newest.
 The Docker base images and downloaded Android command-line-tools are fixed by
 digests/checksums. Ubuntu packages installed inside the already digest-pinned
 base remain repository-resolved security packages; pinning their versions would
-block patched rebuilds. Gradle currently installs platform-tools and Android
-Platform 35 on demand during the image build. These SDK components are not yet
-fully pinned; this reproducibility gap is tracked in the current-state review.
+block patched rebuilds.
+
+The image contains every Android SDK package the build needs, in fixed
+versions: platforms 35 (for the `jni` package) and 36, each at revision 2,
+build-tools 36.0.0, platform-tools 37.0.3 (from its versioned archive with a
+checksum), the NDK and CMake. `android.builder.sdkDownload=false` keeps Gradle
+from adding packages in whatever version is current, so a missing package
+fails the image build. A new platform revision fails it too: check it, then
+change the expected revision in `docker/Dockerfile`.
 
 ## Why a project-local Flutter SDK
 

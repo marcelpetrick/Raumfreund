@@ -80,7 +80,8 @@ baseline; the list is not padded to twenty. Device-only behaviour remains open.
    platform-tools and Android Platform 35 during the build, although the
    toolchain page claims platform-tools is not installed. Pin or otherwise
    control the required components and correct the documentation.
-   **Status: documented accurately; SDK pinning remains open.**
+   **Status: fixed in 0.13.21: all SDK packages are installed in fixed
+   versions and Gradle may no longer download any.**
 11. **MEDIUM · Code · Threshold slider semantics lack context** —
    `lib/features/settings/presentation/settings_page.dart:528`. A semantics
    probe found the yellow slider exposes `129 dB` and `99%` without identifying

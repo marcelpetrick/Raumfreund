@@ -5,9 +5,9 @@
 # Raumfreund – reproducible Android build and APK download server.
 #
 # Stages:
-#   toolchain  pinned JDK 21, Android SDK (cmdline-tools 24.0, platform 36,
-#              build-tools 36.0.0, NDK 28.2, CMake 3.22.1) and Flutter
-#              (.flutter-version)
+#   toolchain  pinned JDK 21, Android SDK (cmdline-tools 24.0, platforms 35
+#              and 36, build-tools 36.0.0, platform-tools 37.0.3, NDK 28.2,
+#              CMake 3.22.1) and Flutter (.flutter-version)
 #   build      runs the Dart quality gates (format, analyze, tests, coverage)
 #              and builds the release APK via tool/build_apk.sh
 #   runtime    unprivileged nginx serving a download page + APK on port 8080
@@ -22,6 +22,8 @@ FROM eclipse-temurin:21-jdk-noble@sha256:43151467884a80872f6b3683c08969a8d07188c
 
 ARG ANDROID_CMDLINE_TOOLS_BUILD=17093898
 ARG ANDROID_CMDLINE_TOOLS_SHA256=c71a5ad028f8cd0ed744b0876beb0007f93d082a7ba3e215685bb2b6420da9d3
+ARG ANDROID_PLATFORM_TOOLS_VERSION=37.0.3
+ARG ANDROID_PLATFORM_TOOLS_SHA256=214548146cadb2ca3508143d8a1d4be4c59de5bb837253e3ede89ed74cf450d1
 ENV ANDROID_HOME=/opt/android-sdk \
     ANDROID_SDK_ROOT=/opt/android-sdk \
     PUB_CACHE=/opt/pub-cache \
@@ -47,6 +49,23 @@ RUN curl -sSfL -o /tmp/tools.zip \
 # The jni package (used by shared_preferences_android) builds libdartjni.so
 # with CMake 3.22.1. Install it here to avoid downloading it during the build.
 RUN sdkmanager --install "cmake;3.22.1" >/dev/null
+
+# The same package compiles against Android platform 35. sdkmanager only knows
+# the newest revision of a platform, so a new one stops the build here until it
+# is accepted on purpose. platform-tools has no version in its package name and
+# is therefore taken from its versioned archive.
+RUN sdkmanager --install "platforms;android-35" >/dev/null \
+    && grep -qx 'Pkg.Revision=2' "${ANDROID_HOME}/platforms/android-35/source.properties" \
+    && grep -qx 'Pkg.Revision=2' "${ANDROID_HOME}/platforms/android-36/source.properties" \
+    && curl -sSfL -o /tmp/platform-tools.zip \
+        "https://dl.google.com/android/repository/platform-tools_r${ANDROID_PLATFORM_TOOLS_VERSION}-linux.zip" \
+    && echo "${ANDROID_PLATFORM_TOOLS_SHA256}  /tmp/platform-tools.zip" | sha256sum --check \
+    && unzip -q /tmp/platform-tools.zip -d "${ANDROID_HOME}" \
+    && rm /tmp/platform-tools.zip
+
+# Gradle must not add SDK packages in whatever version is current: a missing
+# package fails the build instead.
+ENV GRADLE_OPTS="-Dorg.gradle.project.android.builder.sdkDownload=false"
 
 WORKDIR /src
 COPY .flutter-version .flutter-sha256 ./

@@ -147,3 +147,4 @@ these lines (see docs/releasing.md).
 * v0.13.18 lets the demo recording put the hat on again after the button was renamed
 * v0.13.19 lets screen readers announce a new star or level once instead of with every progress step
 * v0.13.20 corrects 16 places where the documents and the code disagreed
+* v0.13.21 installs every Android SDK package of the Docker image in a fixed version and stops Gradle from downloading others
