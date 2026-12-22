@@ -420,6 +420,16 @@ class AppLocalizationsHr extends AppLocalizations {
   String get settingsCancel => 'Odustani';
 
   @override
+  String get settingsUnsavedTitle => 'Spremiti promjene?';
+
+  @override
+  String get settingsUnsavedBody =>
+      'Postavke su promijenjene, ali još nisu spremljene.';
+
+  @override
+  String get settingsUnsavedDiscard => 'Odbaci';
+
+  @override
   String get settingsDefaults => 'Zadane vrijednosti';
 
   @override

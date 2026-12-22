@@ -403,6 +403,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsCancel => 'Cancel';
 
   @override
+  String get settingsUnsavedTitle => 'Save changes?';
+
+  @override
+  String get settingsUnsavedBody =>
+      'You changed settings but have not saved them yet.';
+
+  @override
+  String get settingsUnsavedDiscard => 'Discard';
+
+  @override
   String get settingsDefaults => 'Restore defaults';
 
   @override

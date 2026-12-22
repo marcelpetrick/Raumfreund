@@ -382,6 +382,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsCancel => '取消';
 
   @override
+  String get settingsUnsavedTitle => '保存更改？';
+
+  @override
+  String get settingsUnsavedBody => '你更改了设置，但还没有保存。';
+
+  @override
+  String get settingsUnsavedDiscard => '放弃';
+
+  @override
   String get settingsDefaults => '默认值';
 
   @override

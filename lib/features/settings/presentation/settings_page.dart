@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Copyright (C) 2026 Marcel Petrick <mail@marcelpetrick.it>
 
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/theme/app_colors.dart';
@@ -70,7 +72,10 @@ class SettingsPage extends StatefulWidget {
 }
 
 class _SettingsPageState extends State<SettingsPage> {
-  late AppSettings _draft = widget.initialSettings;
+  /// What is stored; the draft differs from it while edits are unsaved.
+  late AppSettings _stored = widget.initialSettings;
+  late AppSettings _draft = _stored;
+  final GlobalKey _saveErrorKey = GlobalKey();
   bool _defaultsApplied = false;
   bool _isSaving = false;
   bool _saveFailed = false;
@@ -81,7 +86,10 @@ class _SettingsPageState extends State<SettingsPage> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return PopScope(
-      canPop: !_isSaving && !_retrying,
+      canPop: !_isSaving && !_retrying && _draft == _stored,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && !_isSaving && !_retrying) unawaited(_askToSave());
+      },
       child: NightSkyBackground(
         child: Scaffold(
           appBar: AppBar(title: Text(l10n.settingsTitle)),
@@ -164,6 +172,7 @@ class _SettingsPageState extends State<SettingsPage> {
     setState(() {
       _retrying = false;
       if (settings != null) {
+        _stored = settings;
         _draft = settings;
         _loadFailed = false;
       }
@@ -285,6 +294,7 @@ class _SettingsPageState extends State<SettingsPage> {
   );
 
   Widget _saveError(AppLocalizations l10n) => Semantics(
+    key: _saveErrorKey,
     liveRegion: true,
     child: Padding(
       padding: const EdgeInsets.only(bottom: 12),
@@ -355,6 +365,42 @@ class _SettingsPageState extends State<SettingsPage> {
       _draft = settings;
       _defaultsApplied = false;
       _saveFailed = false;
+    });
+  }
+
+  /// Leaving with the back arrow must not drop edits silently: the Save
+  /// button is below the fold on a phone. Cancel stays an explicit discard.
+  Future<void> _askToSave() async {
+    final l10n = AppLocalizations.of(context);
+    final save = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        scrollable: true,
+        title: Text(l10n.settingsUnsavedTitle),
+        content: Text(l10n.settingsUnsavedBody),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(l10n.settingsUnsavedDiscard),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(l10n.settingsSave),
+          ),
+        ],
+      ),
+    );
+    // Null: dismissed, so the user goes on editing.
+    if (!mounted || save == null) return;
+    if (!save) {
+      Navigator.pop(context);
+      return;
+    }
+    await _save();
+    // The question was answered at the top of the page; show why it stays.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final error = _saveErrorKey.currentContext;
+      if (error != null) unawaited(Scrollable.ensureVisible(error));
     });
   }
 
@@ -507,6 +553,7 @@ class _StarResetSection extends StatelessWidget {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
+        scrollable: true,
         title: Text(l10n.settingsResetConfirmTitle),
         content: Text(l10n.settingsResetConfirmBody),
         actions: [

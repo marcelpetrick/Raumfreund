@@ -729,6 +729,24 @@ abstract class AppLocalizations {
   /// **'Abbrechen'**
   String get settingsCancel;
 
+  /// Asked when leaving Settings with unsaved changes.
+  ///
+  /// In de, this message translates to:
+  /// **'Änderungen speichern?'**
+  String get settingsUnsavedTitle;
+
+  /// Explains the question about unsaved changes.
+  ///
+  /// In de, this message translates to:
+  /// **'Du hast Einstellungen geändert, aber noch nicht gespeichert.'**
+  String get settingsUnsavedBody;
+
+  /// Leaves Settings without saving the changes.
+  ///
+  /// In de, this message translates to:
+  /// **'Verwerfen'**
+  String get settingsUnsavedDiscard;
+
   /// Resets the draft to factory defaults.
   ///
   /// In de, this message translates to:

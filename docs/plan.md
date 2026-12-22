@@ -10,6 +10,18 @@ is [`vision.md`](vision.md); the binding workflow is
 [`AGENTS.md`](../AGENTS.md). Every package lands as an atomic Conventional Commit,
 versioned with `tool/bump_version.sh`, after a green `./localPipeline.sh`.
 
+## Active: third review of code and documents (2026-12-22)
+
+Owner instruction: another round of reviews, fix the findings, then review and
+fix the documents, then publish a new debug release. Two reviews in a fresh
+context read the whole current code at `d3ba467` (app; Android host, tooling
+and CI). No defect in the alarm countdown, the session lifecycle, the star
+reset, the shop filter or the recorder.
+
+| Finding | Status |
+| --- | --- |
+| Going back from Settings dropped edits silently, for example a lowered red limit; a likely cause of #21 | fixed in 0.13.9: a question offers to save or discard; #21 stays open until the owner confirms |
+
 ## Active: maintenance continuation and open work (2026-12-21)
 
 Owner instruction, final order of 2026-12-21: the winter edition comes

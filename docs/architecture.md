@@ -187,7 +187,8 @@ version, so it loads defaults like a corrupt star wallet and the next save
 replaces it; blocking would lock the settings for good.
 
 The Settings view edits a draft. Save validates and writes atomically; cancel
-does not mutate active or persisted settings. Threshold changes never affect a
+does not mutate active or persisted settings. Going back with an unsaved draft
+asks whether to save or discard it. Threshold changes never affect a
 running session because navigation stops measurement first. Settings schema 3
 adds the off-by-default quick-star test flag; version 2 data migrates with that
 flag disabled. Applying it changes the `QuietStars` interval for the next

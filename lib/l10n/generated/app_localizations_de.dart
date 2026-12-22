@@ -404,6 +404,16 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsCancel => 'Abbrechen';
 
   @override
+  String get settingsUnsavedTitle => 'Änderungen speichern?';
+
+  @override
+  String get settingsUnsavedBody =>
+      'Du hast Einstellungen geändert, aber noch nicht gespeichert.';
+
+  @override
+  String get settingsUnsavedDiscard => 'Verwerfen';
+
+  @override
   String get settingsDefaults => 'Standardwerte';
 
   @override

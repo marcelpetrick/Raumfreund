@@ -144,7 +144,8 @@ earned; its stars land in the star shop like any other. While it is on, the
 star line on the monitor says so. The view edits a working copy:
 **Speichern** validates and persists it, **Abbrechen** discards it, and
 **Standardwerte** restores the proposed defaults (German labels; the other
-languages use their own words).
+languages use their own words). Going back with unsaved changes asks whether
+to save or drop them.
 Measurement stays stopped while settings are open and after returning.
 The **language** at the top of Settings (Deutsch, English, Hrvatski,
 中文（简体）) is the exception to the working copy: it switches the whole app
