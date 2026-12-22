@@ -37,6 +37,6 @@ session states, idempotent cleanup and session ids against stale events.
 ## Consequences
 
 - Domain and application logic reach high coverage with fast unit tests.
-- Widgets receive plain view data and callbacks, which makes golden tests and
+- Widgets receive plain view data and callbacks, which makes widget and
   layout tests deterministic.
 - Adding a platform (out of scope for v1) would only need new adapters.

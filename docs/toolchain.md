@@ -1,8 +1,8 @@
 # Toolchain
 
 The pinned Flutter stable release was checked against the official release
-manifest on **2026-12-21**. Updates arrive as reviewed, green commits (see the
-weekly maintenance workflow).
+manifest on **2026-12-21**. Updates arrive as reviewed, green commits (weekly
+proposals come from [`dependabot.yml`](../.github/dependabot.yml)).
 
 ## Versions
 
@@ -30,6 +30,9 @@ Flutter. Bug-fix releases within the template's line are adopted once the full
 pipeline is green: Kotlin 2.4.21 is a patch release of the template's 2.4.20.
 Gradle follows the newest release of the major version the pinned AGP
 supports (9.x for AGP 9.3.3), again only after a green pipeline.
+For this reason the proposals for AGP 9.5.3 and Kotlin 2.5.0 (pull
+requests #25 and #26) wait for a stable Flutter release that uses these lines.
+AGP 9.5.3 also fails the Android lint of the `shared_preferences_android` plugin.
 
 The Kotlin Gradle plugin also adds `kotlin-stdlib` of its own version to the
 app, so a Kotlin update changes a shipped library. The privacy step therefore

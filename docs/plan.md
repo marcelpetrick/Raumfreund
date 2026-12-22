@@ -31,6 +31,7 @@ reset, the shop filter or the recorder.
 | Chinese hint for too few readings said something else than the other languages | fixed in 0.13.17 |
 | The demo recording tapped a button that was renamed | fixed in 0.13.18 |
 | Review of these fixes in a fresh context (`d3ba467` to `fc9fe53`): mergeable; screen readers could repeat the star message, and one alarm test missed the order of vibration and preparation | fixed in 0.13.19 |
+| All documents compared with the code in a fresh context: 2 medium and 14 low mismatches (golden tests claimed but absent, stale plan rows, missing relations in the C4 diagrams, tool tables, linter commands, wrapping) | fixed in 0.13.16, 0.13.17 and 0.13.20; all six diagrams render |
 
 ## Active: maintenance continuation and open work (2026-12-21)
 

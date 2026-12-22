@@ -25,7 +25,8 @@ require a clean tree and therefore never produce a dirty identity. Without
 That artifact can be installed directly for testing but is not a public
 production release.
 
-Run `docker build -f docker/Dockerfile -t raumfreund .` to create the nginx download image, or
-`tool/docker_check.sh` to build and exercise its health page, APK and checksum;
-it passes `HEAD`, marked `-dirty` on the host, as `GIT_COMMIT`.
-The Docker route is the portable choice on hosts without a local Android SDK.
+Run `docker build -f docker/Dockerfile -t raumfreund .` to create the nginx
+download image, or `tool/docker_check.sh` to build and exercise its health
+page, APK and checksum; it passes `HEAD`, marked `-dirty` on the host, as
+`GIT_COMMIT`. The Docker route is the portable choice on hosts without a local
+Android SDK.

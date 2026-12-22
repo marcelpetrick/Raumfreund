@@ -26,9 +26,9 @@ How it was determined (so it can be reproduced and re-checked):
   (`build/app/outputs/sdk-dependencies/release/`) and from the APK's
   `META-INF/*.version` files. Their licenses (Apache-2.0 for AndroidX, Kotlin,
   kotlinx.coroutines, kotlinx.serialization, Okio, JetBrains annotations,
-  Guava `listenablefuture`, ReLinker, JSpecify; BSD-3-Clause for the Flutter embedding) are the
-  publicly documented licenses of those artifacts and were **not** re-verified
-  from the POM/jar files in this pass.
+  Guava `listenablefuture`, ReLinker, JSpecify; BSD-3-Clause for the Flutter
+  embedding) are the publicly documented licenses of those artifacts and were
+  **not** re-verified from the POM/jar files in this pass.
 - The inventory must be regenerated whenever `pubspec.lock`, the Flutter pin
   or an Android dependency changes; the pipeline step `licenses` fails when
   the Dart tables or the Flutter version drift from the lockfile and pin, and
@@ -278,9 +278,9 @@ strictly ships.
 | Gradle (wrapper) | 9.9.4 | Apache-2.0 | `android/gradle/wrapper/gradle-wrapper.properties` |
 | Android Gradle Plugin | 9.3.3 | Apache-2.0 | `android/settings.gradle.kts` |
 | Kotlin Gradle plugin and compiler | 2.4.21 | Apache-2.0 | `android/settings.gradle.kts` |
-| JDK (Eclipse Temurin 21 in Docker; Java 17 bytecode target) | 21 | GPL-2.0-with-classpath-exception | `Dockerfile` |
-| Docker base image `eclipse-temurin:21-jdk-noble` (build stage) | digest-pinned | OS packages under their own licenses (Ubuntu 24.04 base, JDK GPL-2.0 with Classpath Exception) | `Dockerfile` |
-| Docker base image `nginxinc/nginx-unprivileged:1-alpine` (runtime stage that serves the APK download page, not part of the APK) | digest-pinned | BSD-2-Clause (nginx) plus Alpine packages | `Dockerfile` |
+| JDK (Eclipse Temurin 21 in Docker; Java 17 bytecode target) | 21 | GPL-2.0-with-classpath-exception | `docker/Dockerfile` |
+| Docker base image `eclipse-temurin:21-jdk-noble` (build stage) | digest-pinned | OS packages under their own licenses (Ubuntu 24.04 base, JDK GPL-2.0 with Classpath Exception) | `docker/Dockerfile` |
+| Docker base image `nginxinc/nginx-unprivileged:1-alpine` (runtime stage that serves the APK download page, not part of the APK) | digest-pinned | BSD-2-Clause (nginx) plus Alpine packages | `docker/Dockerfile` |
 | Lint, security and test tooling (ktlint, detekt, shellcheck, shfmt, markdownlint, yamllint, actionlint, gitleaks, osv-scanner, ruff, mypy, pytest) | see `tool/install_tools.sh`, `tool/requirements-dev.txt` | various OSS licenses | `tool/` |
 
 None of these are linked into or redistributed inside the APK. Their licenses

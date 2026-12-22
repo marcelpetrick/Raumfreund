@@ -61,11 +61,11 @@ sliding windows:
   contiguous yellow-or-red run (`ZoneDecision.loudSince`), and ends with
   confirmed green, a gap or a reset. A yellow ↔ red change keeps its time and
   fired flag.
-- Start of a newly confirmed zone Z itself (`ZoneDecision.since`): the first sample of the current
-  contiguous run of raw samples in Z's range (`>= Z` going up; yellow going
-  down from red). Because the confirming sample itself must be in that range,
-  every sample from that start to confirmation is `>= Z`, and the alarm can
-  never fire before `alarmDelay` of loud samples.
+- Start of a newly confirmed zone Z itself (`ZoneDecision.since`): the first
+  sample of the current contiguous run of raw samples in Z's range (`>= Z`
+  going up; yellow going down from red). Because the confirming sample itself
+  must be in that range, every sample from that start to confirmation is `>=
+  Z`, and the alarm can never fire before `alarmDelay` of loud samples.
 - Phase time runs from the phase start to the latest yellow or red sample;
   the alarm fires only on such a sample. Dips inside the phase count,
   a quiet tail does not (8 s of red followed by silence never alarms).
@@ -164,11 +164,12 @@ accordingly.
 - Entering a zone is visible after about 0.5 s; cooling down takes about 2.5 s
   of quiet. A pause of up to ~2.4 s inside a loud phase does not reset it and
   counts once loud samples resume, so the alarm means "the configured delay
-  (default 10 s) of a loud room", not that long of strictly loud samples; it can fire as soon as a loud sample
-  follows such a pause.
+  (default 10 s) of a loud room", not that long of strictly loud samples; it
+  can fire as soon as a loud sample follows such a pause.
 - With sparse samples (stalled or throttled recorder) no alarm fires at all.
   Since the thin-signal amendment this is no longer silent: after about 2 s
-  of too sparse readings the status panel says the measurement is disturbed.
+  of too sparse readings the status panel says the measurement is
+  unreliable.
   A recorder that delivers no readings at all is not detected by this rule
   (the domain is driven by samples, not by a clock).
 - A single stall does not show the hint (the alarm phase still restarts after

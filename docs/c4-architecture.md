@@ -17,9 +17,10 @@ container. For exact signal and state-machine rules, see
 
 A teacher or other user starts a measurement on an Android phone or tablet.
 Children and adults in the room can see the changing traffic light and the
-selected companion, Mia, Flocke or, in December, Rudi. The device supplies microphone input and,
-if enabled and available, alarm sound and vibration. Android asks for microphone
-permission. Settings and rewards stay on the device.
+selected companion, Mia, Flocke or, in December, Rudi. The device supplies
+microphone input and, if enabled and available, alarm sound and vibration.
+Android asks for microphone permission. Settings and rewards stay on the
+device.
 
 ```mermaid
 flowchart LR
@@ -55,6 +56,7 @@ flowchart TB
     Flutter -->|Visual feedback| User
     Flutter <-->|MethodChannel commands and EventChannel levels| Native
     Flutter <-->|shared_preferences| Prefs
+    Native <-->|Permission asked before| Prefs
     Native <-->|Permission, AudioRecord, alarm and screen| OS
     Mic --> OS
 ```
@@ -82,6 +84,7 @@ flowchart TB
     Native[Kotlin channel host and Android services]
     Prefs[(Local preferences)]
     Root -->|Constructs and connects| UI
+    Root -->|Constructs, passes settings on| Settings
     Root -->|Injects dependencies| Monitor
     Root -->|Connects earned stars| Shop
     UI -->|Commands and renders state| Monitor
@@ -93,6 +96,7 @@ flowchart TB
     Settings --> Repos
     Shop --> Repos
     Repos --> Prefs
+    Native -->|Permission asked before| Prefs
 ```
 
 `lib/main.dart` loads the saved language before the first frame;
@@ -169,8 +173,9 @@ not trigger itself; after output ends, a new phase starts from later readings.
 If output is enabled, persistent noise can therefore cause another alarm after
 a new delay. With both outputs off, the visual alarm occurs once per phase.
 When a red alarm fires, the selected companion leaves until green has settled
-or the session ends (see [Measurement](measurement.md) for the return rule). The precise hysteresis, gaps and timing are specified in
-[ADR 0004](adr/0004-zone-hysteresis.md).
+or the session ends (see [Measurement](measurement.md) for the return rule).
+The precise hysteresis, gaps and timing are specified in [ADR
+0004](adr/0004-zone-hysteresis.md).
 
 ### Saving settings and shop progress
 
@@ -191,14 +196,15 @@ sequenceDiagram
 ```
 
 Settings are edited as a draft and saved explicitly; language selection is
-stored immediately under its own key. Earned stars, lifetime progress, selected
-pet and accessories belong to a versioned wallet. Five lifetime earned stars
-raise the shared level, and ten unlock Flocke; spending does not lower it.
-Wallet loading and writes are coordinated so that an unavailable or newer
-snapshot is not overwritten by an empty one. Failed loads or saves can be
-retried. The teacher's confirmed reset clears the wallet and returns selection
-to Mia. Winter items stay owned, while their use ends with each December
-([ADR 0007](adr/0007-seasonal-content.md)). See [Architecture: Star shop](architecture.md#star-shop).
+stored immediately under its own key. Earned stars, lifetime progress,
+selected pet and accessories belong to a versioned wallet. Five lifetime
+earned stars raise the shared level, and ten unlock Flocke; spending does not
+lower it. Wallet loading and writes are coordinated so that an unavailable or
+newer snapshot is not overwritten by an empty one. Failed loads or saves can
+be retried. The teacher's confirmed reset clears the wallet and returns
+selection to Mia. Winter items stay owned, while their use ends with each
+December ([ADR 0007](adr/0007-seasonal-content.md)). See [Architecture: Star
+shop](architecture.md#star-shop).
 
 ## 5. Build, checks and distribution
 

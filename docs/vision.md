@@ -198,7 +198,7 @@ Unit-Tests: exakte Grenzen, 9,9/10/10,1 Sekunden, gelb/rot-Wechsel, Grün-Rückk
 
 Widget-Tests: alle Gesichter und Texte, Start-/Stopp-Zustände, Countdown, Fehleransichten, Speichern/Abbrechen, valide Slidergrenzen, About/Lizenzen und TalkBack-Semantik.
 
-Layout-/Golden-Tests: kleines Handy, Tablet, Querformat und große Schrift. Goldens kontrolliert und nachvollziehbar aktualisieren.
+Layout-/Golden-Tests: kleines Handy, Tablet, Querformat und große Schrift. Goldens kontrolliert und nachvollziehbar aktualisieren. (Umgesetzt als Layout-Tests ohne Bildvergleich, siehe `docs/testing.md`.)
 
 Integration/native Tests: Mikrofonfreigabe und Ablehnung, dauerhaft verweigerter Zugriff, Dialog-Lifecycle, Hintergrundwechsel während Start und Messung, wiederholtes Start/Stopp, belegtes Mikrofon, Streamfehler, Cleanup, gespeicherte Einstellungen nach Neustart und Alarm ohne Vibrator.
 
@@ -211,7 +211,7 @@ Coverage-Gate: mindestens 99 % Line- und 99 % Branch-Coverage über den eigenen 
 ### Pull Requests und main
 
 - Parallelisierte Jobs für Format/Lint, Unit-/Widget-Tests mit Coverage, native Checks und Android-Debug-Build.
-- Emulator-Integrationstests mindestens vor Merge für kritische Änderungen; längere Matrix zusätzlich nächtlich oder wöchentlich.
+- Emulator-Integrationstests mindestens vor Merge für kritische Änderungen; längere Matrix zusätzlich nächtlich oder wöchentlich. (Entfällt laut Owner-Entscheidung vom 2026-10-08, siehe Abschnitt 11.)
 - Erforderliche Statuschecks und Branchschutz dokumentieren und konfigurieren, sobald GitHub-Zugang vorhanden ist.
 - Stabile Toolchain exakt pinnen; Caches an SDK-, Gradle- und Lockfile-Version koppeln.
 - Externe Actions an vollständige Commit-SHAs pinnen; zugehörige Versionsnamen als Kommentar angeben. Keine erfundenen SHAs.
@@ -220,7 +220,7 @@ Coverage-Gate: mindestens 99 % Line- und 99 % Branch-Coverage über den eigenen 
 
 ### Releasepipeline
 
-- Release aus SemVer-Tag `vX.Y.Z`, Vorabversionen z. B. `v0.1.0-alpha.1`.
+- Release aus SemVer-Tag `vX.Y.Z`, Vorabversionen z. B. `v0.1.0-alpha.1`. (Stand heute: Vorab-Tags werden abgelehnt, siehe `docs/releasing.md`; Zwischenstände erscheinen als Debug-Release.)
 - Tag, Appversion, monotoner Android-`versionCode` und Changelog auf Konsistenz prüfen.
 - Qualitätsgates am exakten Releasecommit ausführen; keine beliebigen alten Buildartefakte veröffentlichen.
 - Signierte Release-APK für direkte Installation, AAB für optionalen Play-Upload; unterstützte ABIs dokumentieren.

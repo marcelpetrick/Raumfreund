@@ -7,8 +7,8 @@ Copyright (C) 2026 Marcel Petrick <mail@marcelpetrick.it>
 
 All scripts run from any working directory, are documented in their header
 comment (purpose, usage, exit codes) and pass ShellCheck and `shfmt -d`.
-Downloaded tools live in `.toolchain/` (git-ignored); nothing is installed
-globally. Supported platform for downloads: **Linux x86_64** only.
+Downloaded tools live in `.toolchain/` and `tool/node/node_modules/` (both
+git-ignored); nothing is installed globally. Supported platform for downloads: **Linux x86_64** only.
 
 ## Scripts
 
@@ -20,8 +20,9 @@ globally. Supported platform for downloads: **Linux x86_64** only.
 | `check_secrets.sh` | Scans Git history and the source worktree with gitleaks without copying ignored SDK/build caches. | gitleaks status; 2 if the pinned tool is absent |
 | `bump_version.sh` | Bumps the version and build number in `pubspec.yaml` and adds the changelog line. Usage: `bump_version.sh <patch\|minor\|major> "<changelog text>"`; `--current` prints the version. | 0 ok; 2 usage error or unparsable version |
 | `generate_coverage_imports.sh` | Writes the git-ignored `test/coverage_imports_test.dart`, which imports every hand-written library below `lib/`, so untested files count in the coverage. Pipeline step `test`. | 0 ok; 1 write error |
+| `coverage_gate.sh` | Fails when line or branch coverage of an LCOV report is below its minimum; lists the files below it. `--include REGEX` selects sources, `--sources DIR` requires every Dart file below a directory to appear. Pipeline steps `coverage`, `python`, `tooltests` and `native`. | 0 both met; 1 a threshold missed or no data; 2 usage or missing file |
 | `jacoco_to_lcov.sh` | Converts the JaCoCo XML report of the Kotlin JVM tests to LCOV for `coverage_gate.sh`. Usage: `jacoco_to_lcov.sh <report.xml> <source-root>`. Pipeline step `native`. | 0 converted; 1 no source lines; 2 usage or missing file |
-| `kotlin_lint.sh` | Runs pinned ktlint and detekt over the Android Kotlin sources. | tool status; 2 if a tool is absent |
+| `kotlin_lint.sh` | Runs pinned ktlint and detekt over the Android Kotlin sources. | 0 clean; 1 findings; 2 usage; 3 a tool is absent |
 | `check_privacy.sh` | Privacy gate: release APK permissions against an allowlist (`aapt2 dump badging`), forbidden audio-persisting/network APIs in Kotlin and Dart, network/analytics dependencies in `pubspec.yaml`. `--source-only`, `--apk-only`, `--apk FILE`. Pipeline step `privacy`. | 0 ok; 1 violation; 2 usage/missing APK or aapt2 |
 | `license_inventory/check_license_inventory.py` | Checks that `docs/third-party-licenses.md` lists every package of `pubspec.lock` with the locked version, no stale package, and the Flutter version of `.flutter-version`; with `--sdk-dependencies FILE` also the Android table against a release build's AGP report. `--root DIR`. Pipeline steps `licenses` and `privacy`. | 0 consistent; 1 mismatches; 2 usage or missing input |
 | `license_inventory/check_jni_symbols.py` | Checks a release APK retains the classes and JNI method descriptors used by the preferences plugin; takes APK and pinned `dexdump` paths. Pipeline step `privacy`. | 0 present; 1 missing symbols; 2 invalid APK or tool failure |
@@ -32,7 +33,7 @@ globally. Supported platform for downloads: **Linux x86_64** only.
 | `build_apk.sh` | Builds named release-mode APK/AAB artifacts, checksums and version metadata in `dist/`; local builds without a production keystore are debug-signed and named `-debugsigned`. The embedded commit (`HEAD` or `--commit`) gets `-dirty` when the checkout has uncommitted or untracked changes. | 0 success; 1 build failure; 2 usage |
 | `render_screenshots.sh` | Renders the README screenshots of every monitor state (ready, green, yellow, red, Mia hiding, sleeping, waking up, error) with an overview, and a language row (Settings language choice, monitor in English, Croatian and Chinese), and the winter edition (`winter.png`), from the real widgets with the pinned SDK fonts plus Noto Sans CJK (`RAUMFREUND_CJK_FONT`), no emulator (`screenshots/screenshots_test.dart`). Optional output directory, default `docs/screenshots`. | exit code of `flutter test` |
 | `release_debug.sh` | One-command public debug APK release: preconditions (a failed git query stops it), the `CHANGELOG.md` entries since the previous debug release (missing entry stops it before the build), local build with this machine's debug keystore (CI keystores differ per run and could not update installs), verification including the single signer against the fingerprint pinned in `config/debug-release-certificate.sha256`, notes, tag and `gh release create --latest --repo <origin>`; a failed push or release inspects `origin` and deletes a tag only when no release uses it; `--dry-run` skips tag/push/publish. | 0 success; 1 precondition/build/verification/publication failure; 2 usage/tool missing |
-| `write_signing_config.sh` | Materializes/removes ignored Android signing files from CI secrets. | 0 success; 1 missing/invalid secret |
+| `write_signing_config.sh` | Materializes/removes ignored Android signing files from CI secrets. | 0 success; 1 missing/invalid secret; 2 usage |
 | `check_release_version.sh` | Checks tag, pubspec, changelog and monotonic build consistency; only `vX.Y.Z` tags, prerelease tags are rejected. | 0 valid; 1 inconsistent; 2 usage |
 | `write_release_notes.sh` | Renders concise notes for a verified artifact directory. | 0 success; 1 missing artifacts; 2 usage |
 | `publish_release.sh` | Creates one GitHub Release from verified notes and artifacts; only `vX.Y.Z` tags, prerelease tags (`vX.Y.Z-rc.1`) are rejected before `gh` runs. | `gh` status; 1 missing files; 2 usage/invalid tag/tool missing |
@@ -62,6 +63,8 @@ here and cross-checked against the downloaded files.
 
 | Tool | Version | Artifact | Checksum source |
 | --- | --- | --- | --- |
+| uv | 0.14.0 | GitHub release `astral-sh/uv` `uv-x86_64-unknown-linux-gnu.tar.gz` | GitHub release asset digest |
+| ShellCheck | 0.12.0 | GitHub release `koalaman/shellcheck` `shellcheck-v0.12.0.linux.x86_64.tar.gz` | GitHub release asset digest |
 | shfmt | 3.15.0 | GitHub release `mvdan/sh` `shfmt_v3.15.0_linux_amd64` | GitHub release asset digest (the project publishes no sums file) |
 | actionlint | 1.7.12 | GitHub release `rhysd/actionlint` `actionlint_1.7.12_linux_amd64.tar.gz` | `actionlint_1.7.12_checksums.txt` (matches asset digest) |
 | gitleaks | 8.30.1 | GitHub release `gitleaks/gitleaks` `gitleaks_8.30.1_linux_x64.tar.gz` | `gitleaks_8.30.1_checksums.txt` (matches asset digest) |
@@ -108,8 +111,9 @@ To update a tool: change version, URL and SHA-256 in the `tools` array of
 (passed explicitly by the `docs` step of `localPipeline.sh`).
 
 ```sh
-tool/node/node_modules/.bin/markdownlint "**/*.md"
-.toolchain/venv/bin/yamllint --strict .
+tool/node/node_modules/.bin/markdownlint --config config/markdownlint.jsonc \
+  --ignore-path config/markdownlintignore "**/*.md"
+.toolchain/venv/bin/yamllint --strict -c config/yamllint.yaml .
 ```
 
 ## Function-length checkers (`function_length/`)

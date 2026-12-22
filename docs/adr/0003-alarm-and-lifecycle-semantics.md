@@ -29,8 +29,8 @@ state and id before changing state.
 
 ### Lifecycle rules
 
-- Start while anything other than stopped/error is active is ignored or joins
-  the in-flight start; it never creates a second recorder.
+- Start in any state other than stopped, error or `sleeping` is ignored or
+  joins the in-flight start; it never creates a second recorder.
 - Stop invalidates the active id before awaiting idempotent native cleanup.
 - Genuine backgrounding, opening Settings/About, stream failure, the
   no-reading watchdog and controller disposal use the same stop path and
@@ -53,20 +53,19 @@ microphone the system silences without an error). The sparse-reading hint
 watches for their absence:
 
 - Once a session is measuring, it must deliver a valid reading within 5 s;
-  after that, within 3 s of the previous valid reading. Valid means finite
-  and above the native digital-silence floor of -100 dBFS: Android's
-  microphone privacy toggle feeds all-zero windows instead of stopping the
-  recorder, and no real room is that quiet, so such windows must neither
-  look like a calm green room nor earn stars. Short runs of them (for
-  example right after `AudioRecord` starts) are simply ignored.
-  Otherwise the session ends through the normal stop path with the failure
-  `noReadings` (headline "Keine Messwerte" with an explanation); start/"Erneut versuchen" begins a new
+  after that, within 3 s of the previous valid reading. Valid means finite and
+  above the native digital-silence floor of -100 dBFS: Android's microphone
+  privacy toggle feeds all-zero windows instead of stopping the recorder, and
+  no real room is that quiet, so such windows must neither look like a calm
+  green room nor earn stars. Short runs of them (for example right after
+  `AudioRecord` starts) are simply ignored. Otherwise the session ends through
+  the normal stop path with the failure `noReadings` (headline "Keine
+  Messwerte" with an explanation); start/"Erneut versuchen" begins a new
   session. Readings arrive about every 100 ms, so 3 s are 30 missed windows,
-  far beyond scheduling hiccups, and equal to the zone release window: a
-  stale zone stays visible no longer than a real one needs to cool down.
-  Before the first reading the UI shows "starting" without a zone, never a
-  calm state, so the first timeout can be more generous for slow audio
-  routing.
+  far beyond scheduling hiccups, and equal to the zone release window: a stale
+  zone stays visible no longer than a real one needs to cool down. Before the
+  first reading the UI shows "starting" without a zone, never a calm state, so
+  the first timeout can be more generous for slow audio routing.
 - The session ends with an error instead of showing a "no signal" state
   while still measuring: a silent recorder rarely recovers by itself, an
   error clears zone, gauge, Mia's latch and star progress at once, stops
@@ -117,8 +116,8 @@ watches for their absence:
   timer and its fired flag (owner decision 2026-12-21; before, each change
   restarted the countdown, so a room getting louder was warned later).
 - Confirmed green, stop, background, error or a sample gap greater than one
-  second resets the phase. Pauses while the zone holds do not. Time with no valid samples is
-  never accumulated.
+  second resets the phase. Pauses while the zone holds do not. Time with no
+  valid samples is never accumulated.
 - Exactly one alarm is allowed per uninterrupted phase.
 - While the alarm output future is active, incoming readings are ignored:
   they neither advance the alarm state machine nor reach the gauge, the
@@ -127,16 +126,16 @@ watches for their absence:
   starts a replacement measurement session before that output completes.
   When output completes, continuity is reset. The next valid sample starts a
   new phase at zero.
-- The native side answers when the player reports the end of the sound and
-  the vibration is over, normally after about 1.3 s (whistle and hush 1.2 s
-  plus a latency margin, three vibration pulses 1.14 s). The vibration starts
-  before the player is prepared, so a slow preparation cannot prolong it. A
-  sound without a reported end is cut off 1.7 s after the call, counts as
-  played and is answered after the same margin. If no
-  answer has arrived after 2.5 s, the controller treats the output as failed
-  and finishes it anyway; a later answer is ignored. Without this bound a lost answer would
-  keep readings ignored and the no-reading watchdog paused for every later
-  session, showing "measuring" with no zone indefinitely.
+- The native side answers when the player reports the end of the sound and the
+  vibration is over, normally after about 1.3 s (whistle and hush 1.2 s plus a
+  latency margin, three vibration pulses 1.14 s). The vibration starts before
+  the player is prepared, so a slow preparation cannot prolong it. A sound
+  without a reported end is cut off 1.7 s after the call, counts as played and
+  is answered after the same margin. If no answer has arrived after 2.5 s, the
+  controller treats the output as failed and finishes it anyway; a later
+  answer is ignored. Without this bound a lost answer would keep readings
+  ignored and the no-reading watchdog paused for every later session, showing
+  "measuring" with no zone indefinitely.
 
 Mia (the kitty) walks away once the alarm has fired and the room is red.
 The controller latches this as `MonitorState.kittyAway`: it survives the

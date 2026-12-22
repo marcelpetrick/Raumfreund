@@ -12,9 +12,9 @@ thing, the stricter rule applies.
 - Scope is **one Android app** (phones and tablets) built with Flutter/Dart.
   iOS, desktop and web are out of scope. Document every necessary assumption in
   the relevant `docs/` page or an ADR.
-- `docs/prototype/raumfreund-source.zip` is an unvalidated prototype. Nothing from it is taken over
-  without review; lifecycle, permission, concurrency and alarm handling must be
-  re-done properly.
+- `docs/prototype/raumfreund-source.zip` is an unvalidated prototype. Nothing
+  from it is taken over without review; lifecycle, permission, concurrency and
+  alarm handling must be re-done properly.
 
 ## 2. Planning and sub-agents
 
@@ -170,14 +170,15 @@ package owners and status in `docs/plan.md` before implementation.
 ## 6. Testing and pipeline
 
 - `./localPipeline.sh` is the single local quality gate: formatting, linting,
-  static/type checks, function-length check, unit/widget/golden tests,
-  coverage, Android builds, license and privacy checks, and Docker checks. GitHub Actions mirror this pipeline and must stay green.
+  static/type checks, function-length check, unit/widget tests, coverage,
+  Android builds, license and privacy checks, and Docker checks. GitHub
+  Actions mirror this pipeline and must stay green.
 - **Line and branch coverage must each stay at or above 99 %** for the
   measurable own Dart code, the Kotlin host code below
   `android/app/src/main/kotlin/`, the Python tooling below `tool/` and the
   Dart function-length checker. `tool/coverage_gate.sh` enforces both floors in
   `./localPipeline.sh`; see `docs/testing.md` for what is measured.
-- Use unit, widget, golden and app-level widget tests where appropriate.
+- Use unit, widget, layout and app-level widget tests where appropriate.
 - For new behavior or a defect, first reproduce it with a failing test where
   practical, then verify the smallest fix. Test real boundaries with controlled
   inputs and normal app entry points. Run mutation testing where required by
@@ -191,7 +192,7 @@ package owners and status in `docs/plan.md` before implementation.
   works, so no time goes into emulator acceptance runs, emulator matrices,
   soaks or emulator/instrumented (UiAutomator, `integration_test`) suites.
   This waives the emulator integration tests of `docs/vision.md`
-  section 10. Behaviour that unit, widget and app tests cannot prove is
+  sections 11 and 12. Behaviour that unit, widget and app tests cannot prove is
   checked by the owner on real devices; agents document such checks as open
   for the owner instead of automating them. The emulator is used only to
   record demo media with `tool/demo/`.

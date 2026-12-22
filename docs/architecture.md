@@ -5,8 +5,9 @@ Copyright (C) 2026 Marcel Petrick <mail@marcelpetrick.it>
 
 # Architecture
 
-This document describes the implemented architecture. The product scope is one offline Flutter/Dart application
-for Android phones and tablets. The vision remains the source of truth.
+This document describes the implemented architecture. The product scope is one
+offline Flutter/Dart application for Android phones and tablets. The vision
+remains the source of truth.
 
 ## Status and principles
 
@@ -65,11 +66,11 @@ must never import it.
 | `lib/features/monitor/infrastructure/` | Channel adapters | Implemented with protocol tests |
 | `lib/features/monitor/presentation/` | Main monitor, gauge, companions and timeline | Implemented for phone/tablet layouts |
 | `lib/features/settings/` | Valid settings, persistence and Settings view | Implemented with schema validation |
-| `lib/features/shop/` | Kitty accessory catalog, star wallet and inventory, persistence, shop controller and shop page | Implemented with schema validation |
+| `lib/features/shop/` | Accessory and winter catalogs, star wallet and inventory, persistence, shop controller and shop page | Implemented with schema validation |
 | `lib/features/about/` | App information and About view | Implemented |
 | `lib/l10n/` | All user-visible strings: German template plus English, Croatian and Simplified Chinese ([ADR 0006](adr/0006-ui-languages.md)) | ARB files, generated code, consistency test |
 | `android/app/src/main/kotlin/` | Recorder, permission, alarm and channel host | Implemented with JVM tests |
-| `config/` | Linter configuration (detekt, markdownlint, yamllint) | Passed explicitly by the pipeline scripts |
+| `config/` | Linter configuration (detekt, markdownlint, yamllint) and the fingerprint of the debug release certificate | Passed explicitly by the pipeline scripts; read by `tool/release_debug.sh` |
 | `docker/` | `Dockerfile`, its `.dockerignore` and the nginx download page | Built from the repository root as context |
 | `docs/` | Vision, plan, architecture, ADRs and guides; `docs/prototype/` keeps the unvalidated prototype archive | Maintained with every change |
 
@@ -156,21 +157,21 @@ dense enough for an alarm.
 
 One phase covers yellow and red: it starts at the first sample of the loud run
 that led to the first confirmed loud zone, and a change between yellow and red
-keeps its countdown. Dips inside the phase count, a quiet tail does not, and the alarm fires
-only on a loud sample once the configured delay (3–60 s, default 10 s) has
-passed, at most once per phase. Because the end of the alarm output resets
-the machine, a room that stays loud alarms again after another delay; with
-sound and vibration both off nothing is played, so the alarm is only shown,
-once for the whole phase. A
-confirmed green zone, gaps over one second,
-long stretches of too few samples and session termination reset continuity.
+keeps its countdown. Dips inside the phase count, a quiet tail does not, and
+the alarm fires only on a loud sample once the configured delay (3–60 s,
+default 10 s) has passed, at most once per phase. Because the end of the alarm
+output resets the machine, a room that stays loud alarms again after another
+delay; with sound and vibration both off nothing is played, so the alarm is
+only shown, once for the whole phase. A confirmed green zone, gaps over one
+second, long stretches of too few samples and session termination reset
+continuity.
 
 While the app's own tone/vibration is active, readings are dropped entirely:
 they neither advance the alarm nor reach the gauge, timeline or stars.
 Completion resets continuity, and a new phase can begin only on a later valid
 sample. This keeps the alarm from retriggering on its own sound. The selected
-companion leaves once the alarm has fired and the room is red, and returns on settled green, or when
-the measurement ends.
+companion leaves once the alarm has fired and the room is red, and returns on
+settled green, or when the measurement ends.
 
 ## Settings and persistence
 
@@ -205,28 +206,29 @@ first frame; anything unreadable means German.
 ## Star shop
 
 `lib/features/shop/` follows the settings pattern: an immutable, always-valid
-`StarWallet` (balance, earned-star total, selected pet, owned and equipped items; typed `PurchaseResult`),
-a `ShopRepository` port, `SharedPreferencesShopRepository` (own `shop.`
-namespace, one JSON snapshot, schema version 5, per-field repair, corrupt
-data loads an empty wallet) and `ShopController`, which applies
-changes immediately, saves them serialized and coalesced, and reports save
-failures in `saveFailed` instead of throwing. Unavailable or unreadable
-storage and data of a newer schema make `load()` throw; the controller then
-sets `loadFailed`, keeps earning in memory, never saves, and merges the earned
-stars into the stored wallet once a later load succeeds, so stored stars are
-never overwritten by a wallet that was not read. `retryPending()` (called on
-app resume and when the shop opens) retries a failed load or save. The
-teacher reset waits for the save and reports a failure.
+`StarWallet` (balance, earned-star total, selected pet, owned and equipped
+items; typed `PurchaseResult`), a `ShopRepository` port,
+`SharedPreferencesShopRepository` (own `shop.` namespace, one JSON snapshot,
+schema version 5, per-field repair, corrupt data loads an empty wallet) and
+`ShopController`, which applies changes immediately, saves them serialized and
+coalesced, and reports save failures in `saveFailed` instead of throwing.
+Unavailable or unreadable storage and data of a newer schema make `load()`
+throw; the controller then sets `loadFailed`, keeps earning in memory, never
+saves, and merges the earned stars into the stored wallet once a later load
+succeeds, so stored stars are never overwritten by a wallet that was not read.
+`retryPending()` (called on app resume and when the shop opens) retries a
+failed load or save. The teacher reset waits for the save and reports a
+failure.
 
 Dependency direction: shop domain, application and infrastructure depend on
 nothing but the shared `PreferencesStore` abstraction of settings. The only
 shop types the monitor feature imports are the `KittyAccessory`, `PetKind` and
-`SeasonalItem` contracts, which select its companion, accessories and scene; the shop page reuses the widgets and
-item names from the monitor presentation. Monitor domain and application
-never import shop. The monitor reports every earned quiet-minute star through the
-`StarEarnedSink` port (default no-op), and the composition root connects it
-to `ShopController.earn(1)`. Stars of a session that run before the wallet
-has loaded are added to it after loading.
+`SeasonalItem` contracts, which select its companion, accessories and scene;
+the shop page reuses the widgets and item names from the monitor presentation.
+Monitor domain and application never import shop. The monitor reports every
+earned quiet-minute star through the `StarEarnedSink` port (default no-op),
+and the composition root connects it to `ShopController.earn(1)`. Stars of a
+session that run before the wallet has loaded are added to it after loading.
 
 `RaumfreundApp` owns the `ShopController` (injectable `shopRepository` and
 `monitorFactory` seams for tests), calls `load()` at startup and maps
@@ -240,33 +242,34 @@ the wallet has loaded successfully, shop actions are disabled even if stars
 were earned in memory, so a button never offers an operation the controller
 must refuse.
 
-Five earned stars raise the shared level by one, starting at level 1; purchases
-never reduce the stored earned-star total. Wallets of
-schemas 1–4 load empty: with schema 5 everyone starts afresh (owner decision
-2026-12-21), and the first change replaces the old snapshot. The teacher reset
-clears levels along with the wallet. A live crossing after a successful load
-announces the new level on the monitor; loading and reset do not
-emit an announcement. Stars earned while loading has failed are merged after
-recovery without a belated announcement; the resulting level is visible in
-the shop. The shop shows progress and offers a silent, replayable
-dance from level 2; reduced motion replaces movement with an acknowledgement.
-Flocke unlocks at level 3 (ten lifetime earned stars), without spending stars or
-automatically changing the selection. Unknown or locked selections also fall back to Mia. Reset selects Mia. Both
-companions share levels, accessories and measurement behavior. Rudi, the
-December guest, shares levels and measurement behavior but wears only his own
-winter items; the accessories of the others stay equipped for them.
+Five earned stars raise the shared level by one, starting at level 1;
+purchases never reduce the stored earned-star total. Wallets of schemas 1–4
+load empty: with schema 5 everyone starts afresh (owner decision 2026-12-21),
+and the first change replaces the old snapshot. The teacher reset clears
+levels along with the wallet. A live crossing after a successful load
+announces the new level on the monitor; loading and reset do not emit an
+announcement. Stars earned while loading has failed are merged after recovery
+without a belated announcement; the resulting level is visible in the shop.
+The shop shows progress and offers a silent, replayable dance from level 2;
+reduced motion replaces movement with an acknowledgement. Flocke unlocks at
+level 3 (ten lifetime earned stars), without spending stars or automatically
+changing the selection. Unknown or locked selections also fall back to Mia.
+Reset selects Mia. Both companions share levels, accessories and measurement
+behavior. Rudi, the December guest, shares levels and measurement behavior but
+wears only his own winter items; the accessories of the others stay equipped
+for them.
 
 Winter edition ([ADR 0007](adr/0007-seasonal-content.md)): the app reads its
 injectable `clock` once at startup into a `SeasonSnapshot` (winter is 1–31
-December, `SeasonWindow` is reusable) and hands it to `ShopController`,
-which never re-evaluates it. `SeasonalItem` is the data-driven catalog
-(stable ids, prices, slot, optional pet and parent). `StarWallet` keeps
-seasonal ownership permanently. It also holds the selection (reindeer,
-`equippedSeasonal`) with its `seasonYear` and the reindeer's `priorPet`.
-A load is reconciled before it is published: off season or for a stale year,
-the selection is cleared and the prior pet restored, and the cleanup is
-saved. Purchases, equipment and the free reindeer are validated in the
-wallet against the same snapshot. The snapshot stores these fields and keeps unknown owned seasonal ids.
+December, `SeasonWindow` is reusable) and hands it to `ShopController`, which
+never re-evaluates it. `SeasonalItem` is the data-driven catalog (stable ids,
+prices, slot, optional pet and parent). `StarWallet` keeps seasonal ownership
+permanently. It also holds the selection (reindeer, `equippedSeasonal`) with
+its `seasonYear` and the reindeer's `priorPet`. A load is reconciled before it
+is published: off season or for a stale year, the selection is cleared and the
+prior pet restored, and the cleanup is saved. Purchases, equipment and the
+free reindeer are validated in the wallet against the same snapshot. The
+snapshot stores these fields and keeps unknown owned seasonal ids.
 
 Flocke's vector artwork uses matching blue eyes and a canine muzzle, paws and
 tail. Her shop dance adds a bounded dog-specific bounce, paw movement and tail
@@ -311,7 +314,7 @@ files. The design options are kept in
 
 The composition root constructs production clocks, repositories and adapters,
 then injects them into controllers. Tests replace each port with a deterministic
-fake. Widgets receive plain immutable state and callbacks so layout and golden
+fake. Widgets receive plain immutable state and callbacks so layout
 tests do not need a microphone or real clock. The one exception is the level
 timeline: after measuring stops, a widget timer advances its "now" by one
 bucket every 10 s so old points age out; widget tests drive it with fake

@@ -20,8 +20,10 @@ phone/tablet widgets, Settings and About. For the four UI languages
 (ADR 0006) `test/l10n/arb_consistency_test.dart` compares every translation
 with the German template (keys, placeholders, plural forms, nothing left in
 German) and `test/l10n/localized_layout_test.dart` renders every page in
-every language on a 360 px phone at normal and doubled text size. Golden
-assets are deterministic and use bundled test fonts.
+every language on a 360 px phone at normal and doubled text size. There
+are no golden (image comparison) tests: `test/l10n/small_screen_large_text_test.dart`
+and the layout tests check sizes and overflow instead, and the README
+screenshots are rendered on request with `tool/render_screenshots.sh`.
 
 Open device acceptance work:
 
@@ -64,8 +66,9 @@ Flutter writes no BRF/BRH totals, so the gate counts the BRDA records itself;
 a branch whose line never ran ("-") counts as missed, and a report without
 branch records fails. Files no test loads cannot hide: the app imports every
 library, the Python step measures whole directories, and the checker's sources
-must all be in its report. Each step deletes its old report first. The Python step also keeps pytest's own combined
-`--cov-fail-under=99`. Reports go to `coverage/` and `reports/coverage/`.
+must all be in its report. Each step deletes its old report first. The Python
+step also keeps pytest's own combined `--cov-fail-under=99`. Reports go to
+`coverage/` and `reports/coverage/`.
 
 Measured on 2026-12-21 (Dart app: 4,925/4,927 lines, 1,563/1,569 branches;
 Python tooling: 477/477 lines, 122/122 branches; Dart checker: 148/148 lines,

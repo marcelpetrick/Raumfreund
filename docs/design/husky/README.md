@@ -38,7 +38,7 @@ change the app's existing alarm rules.
 
 Idea B explores a playful bow and alternating paws for a dog-specific dance.
 Both concepts retain matching blue eyes, soft proportions, neon glow and the
-same grey-and-white markings. The planned vector implementation combines the
+same grey-and-white markings. The vector implementation in the app combines the
 clear muzzle and tail of A with the playful paw and bounce ideas of B. Keep
 Mia's existing animation unchanged, and keep Flocke's stage and toy still.
 

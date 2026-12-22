@@ -33,7 +33,8 @@ quality gates.
 ## Project status
 
 Current development version: see [`pubspec.yaml`](pubspec.yaml). The latest
-installable debug build is listed on the [releases page](https://github.com/marcelpetrick/Raumfreund/releases/latest).
+installable debug build is listed on the [releases
+page](https://github.com/marcelpetrick/Raumfreund/releases/latest).
 
 Raumfreund is a code-complete release candidate. The repository contains the
 Flutter UI, Kotlin `AudioRecord` implementation, lifecycle-safe controller,
@@ -45,10 +46,11 @@ living status and external blockers are in [`docs/plan.md`](docs/plan.md).
 The coverage badges show the enforced minimum of 99% line and 99% branch
 coverage for the first-party Dart code, the Kotlin host code, the Python
 tooling and the Dart function-length checker; `./localPipeline.sh` prints the
-measured values (Dart app 99.96% of lines and 99.62% of branches with 941
+measured values (Dart app 99.96% of lines and 99.62% of branches with 958
 tests, Kotlin host 100% and 99.58% with 112 tests, measured 2026-12-22).
-Neither is a claim that every platform path or product requirement is already covered. Real microphone and lifecycle tests on two
-Android devices remain mandatory before a production release.
+Neither is a claim that every platform path or product requirement is already
+covered. Real microphone and lifecycle tests on two Android devices remain
+mandatory before a production release.
 
 ![Raumfreund ready, in green, yellow and red, Mia hiding after the alarm, asleep in the background, waking up, and an error](docs/screenshots/overview.png)
 
@@ -98,10 +100,10 @@ build.
 - Zone hysteresis: peaks switch the light quickly, but it cools down slowly,
   so the colour does not flicker at a threshold and the text does not jump.
 - Configurable alarm delay (3–60 s, default 10 s): the countdown runs through
-  yellow and red alike, the alarm never comes before the delay and is protected against retriggering on the app's own
-  sound. Each alarm with sound or vibration starts the count over, so a room
-  that stays loud gets it again after another delay; with both off it is only
-  shown, once per loud phase
+  yellow and red alike, the alarm never comes before the delay and is
+  protected against retriggering on the app's own sound. Each alarm with sound
+  or vibration starts the count over, so a room that stays loud gets it again
+  after another delay; with both off it is only shown, once per loud phase
   ([ADR 0004](docs/adr/0004-zone-hysteresis.md)).
 - A 10-minute RAM-only timeline (one smoothed point per 10 s; peaks rise fast
   and cool down slowly) and quiet-minute stars (one per full minute of green
@@ -158,12 +160,12 @@ no-auto-restart rule.
 
 The **Sternenladen** button (shop icon) opens the star shop: the star balance,
 a preview of the selected companion with equipped items, and five items (bow,
-scarf, party hat, cushion, toy mouse) with their prices. Buying asks for a short
-confirmation; with too few stars the button shows how many are missing.
+scarf, party hat, cushion, toy mouse) with their prices. Buying asks for a
+short confirmation; with too few stars the button shows how many are missing.
 The shop lists only what the selected companion can wear, in December plus the
 shared decorations. Bought items can be put on and taken off at any time. If
-the stars cannot be stored, the shop says so and keeps working in memory. Opening and closing the
-shop follows the same stop and no-auto-restart rule.
+the stars cannot be stored, the shop says so and keeps working in memory.
+Opening and closing the shop follows the same stop and no-auto-restart rule.
 
 Version 0.12.8 starts everyone afresh once: stars, levels, bought items and
 Flocke's unlock from earlier versions are gone, all other settings stay.
@@ -204,8 +206,9 @@ It installs or verifies the pinned project-local tools, formats and analyzes
 the code, checks the 100-line function limit, runs tooling and Flutter tests,
 enforces the 99% line and branch coverage floors, scans Markdown/YAML/workflows,
 checks secrets and known vulnerabilities, builds an Android debug APK and
-verifies the Docker image. Nothing is installed into the repository outside
-ignored `.toolchain/`, build, coverage and report directories.
+verifies the Docker image. Everything it installs or generates stays in
+ignored directories (`.toolchain/`, `tool/node/node_modules/`, build, coverage
+and report output).
 
 Individual steps can be selected while developing:
 
@@ -227,7 +230,7 @@ evidence; the presence of this script is not proof of a green result.
 - [`docs/measurement.md`](docs/measurement.md) — dBFS conversion, calibration,
   smoothing and alarm input
 - [`docs/privacy.md`](docs/privacy.md) — microphone and data-handling guarantees
-- [`docs/testing.md`](docs/testing.md) — automated, emulator and device matrix
+- [`docs/testing.md`](docs/testing.md) — automated tests, coverage and device checklist
 - [`docs/building.md`](docs/building.md) — local and Docker builds
 - [`docs/releasing.md`](docs/releasing.md) — signing, tags, artifacts and rollback
 - [`docs/play-store.md`](docs/play-store.md) — late-stage Play readiness

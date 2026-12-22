@@ -146,3 +146,4 @@ these lines (see docs/releasing.md).
 * v0.13.17 corrects the Chinese hint for too few measurements
 * v0.13.18 lets the demo recording put the hat on again after the button was renamed
 * v0.13.19 lets screen readers announce a new star or level once instead of with every progress step
+* v0.13.20 corrects 16 places where the documents and the code disagreed

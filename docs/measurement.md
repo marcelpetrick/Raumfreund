@@ -19,48 +19,49 @@ certified acoustic measurement.
 Alarm decisions use unsmoothed calibrated values. The gauge uses a separate
 display smoother, so animation can never delay or accelerate an alarm.
 
-Zones use a fast-attack, slow-release hysteresis
-([ADR 0004](adr/0004-zone-hysteresis.md)). Each sample is classified (a value
-exactly on a limit belongs to the higher zone) and weighted with the time since
-the previous sample, capped at 200 ms so that a delayed sample cannot stand for
-a whole stall. A zone is entered when at least 50 % of the covered part of the
-last second was at or above it, and left only when less than 15 % of the last
-three seconds was; a window counts only once at least half of it is covered.
-Noise peaks therefore show up within about 0.5 s, while a room needs about
-2.5 s of quiet to cool down. Bursts with pauses (e.g. 0.6 s loud every 2 s, or 0.5 s shouts every 3 s),
-a level hovering around a limit or short dips keep the zone and still alarm; a
-quiet room with occasional clicks (one in eight samples) becomes green. The
-first sample after start, reset or a gap over one second is adopted immediately
-and held for one second.
+Zones use a fast-attack, slow-release hysteresis ([ADR
+0004](adr/0004-zone-hysteresis.md)). Each sample is classified (a value
+exactly on a limit belongs to the higher zone) and weighted with the time
+since the previous sample, capped at 200 ms so that a delayed sample cannot
+stand for a whole stall. A zone is entered when at least 50 % of the covered
+part of the last second was at or above it, and left only when less than 15 %
+of the last three seconds was; a window counts only once at least half of it
+is covered. Noise peaks therefore show up within about 0.5 s, while a room
+needs about 2.5 s of quiet to cool down. Bursts with pauses (e.g. 0.6 s loud
+every 2 s, or 0.5 s shouts every 3 s), a level hovering around a limit or
+short dips keep the zone and still alarm; a quiet room with occasional clicks
+(one in eight samples) becomes green. The first sample after start, reset or a
+gap over one second is adopted immediately and held for one second.
 
-One noise phase covers yellow and red: once the room is too loud, the countdown
-keeps running when the other threshold is crossed (owner decision 2026-12-21).
-The phase is measured from the first sample of the contiguous loud run that led
-to its confirmation to the latest yellow or red sample. Pauses between loud samples count (a classroom
-with a shout every few seconds is loud), but a quiet tail does not: 8 s of
-shouting followed by silence never alarms (default delay). The alarm fires only on a loud
-sample, at least the configured alarm delay after the phase start (Settings,
-3–60 s in whole seconds, default 10 s; owner decision 2026-10-04). A changed
-delay applies from the next measurement start. Samples that arrive too sparsely to
-fill the three-second window (e.g. one per second) for more than three seconds
-are treated like a gap and never trigger an alarm. So that this is not silent,
-the status panel shows "Messung unsicher – zu wenige Messwerte" once readings
-have covered less than half of the last three seconds for at least two seconds
+One noise phase covers yellow and red: once the room is too loud, the
+countdown keeps running when the other threshold is crossed (owner decision
+2026-12-21). The phase is measured from the first sample of the contiguous
+loud run that led to its confirmation to the latest yellow or red sample.
+Pauses between loud samples count (a classroom with a shout every few seconds
+is loud), but a quiet tail does not: 8 s of shouting followed by silence never
+alarms (default delay). The alarm fires only on a loud sample, at least the
+configured alarm delay after the phase start (Settings, 3–60 s in whole
+seconds, default 10 s; owner decision 2026-10-04). A changed delay applies
+from the next measurement start. Samples that arrive too sparsely to fill the
+three-second window (e.g. one per second) for more than three seconds are
+treated like a gap and never trigger an alarm. So that this is not silent, the
+status panel shows "Messung unsicher – zu wenige Messwerte" once readings have
+covered less than half of the last three seconds for at least two seconds
 (regular readings slower than one per 0.4 s); a single stall does not show it.
 The hint disappears after three seconds with at least 60 % coverage (about one
-reading per 0.33 s or faster) and on stop, reset or error, and does not change any zone or
-alarm decision (ADR 0004). If readings stop altogether, or only digital
-silence at the -100 dBFS floor arrives (a muted microphone), for 3 s (5 s
-right after the start), the measurement ends with
-the headline "Keine Messwerte" and an explanation instead of keeping the last zone on screen; the own alarm
-tone pauses this check (ADR 0003). Confirmed green, a gap
-over one second, session stop or the end of the app's own alarm output
-starts a new phase. Each phase alarms at most once. With sound or vibration
-on, the output ends the phase, so a room that stays loud gets the alarm
-again after another delay; with both off, nothing is played, the alarm is
-only shown and stays shown for the rest of that phase. While the alarm tone
-plays, readings are ignored:
-the displayed zone stays frozen and gauge and timeline do not show the tone.
+reading per 0.33 s or faster) and on stop, reset or error, and does not change
+any zone or alarm decision (ADR 0004). If readings stop altogether, or only
+digital silence at the -100 dBFS floor arrives (a muted microphone), for 3 s
+(5 s right after the start), the measurement ends with the headline "Keine
+Messwerte" and an explanation instead of keeping the last zone on screen; the
+own alarm tone pauses this check (ADR 0003). Confirmed green, a gap over one
+second, session stop or the end of the app's own alarm output starts a new
+phase. Each phase alarms at most once. With sound or vibration on, the output
+ends the phase, so a room that stays loud gets the alarm again after another
+delay; with both off, nothing is played, the alarm is only shown and stays
+shown for the rest of that phase. While the alarm tone plays, readings are
+ignored: the displayed zone stays frozen and gauge and timeline do not show
+the tone.
 
 Once the alarm has fired and the room is red, the selected companion walks away. The
 companion stays away, even if
@@ -110,6 +111,6 @@ while the slider moves. To calibrate:
    meter 63 dB, Raumfreund 60 dB: new correction +8), save, and measure
    again to check.
 
-The in-app explanation says the same in all four languages. The result stays an estimate: the phone's
-microphone, its automatic processing and the room still differ from a
-certified meter.
+The in-app explanation says the same in all four languages. The result stays
+an estimate: the phone's microphone, its automatic processing and the room
+still differ from a certified meter.

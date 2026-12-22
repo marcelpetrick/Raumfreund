@@ -79,9 +79,9 @@ requests are not required because work happens directly on `main`. The
 `release` environment accepts deployments only from `v*` tags, so the signing
 secrets, once stored there, are available to tagged releases only.
 
-The license inventory required for every production release starts from
-[`docs/third-party-licenses.md`](third-party-licenses.md); refresh it when
-dependencies change.
+Every production release contains the license inventory
+[`docs/third-party-licenses.md`](third-party-licenses.md) as
+`THIRD_PARTY_LICENSES.md`; refresh it when dependencies change.
 
 ## Debug APK release
 
