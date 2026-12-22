@@ -46,13 +46,15 @@ class AlarmPlayer(
         onDone: (success: Boolean) -> Unit,
     ) {
         // Before the player is prepared, because the Dart side is already waiting.
-        val cutOffAt = SystemClock.uptimeMillis() + AlarmDurationPolicy.TONE_TIMEOUT_MS
+        val startedAt = SystemClock.uptimeMillis()
         val vibrator = if (request.vibrate) availableVibrator() else null
-        val tone = if (request.sound) createTone() else null
+        // Also before: a slow preparation must not push the end of the
+        // vibration beyond the cut-off of the sound.
         vibrator?.let(::vibrate)
+        val tone = if (request.sound) createTone() else null
         when {
-            tone != null -> playTone(tone, cutOffAt, vibrator != null, onDone)
-            vibrator != null -> handler.postDelayed({ onDone(!request.sound) }, AlarmDurationPolicy.VIBRATION_MS)
+            tone != null -> playTone(tone, startedAt, vibrator != null, onDone)
+            vibrator != null -> handler.postAtTime({ onDone(!request.sound) }, startedAt + AlarmDurationPolicy.VIBRATION_MS)
             else -> onDone(!request.sound)
         }
     }
@@ -61,34 +63,31 @@ class AlarmPlayer(
      * Plays [tone] and answers after its real end: the output of some devices
      * starts late, and a fixed delay would cut the hush off and let the
      * microphone hear the rest of it. The first of end, error and timeout
-     * decides; it cancels the others. The vibration, if any, starts now.
+     * decides; it cancels the others. The alarm, and with it the vibration
+     * if there is one, started at [startedAt].
      */
     private fun playTone(
         tone: MediaPlayer,
-        cutOffAt: Long,
+        startedAt: Long,
         vibrate: Boolean,
         onDone: (success: Boolean) -> Unit,
     ) {
-        val startedAt = SystemClock.uptimeMillis()
-
-        fun answer(success: Boolean) {
-            tone.release()
-            onDone(success)
-        }
-        // A sound that is still running was heard for the most part, so
-        // cutting it off here counts as played.
-        val timeout =
-            Runnable {
-                Log.w(TAG, "Alarm sound did not report its end")
-                answer(success = true)
-            }
-
         fun end(success: Boolean) {
             tone.setOnCompletionListener(null)
             tone.setOnErrorListener(null)
-            handler.removeCallbacks(timeout)
+            handler.removeCallbacksAndMessages(tone)
             val elapsed = SystemClock.uptimeMillis() - startedAt
-            handler.postDelayed({ answer(success) }, AlarmDurationPolicy.waitAfterToneMs(elapsed, vibrate))
+            handler.postDelayed({
+                tone.release()
+                onDone(success)
+            }, AlarmDurationPolicy.waitAfterToneMs(elapsed, vibrate))
+        }
+        // A sound that is still running was heard for the most part, so
+        // cutting it off here counts as played. The echo still needs its margin.
+        val cutOff = {
+            Log.w(TAG, "Alarm sound did not report its end")
+            tone.setVolume(0f, 0f)
+            end(success = true)
         }
         tone.setOnCompletionListener { end(success = true) }
         tone.setOnErrorListener { _, what, extra ->
@@ -96,7 +95,7 @@ class AlarmPlayer(
             end(success = false)
             true
         }
-        handler.postAtTime(timeout, cutOffAt)
+        handler.postAtTime(cutOff, tone, startedAt + AlarmDurationPolicy.TONE_TIMEOUT_MS)
         try {
             tone.start()
         } catch (e: IllegalStateException) {

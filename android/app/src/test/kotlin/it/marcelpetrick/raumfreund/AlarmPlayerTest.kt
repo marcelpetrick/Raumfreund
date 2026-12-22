@@ -87,6 +87,12 @@ class AlarmPlayerTest {
         idleFor(AlarmDurationPolicy.TONE_TIMEOUT_MS - 1L)
         assertEquals(emptyList<Boolean>(), answers)
 
+        // Silent from the cut-off on; the echo gets the usual margin.
+        idleFor(1L)
+        assertEquals(0f, players.single().leftVolume)
+        assertEquals(0f, players.single().rightVolume)
+        idleFor(AlarmDurationPolicy.OUTPUT_LATENCY_MARGIN_MS - 1L)
+        assertEquals(emptyList<Boolean>(), answers)
         idleFor(1L)
         assertEquals(listOf(true), answers)
         assertTrue(released())
@@ -119,20 +125,20 @@ class AlarmPlayerTest {
     }
 
     @Test
-    fun `a slow preparation shortens the cut-off but not the vibration`() {
+    fun `a slow preparation delays neither the vibration nor the cut-off`() {
         ShadowMediaPlayer.setMediaInfoProvider {
             ShadowSystemClock.advanceBy(Duration.ofMillis(PREPARE_MS))
             ShadowMediaPlayer.MediaInfo(60_000, 0)
         }
         play(sound = true, vibrate = true)
         players.single().invokeErrorListener(MediaPlayer.MEDIA_ERROR_IO, 0)
-        idleFor(AlarmDurationPolicy.VIBRATION_MS - 1L)
+        idleFor(AlarmDurationPolicy.VIBRATION_MS - PREPARE_MS - 1L)
         assertEquals(emptyList<Boolean>(), answers)
         idleFor(1L)
         assertEquals(listOf(false), answers)
 
-        play(sound = true, vibrate = false)
-        idleFor(AlarmDurationPolicy.TONE_TIMEOUT_MS - PREPARE_MS)
+        play(sound = true, vibrate = true)
+        idleFor(AlarmDurationPolicy.TONE_TIMEOUT_MS - PREPARE_MS + AlarmDurationPolicy.OUTPUT_LATENCY_MARGIN_MS)
         assertEquals(listOf(false, true), answers)
     }
 
@@ -243,6 +249,6 @@ class AlarmPlayerTest {
 
     private companion object {
         const val SOUND_MS = 1_180
-        const val PREPARE_MS = 300L
+        const val PREPARE_MS = 800L
     }
 }

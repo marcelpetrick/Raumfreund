@@ -129,8 +129,10 @@ watches for their absence:
   new phase at zero.
 - The native side answers when the player reports the end of the sound and
   the vibration is over, normally after about 1.3 s (whistle and hush 1.2 s
-  plus a latency margin, three vibration pulses 1.14 s). A sound without a
-  reported end is cut off 1.7 s after the call and counts as played. If no
+  plus a latency margin, three vibration pulses 1.14 s). The vibration starts
+  before the player is prepared, so a slow preparation cannot prolong it. A
+  sound without a reported end is cut off 1.7 s after the call, counts as
+  played and is answered after the same margin. If no
   answer has arrived after 2.5 s, the controller treats the output as failed
   and finishes it anyway; a later answer is ignored. Without this bound a lost answer would
   keep readings ignored and the no-reading watchdog paused for every later

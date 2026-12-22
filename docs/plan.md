@@ -25,6 +25,7 @@ reset, the shop filter or the recorder.
 | "Neuer Stern!" was shown for one reading (0.1 s) | fixed in 0.13.11: four seconds, announced to screen readers |
 | Chinese texts used two names for Mia | fixed in 0.13.12 |
 | `release_debug.sh` tagged whatever was checked out after the build, not what was built (medium) | fixed in 0.13.13; no published release was affected |
+| After a slow sound preparation the microphone listened while the phone still vibrated | fixed in 0.13.14 |
 
 ## Active: maintenance continuation and open work (2026-12-21)
 
