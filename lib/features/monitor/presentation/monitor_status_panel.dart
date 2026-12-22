@@ -269,8 +269,7 @@ class _QuietStarsState extends State<_QuietStars> {
     final progress = l10n.starsProgress(percent);
     final celebration = _celebrationText(l10n);
     return Semantics(
-      liveRegion: celebration != null,
-      label: [?celebration, ?starText, progress].join('. '),
+      label: [?starText, progress].join('. '),
       child: Column(
         children: [
           Row(
@@ -280,21 +279,27 @@ class _QuietStarsState extends State<_QuietStars> {
               const SizedBox(width: 6),
               // Flexible so large text scales wrap instead of overflowing.
               Flexible(
-                child: StableText(
-                  text: celebration ?? starText ?? '',
-                  variants: [
-                    for (final pet in PetKind.values)
-                      PetTexts(pet, l10n).levelUp(999),
-                    l10n.starsJustEarned,
-                    ?starText,
-                    // Longest realistic texts: no stars yet with a 3-digit
-                    // wallet, the widest session count with it, and the
-                    // wallet alone, so starting or stopping never jumps.
-                    l10n.starsWithTotal(0, 999),
-                    l10n.starsWithTotal(data.stars, 999),
-                    l10n.starsInShop(999),
-                  ],
-                  textAlign: TextAlign.center,
+                // A node of its own: the changing progress next to it would
+                // make a screen reader repeat the celebration.
+                child: Semantics(
+                  container: celebration != null,
+                  liveRegion: celebration != null,
+                  child: StableText(
+                    text: celebration ?? starText ?? '',
+                    variants: [
+                      for (final pet in PetKind.values)
+                        PetTexts(pet, l10n).levelUp(999),
+                      l10n.starsJustEarned,
+                      ?starText,
+                      // Longest realistic texts: no stars yet with a 3-digit
+                      // wallet, the widest session count with it, and the
+                      // wallet alone, so starting or stopping never jumps.
+                      l10n.starsWithTotal(0, 999),
+                      l10n.starsWithTotal(data.stars, 999),
+                      l10n.starsInShop(999),
+                    ],
+                    textAlign: TextAlign.center,
+                  ),
                 ),
               ),
             ],

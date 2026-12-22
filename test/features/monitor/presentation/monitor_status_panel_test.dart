@@ -220,6 +220,28 @@ void _levelUpTests() {
     expect(find.text(l10nDe.starsJustEarned), findsNothing);
   });
 
+  testWidgets('a new star is announced once, without counts or progress', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await _panelHeight(tester, _data(wallet: 7), 1);
+    await _panelHeight(tester, _data(wallet: 8, starEarned: true), 1);
+    await _panelHeight(tester, _data(wallet: 8), 1);
+    expect(
+      tester.getSemantics(find.text(l10nDe.starsJustEarned)),
+      isSemantics(label: l10nDe.starsJustEarned, isLiveRegion: true),
+    );
+    await tester.pump(const Duration(seconds: 4));
+    semantics.dispose();
+  });
+
+  testWidgets('stopping ends the star message', (tester) async {
+    await _panelHeight(tester, _data(wallet: 7), 1);
+    await _panelHeight(tester, _data(wallet: 8, starEarned: true), 1);
+    await _panelHeight(tester, _data(phase: MonitorPhase.idle, wallet: 8), 1);
+    expect(find.text(l10nDe.starsJustEarned), findsNothing);
+  });
+
   testWidgets('a level-up is not replaced by its star', (tester) async {
     await _panelHeight(tester, _data(kittyLevel: 1), 1);
     await _panelHeight(tester, _data(kittyLevel: 2, levelUpSequence: 1), 1);

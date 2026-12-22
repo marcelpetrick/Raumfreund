@@ -126,7 +126,9 @@ class AlarmPlayerTest {
 
     @Test
     fun `a slow preparation delays neither the vibration nor the cut-off`() {
+        val vibratingWhilePreparing = mutableListOf<Boolean>()
         ShadowMediaPlayer.setMediaInfoProvider {
+            vibratingWhilePreparing += vibrator.isVibrating
             ShadowSystemClock.advanceBy(Duration.ofMillis(PREPARE_MS))
             ShadowMediaPlayer.MediaInfo(60_000, 0)
         }
@@ -140,6 +142,7 @@ class AlarmPlayerTest {
         play(sound = true, vibrate = true)
         idleFor(AlarmDurationPolicy.TONE_TIMEOUT_MS - PREPARE_MS + AlarmDurationPolicy.OUTPUT_LATENCY_MARGIN_MS)
         assertEquals(listOf(false, true), answers)
+        assertTrue(vibratingWhilePreparing.isNotEmpty() && vibratingWhilePreparing.all { it })
     }
 
     @Test

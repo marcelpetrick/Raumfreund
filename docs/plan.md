@@ -30,6 +30,7 @@ reset, the shop filter or the recorder.
 | The production release workflow silently left out the promised license inventory (medium) | fixed in 0.13.16; no production release exists yet |
 | Chinese hint for too few readings said something else than the other languages | fixed in 0.13.17 |
 | The demo recording tapped a button that was renamed | fixed in 0.13.18 |
+| Review of these fixes in a fresh context (`d3ba467` to `fc9fe53`): mergeable; screen readers could repeat the star message, and one alarm test missed the order of vibration and preparation | fixed in 0.13.19 |
 
 ## Active: maintenance continuation and open work (2026-12-21)
 
