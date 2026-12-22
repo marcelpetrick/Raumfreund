@@ -83,7 +83,7 @@ jobs:
       - name: License inventory and checksums
         run: |
           cp LICENSE dist/LICENSE.txt
-          if [ -f assets/licenses/THIRD_PARTY_LICENSES.md ]; then cp assets/licenses/THIRD_PARTY_LICENSES.md dist/; fi
+          cp docs/third-party-licenses.md dist/THIRD_PARTY_LICENSES.md
           (cd dist && rm -f SHA256SUMS VERSION && sha256sum -- * > SHA256SUMS)
       - name: Attest build provenance
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2

@@ -27,14 +27,16 @@ reset, the shop filter or the recorder.
 | `release_debug.sh` tagged whatever was checked out after the build, not what was built (medium) | fixed in 0.13.13; no published release was affected |
 | After a slow sound preparation the microphone listened while the phone still vibrated | fixed in 0.13.14 |
 | CI skipped waiting runs of quick pushes, scanned only the newest commit for secrets, and left Dart code below `tool/` unchecked | fixed in 0.13.15 |
+| The production release workflow silently left out the promised license inventory (medium) | fixed in 0.13.16; no production release exists yet |
 
 ## Active: maintenance continuation and open work (2026-12-21)
 
-Owner instruction, final order of 2026-12-21: the winter edition comes
-first, starting with its design. Everything else is secondary. Skip mutation
-testing and Docker. Publish a debug release before 2026-12-22 07:10. At most two subagents run at the same time, in isolated
-worktrees with separate file scopes. Local `main` was fast-forwarded to
-`1073715` and the uncommitted dependency refresh reconciled with it.
+Owner instruction, final order of 2026-12-21: the winter edition comes first,
+starting with its design. Everything else is secondary. Skip mutation testing
+and Docker. Publish a debug release before 2026-12-22 07:10. At most two
+subagents run at the same time, in isolated worktrees with separate file
+scopes. Local `main` was fast-forwarded to `1073715` and the uncommitted
+dependency refresh reconciled with it.
 
 | Work | Owner | Status |
 | --- | --- | --- |
@@ -55,7 +57,7 @@ worktrees with separate file scopes. Local `main` was fast-forwarded to
 | Second review of code and documentation since 0.12.2 | Coordinator | done. In the main session and in fresh contexts: the findings on the alarm are listed above; a comparison of all documents with the code found 17 mismatches, fixed in 0.13.6 (the alarm rule shown in Settings) and 0.13.7 |
 | Repository-wide coverage gates, production signing, real-device checks | Owner decisions | open, see the [maintenance deferrals](maintenance-deferrals.md) |
 
-## Active: winter edition and working rules (2026-12-08)
+## Completed: winter edition and working rules (2026-12-08)
 
 Owner inputs: update this plan and `AGENTS.md` first, preserve the
 [winter requirements](christmas-winter-edition-requirements.md) byte for byte
@@ -65,10 +67,10 @@ Google Play remains deferred.
 
 | Work | Owner | Status |
 | --- | --- | --- |
-| Reconcile the supplied instructions with project rules and record the queue | Coordinator | first, in this update |
-| Complete the existing dependency refresh and verify it | Coordinator and agents | in progress |
+| Reconcile the supplied instructions with project rules and record the queue | Coordinator | done, `9a3cd1d` |
+| Complete the existing dependency refresh and verify it | Coordinator and agents | done, `ca2ac5c` |
 | Commit the raw winter requirements without edits | Coordinator | done, `dca4f61` |
-| Challenge and record the implementation and acceptance plan | Coordinator and reviewer | after raw commit |
+| Challenge and record the implementation and acceptance plan | Coordinator and reviewer | done, see the acceptance evidence below |
 | Generate, review and save three labeled concept options | Coordinator | done, see the [concept sheets](design/reindeer/README.md) |
 | Select the final reindeer appearance | Owner | done 2026-12-21: option B, Kitz |
 | Implement date, wallet and catalog rules with tests | Subagent | done, [ADR 0007](adr/0007-seasonal-content.md) |
@@ -78,21 +80,22 @@ Google Play remains deferred.
 | Check seasonal visuals, accessibility and performance on hardware | Owner | open |
 
 Guidance reconciliation: retain GPL-3.0-only, the approved local debug signing
-process, Ruff as the Python formatter and the no-emulator rule. Keep the
-existing general coverage floor until the owner explicitly adopts a stricter
-repository-wide floor. Apply the winter specification's 100% line, branch
-and mutation gates to its own changed production code. Report any gaps and
-keep physical Android acceptance open until tested.
+process, Ruff as the Python formatter and the no-emulator rule. The
+repository-wide floor is 99% line and branch coverage since 2026-12-21. Apply
+the winter specification's 100% line, branch and mutation gates to its own
+changed production code. Report any gaps and keep physical Android acceptance
+open until tested.
 
 Implementation decisions for the winter edition:
 
 - Capture the local calendar date once in app composition. Inject the date
   for tests. Reconcile before publishing loaded wallet state. Keep December
   ownership on disk year-round and clear expired or stale-year selections.
-- Add seasonal ownership, equipment and the prior pet to the serialized
-  wallet snapshot. Migrate schemas 1–3 and preserve future-schema write
-  protection. Keep purchases and balance updates atomic. Preserve Mia and
-  Flocke eligibility, saved cosmetics and the existing star rate.
+- Add seasonal ownership, equipment and the prior pet to the serialized wallet
+  snapshot. Migrate schemas 1–3 (superseded in 0.12.8: schemas 1–4 load empty)
+  and preserve future-schema write protection. Keep purchases and balance
+  updates atomic. Preserve Mia and Flocke eligibility, saved cosmetics and the
+  existing star rate.
 - Use a data-driven catalog. Provide winter night, snow, Bethlehem star,
   nativity and standalone candles, plus tree candles, lights and topper.
   Keep the nativity compatible with the reindeer. Use the existing 3–12-star
@@ -125,7 +128,7 @@ raw commit and will map these IDs to exact tests and evidence. Use the minor
 version bump for the integrated winter feature. Never claim a gate passed
 without measured results.
 
-## Active: dependency refresh and repository status (2026-12-08)
+## Completed: dependency refresh and repository status (2026-12-08)
 
 Baseline: clean `main` at `9077bce`, version `0.11.3+108`. The latest public
 debug APK is `debug-v0.11.0-build105`. Google Play remains deferred.
@@ -135,7 +138,7 @@ debug APK is `debug-v0.11.0-build105`. Google Play remains deferred.
 | Check stable Flutter and Dart packages, resolve lockfiles and licenses | Coordinator | Flutter 3.50.2, Dart 3.14.2, Material migration and both locks resolved |
 | Check Python and Node tooling and regenerate locks | Tooling agent | focused checks passed, including 60 Python tests and all four OSV scans |
 | Check Android, Docker and GitHub Actions compatibility | Android agent | native and release build passed, JNI verifier updated for the new plugin ABI |
-| Reconcile status, run full gate, bump version and commit | Coordinator | 715 Flutter tests passed, clean analysis after Material migration, complete gate pending |
+| Reconcile status, run full gate, bump version and commit | Coordinator | 715 Flutter tests passed, clean analysis after Material migration, landed in `ca2ac5c` |
 
 Use the official stable Flutter release and its bundled Dart. Retain any pin
 that is incompatible with the supported toolchain and record the reason.
@@ -149,7 +152,10 @@ new methods against a minified release APK. Retain ktlint 1.8.0 because the
 2.0.0 native binary crashes during lint and its JVM artifact needs Java 26.
 Keep AGP and Kotlin within the Flutter template's supported release lines.
 
-## Active: repository maintenance (2026-12-09)
+## Completed: repository maintenance (2026-12-09)
+
+Continued and finished in the section of 2026-12-21 above; the rows show the
+result. Mutation testing was excluded by the owner.
 
 Verdict: repair the confirmed npm advisory against committed `main` first.
 The winter feature work remains in its existing checkout and worktrees.
@@ -159,17 +165,17 @@ from `12162e6`, with the APK, checksums and version file.
 
 | Package | Owner | Status |
 | --- | --- | --- |
-| Pipeline and security | Coordinator | OSV reproduced three minimatch advisories on 11.0.4. The 11.0.12 lockfile passes npm audit and OSV. A warm install was shown to refresh when its lock changes. Full gate pending. |
-| Stable dependency updates | Coordinator | Flutter 3.50.2 verified in the official stable registry. Wider candidate and full gate pending. |
-| Markdown, Mermaid and README | Documentation reviewer | Seven Markdown violations and a Mermaid parse failure reproduced. Fix verified in an isolated patch, pending integration. |
-| Coverage and mutation | Metrics reviewer | Existing CI gates Dart application lines at 95%. Baseline app Dart 3,653/3,662 lines and 1,197/1,223 branches, excluding generated localizations. Repository-wide metrics, gates and badges remain open. |
+| Pipeline and security | Coordinator | done, `1073715`: three minimatch advisories reproduced and closed with the 11.0.12 lockfile |
+| Stable dependency updates | Coordinator | done in `ca2ac5c` and 0.12.5 |
+| Markdown, Mermaid and README | Documentation reviewer | done: seven Markdown violations and a Mermaid parse failure fixed, all diagrams render |
+| Coverage and mutation | Metrics reviewer | coverage done: 99 % line and branch gates since 0.12.4, Kotlin since 0.13.5; mutation testing excluded by the owner |
 | Production publication | Coordinator and owner | Requires passing maintenance gates, device acceptance and the four release environment signing secrets. |
-| Run artifacts | Coordinator | Isolated checkout and cache inventory recorded. Remove run-owned reproducible artifacts after verification. |
+| Run artifacts | Coordinator | removed on 2026-12-22 |
 
 Check the current remote before pushing. If a candidate fails the gate, keep
 it local. Roll back a pushed regression with a corrective commit.
 
-## Active: whole-project review and fixes (2026-11-07)
+## Completed: whole-project review and fixes (2026-11-07)
 
 Verdict: review the complete current app, native host, tooling, CI,
 documentation and architecture at `7241b91`, rank up to twenty independently
@@ -179,13 +185,13 @@ does not limit the review. Do not invent findings to fill the list.
 
 | Package | Owner | Status |
 | --- | --- | --- |
-| Monitor domain, session lifecycle and alarms | Domain reviewer | reviewed; teardown fix and regression tests in progress |
-| Android recorder, permissions, channels and alarm | Native reviewer | reviewed; one permission finding |
+| Monitor domain, session lifecycle and alarms | Domain reviewer | done; teardown fix in `77c335d` |
+| Android recorder, permissions, channels and alarm | Native reviewer | done; permission finding fixed in 0.13.1 |
 | UI, settings, shop and persistence | UI reviewer | reviewed; settings protection independently reviewed and locally gated (715 tests, 99.75% coverage) |
 | Tooling, CI, documentation, architecture and integration | Coordinator and reviewers | reviewed; Docker notice implemented and reviewed, documentation corrected |
 | Verify, rank and document findings | Coordinator | twenty ranked findings plus two additional documentation corrections in `docs/reviews/2026-11-07-current-state.md` |
-| Fix confirmed findings, test, independently review critical logic | Coordinator and reviewers | settings protection and teardown fixes independently reviewed; remaining findings open |
-| Full gate, atomic versioned commits, push and verify CI | Coordinator | review and Docker notice `4d3c345` has green CI; settings full gate passed, commit next; teardown and remaining findings follow |
+| Fix confirmed findings, test, independently review critical logic | Coordinator and reviewers | done except finding 10 (Android SDK packages in the Docker image are not pinned), still open in the [review](reviews/2026-11-07-current-state.md) |
+| Full gate, atomic versioned commits, push and verify CI | Coordinator | done, last fixes in 0.13.1 |
 | Physical device behaviour and production acceptance | Owner | open |
 
 Baseline: `main` and `origin/main` at `7241b91`, `0.11.1+106`; CI and Docker
@@ -265,9 +271,9 @@ available. Real-device checks remain open and no production signing is implied.
 
 Verdict: correct the confirmed detached-during-permission race and verify the
 Flocke selection flow end to end. The owner requested a review of the current
-code, focused on the new Flocke work, fixes for confirmed issues, updates to this plan and AGENTS.md, and a public debug release. Issue #17
-remains open. The owner also asked to verify quick-star mode for testing Flocke
-on a phone.
+code, focused on the new Flocke work, fixes for confirmed issues, updates to
+this plan and AGENTS.md, and a public debug release. Issue #17 remains open.
+The owner also asked to verify quick-star mode for testing Flocke on a phone.
 
 At that review, the `0.10.0+101` debug release was `debug-v0.10.0-build101` at
 `4c93985`; local gate (696 tests, 99.75% coverage), GitHub CI and Docker passed.
@@ -302,7 +308,9 @@ checks; verify the downloaded APK checksum, debug certificate and source tag.
 
 Verdict: implement Flocke as a selectable second companion with the same
 measurement, alarm, background and accessibility behavior as Mia. The owner
-chose the name Flocke and approved the concept art in issue #17. The owner also requested a public debug release; Google Play publication remains deferred.
+chose the name Flocke and approved the concept art in issue #17. The owner
+also requested a public debug release; Google Play publication remains
+deferred.
 
 Decisions and assumptions:
 
@@ -314,15 +322,17 @@ Decisions and assumptions:
   unknown or locked selections to Mia. Reset returns to Mia. Never overwrite
   an unavailable wallet; merge stars earned before loading as before.
 - D3: Recreate the approved husky design in the existing vector painter style,
-  with matching blue eyes (owner's later redesign decision), happy/uneasy/scared/sleeping moods, alarm
-  escape, return and wake-up. Use the same controller and motion semantics as
-  Mia; no microphone, alarm, or background-recording rules change.
+  with matching blue eyes (owner's later redesign decision),
+  happy/uneasy/scared/sleeping moods, alarm escape, return and wake-up. Use
+  the same controller and motion semantics as Mia; no microphone, alarm, or
+  background-recording rules change.
 - D4: Existing levels, earned stars and shop items are shared. Pet selection
   stops measurement like the shop already does; it never restarts implicitly.
   Text and accessibility labels must identify the selected companion in all
   four languages. Reduced motion and large text must remain usable.
-- D5: This request authorizes implementation on `main` and a debug release, not a Play release;
-  keep issues #9 and #17 open unless the owner explicitly requests closure.
+- D5: This request authorizes implementation on `main` and a debug release,
+  not a Play release; keep issues #9 and #17 open unless the owner explicitly
+  requests closure.
 
 | Package | Owner | Status |
 | --- | --- | --- |
@@ -353,10 +363,11 @@ messages must identify the selected pet in every language.
 
 ## Previous handover and public debug release (2026-11-06)
 
-Historical update: `debug-v0.9.6-build99` was published from `2acfa67` and includes
-the settings fix. At that time `main` at `c1b159f` had green CI and Docker checks. The local debug
-certificate matches the previous release. Flutter 3.47.9 is the newest stable
-release in the official Linux release manifest (checked 2026-11-06).
+Historical update: `debug-v0.9.6-build99` was published from `2acfa67` and
+includes the settings fix. At that time `main` at `c1b159f` had green CI and
+Docker checks. The local debug certificate matches the previous release.
+Flutter 3.47.9 is the newest stable release in the official Linux release
+manifest (checked 2026-11-06).
 
 Verdict: publish the independently checked preferences fix as a public debug
 APK so the owner can retest settings on a real phone. The owner explicitly
