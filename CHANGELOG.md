@@ -138,3 +138,4 @@ these lines (see docs/releasing.md).
 * v0.13.9 asks before leaving Settings with unsaved changes; the back arrow used to drop them silently
 * v0.13.10 keeps every dialog and the About headings readable at doubled text size on small phones
 * v0.13.11 shows "Neuer Stern!" for four seconds instead of a tenth of a second
+* v0.13.12 uses one name for Mia in all Chinese texts

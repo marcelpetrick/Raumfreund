@@ -450,12 +450,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String levelUpMessage(int level) {
-    return '米娅升到了 $level 级！';
+    return 'Mia 升到了 $level 级！';
   }
 
   @override
   String shopLevel(int level) {
-    return '米娅的等级：$level';
+    return 'Mia 的等级：$level';
   }
 
   @override
@@ -464,13 +464,13 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get shopDance => '米娅，跳个舞！';
+  String get shopDance => 'Mia，跳个舞！';
 
   @override
-  String get shopDanceLocked => '达到 2 级后，米娅会为你跳舞。';
+  String get shopDanceLocked => '达到 2 级后，Mia 会为你跳舞。';
 
   @override
-  String get shopDanceReduced => '米娅正在为你跳舞！';
+  String get shopDanceReduced => 'Mia 正在为你跳舞！';
 
   @override
   String shopBalance(int count) {
