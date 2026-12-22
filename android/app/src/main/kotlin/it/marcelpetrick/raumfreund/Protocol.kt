@@ -5,7 +5,8 @@ package it.marcelpetrick.raumfreund
 
 /**
  * Names and wire values of the platform channel protocol.
- * Source of truth: docs/platform-channels.md (mirrored in lib/core/platform_channels.dart).
+ * Source of truth: docs/platform-channels.md. The Dart side repeats them in
+ * platform_monitor_ports.dart and platform_app_info.dart.
  */
 object ChannelNames {
     /** Method channel for all commands. */

@@ -120,7 +120,7 @@ shop_scene() {
 	sleep 1.0
 	tap_text Kaufen 0
 	sleep 1.2
-	tap_text Anlegen 0
+	tap_text Geben 0
 	sleep 1.0
 	swipe 540 1000 540 1900 600
 	sleep 2
