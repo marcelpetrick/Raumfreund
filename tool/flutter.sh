@@ -40,7 +40,7 @@ install_sdk() {
 	echo "Installing Flutter ${pinned} into ${sdk_dir} …" >&2
 	local archive
 	archive="$(mktemp)"
-	curl -sSfL -o "${archive}" "${base_url}/flutter_linux_${pinned}-stable.tar.xz" || exit 2
+	curl -sSfL --retry 3 --retry-all-errors -o "${archive}" "${base_url}/flutter_linux_${pinned}-stable.tar.xz" || exit 2
 	if ! echo "${pinned_sha256}  ${archive}" | sha256sum --check --quiet; then
 		echo "Checksum mismatch for Flutter ${pinned} archive" >&2
 		rm -f "${archive}"

@@ -231,6 +231,8 @@ flowchart LR
 2. GitHub CI splits selected steps from that same script into static, test and
    Android jobs. The Docker workflow separately builds and verifies the image;
    on eligible non-pull-request runs it publishes the verified image to GHCR.
+   A version tag must first pass the release version check; `latest` follows
+   the head of `main` only.
    Docker's build stage runs Dart checks and builds an APK; its final nginx
    image serves a download page and artifacts. This server is separate from the
    offline Android app.

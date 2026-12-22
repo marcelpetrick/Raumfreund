@@ -37,6 +37,7 @@ git-ignored); nothing is installed globally. Supported platform for downloads: *
 | `check_release_version.sh` | Checks tag, pubspec, changelog and monotonic build consistency; only `vX.Y.Z` tags, prerelease tags are rejected. | 0 valid; 1 inconsistent; 2 usage |
 | `write_release_notes.sh` | Renders concise notes for a verified artifact directory. | 0 success; 1 missing artifacts; 2 usage |
 | `publish_release.sh` | Creates one GitHub Release from verified notes and artifacts; only `vX.Y.Z` tags, prerelease tags (`vX.Y.Z-rc.1`) are rejected before `gh` runs. | `gh` status; 1 missing files; 2 usage/invalid tag/tool missing |
+| `publish_image.sh` | Pushes the verified Docker image, three attempts per request. `versioned <image>` pushes every tag except `latest` and prints the digest to attest; `latest <image> <commit>` then moves `latest` if the commit is still the head of `main`. Tags come from standard input. Used by the Docker workflow. | 0 published, or `latest` left alone on purpose; 1 request failed or digest unknown; 2 usage or unusable tags |
 | `docker_check.sh` | Builds/starts the APK server and verifies health, version, download, checksum and APK structure. | 0 success; 1 failed check; 2 usage/Docker missing |
 
 Typical first run:

@@ -22,8 +22,23 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 3
+  # "/" stands for the workflows; a composite action needs its own entry.
   - package-ecosystem: github-actions
-    directory: /
+    directories:
+      - /
+      - /.github/actions/setup
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+  - package-ecosystem: docker
+    directory: /docker
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 3
+  # uv, not pip: requirements-dev.txt is locked with "uv pip compile"
+  # (review rule for these proposals: docs/toolchain.md).
+  - package-ecosystem: uv
+    directory: /tool
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 3

@@ -21,7 +21,8 @@ host against the real `main()` with a simulated Android channel.
 | Work | Owner | Status |
 | --- | --- | --- |
 | Refresh description, topics and README badges; release 0.13.24 | Coordinator | done: `debug-v0.13.24-build148` on `6e4eada`, CI and Docker green |
-| Update Flutter, OSV-Scanner and the Docker inputs; check all GitHub Actions | Coordinator | done in 0.13.25; every action already is the newest release |
+| Update Flutter, OSV-Scanner and the Docker inputs; check all GitHub Actions | Coordinator | done in 0.13.25; every action already is the newest release; full gate passed, published in `b214f2c` |
+| Review of the pipeline and GitHub Actions | One reviewer | 3 medium and 5 low findings; Docker publication, version tags, update proposals, download retries and build cache fixed in 0.13.26, the rest follows |
 | Review round 1: code, architecture, documents | Three reviewers | reports in, fixes in work |
 | Review rounds 2 and 3 | Three reviewers each | open |
 | End-to-end tests through the real entry point | Test package | in work |

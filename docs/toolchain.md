@@ -59,6 +59,26 @@ from adding packages in whatever version is current, so a missing package
 fails the image build. A new platform revision fails it too: check it, then
 change the expected revision in `docker/Dockerfile`.
 
+## Published image
+
+The Docker workflow pushes the version and commit tags first, attests their
+digest and only then moves `latest`. `latest` is the newest verified build of
+`main`: a re-run for an older commit leaves it alone, and a version tag never
+moves it, because a tag on an older commit would turn it back. Use the version
+tag to get a certain release. A version tag must match `pubspec.yaml` and
+`CHANGELOG.md` before its image is built.
+
+Only the `toolchain` stage is kept in the build cache. Every commit changes the
+version in `pubspec.yaml` and so invalidates all later layers.
+
+## Proposals for the Python tools
+
+`tool/requirements-dev.txt` is locked with `uv pip compile`, so Dependabot uses
+its `uv` ecosystem for `/tool`. Accept a proposal only if it changes
+`requirements-dev.in` and `requirements-dev.txt` together and keeps the hashes
+and the `--universal` option in the header. Otherwise change the `.in` file and
+run the command from [`tool/README.md`](../tool/README.md#python-tooling).
+
 ## Why a project-local Flutter SDK
 
 `tool/flutter.sh` downloads the official release archive of the pinned version
