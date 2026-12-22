@@ -12,8 +12,9 @@
 # query that fails stops the run) -> collect the CHANGELOG entries since the
 # previous debug release (missing entry stops the run) -> tool/build_apk.sh ->
 # verify checksum, package, version, permissions and that the only signer is
-# the pinned debug certificate -> render release notes -> create and push the
-# annotated tag -> `gh release create --latest`.
+# the pinned debug certificate -> SPDX SBOM of this APK, validated and added to
+# SHA256SUMS (tool/build_sbom.sh) -> render release notes -> create and push
+# the annotated tag -> `gh release create --latest`.
 # --dry-run does everything except tag, push and publish, and prints the notes.
 # Every gh call names origin's repository (--repo), independent of the
 # caller's directory.
@@ -43,6 +44,8 @@ root_dir="${RAUMFREUND_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
 dist="${root_dir}/dist"
 # shellcheck source=tool/lib/android_sdk.sh
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib/android_sdk.sh"
+# shellcheck source=tool/lib/certificate_pin.sh
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib/certificate_pin.sh"
 package_id="it.marcelpetrick.raumfreund"
 cert_pin_file="config/debug-release-certificate.sha256" # relative to root_dir
 dry_run=0
@@ -103,21 +106,6 @@ resolve_github_repo() {
 	gh_repo="${path}"
 }
 
-# Prints a SHA-256 digest in lowercase without colons and whitespace.
-normalize_digest() {
-	tr -d ':[:space:]' <<<"$1" | tr '[:upper:]' '[:lower:]'
-}
-
-# Prints the pinned certificate digest; dies if the file is missing or does
-# not hold exactly one SHA-256 fingerprint besides # comments.
-pinned_certificate() {
-	local file="${root_dir}/${cert_pin_file}" pin
-	[[ -f "${file}" ]] || die "${cert_pin_file} is missing"
-	pin="$(normalize_digest "$(grep -v '^[[:space:]]*#' "${file}" || true)")"
-	[[ "${pin}" =~ ^[0-9a-f]{64}$ ]] || die "${cert_pin_file} holds no SHA-256 fingerprint"
-	printf '%s\n' "${pin}"
-}
-
 # Prints the SHA of tag $1 on origin, "absent", or "unknown" if origin cannot
 # be queried; only "absent" proves that origin lacks the tag.
 remote_tag_state() {
@@ -172,7 +160,8 @@ check_preconditions() {
 	*) die "tag ${tag} already exists on origin" ;;
 	esac
 	resolve_github_repo
-	pinned_certificate >/dev/null || exit 1
+	read_certificate_pin "${root_dir}/${cert_pin_file}" >/dev/null || exit 1
+	"${root_dir}/tool/build_sbom.sh" --check || exit 2
 }
 
 # Sets aapt2 and apksigner from the pinned build-tools directory.
@@ -216,13 +205,25 @@ verify_artifacts() {
 # Dies unless ${certs} lists exactly one signer and its certificate is the
 # pinned one: Android refuses updates signed with a different certificate.
 verify_certificate() {
-	local pin digests
-	pin="$(pinned_certificate)" || exit 1
-	digests="$(sed -n 's/^Signer #[0-9]* certificate SHA-256 digest: *//p' <<<"${certs}")"
-	[[ -n "${digests}" && "$(wc -l <<<"${digests}")" -eq 1 ]] ||
-		die "APK must have exactly one signer, apksigner reported: ${digests:-none}"
-	[[ "$(normalize_digest "${digests}")" == "${pin}" ]] ||
-		die "signing certificate ${digests} does not match the pinned debug certificate ${pin} (${cert_pin_file})"
+	local pin digest
+	pin="$(read_certificate_pin "${root_dir}/${cert_pin_file}")" || exit 1
+	digest="$(single_signer_digest <<<"${certs}")" || exit 1
+	[[ "${digest}" == "${pin}" ]] ||
+		die "signing certificate ${digest} does not match the pinned debug certificate ${pin} (${cert_pin_file})"
+}
+
+# Prints the file name of the SBOM of a "X.Y.Z+N" version.
+sbom_name() { printf 'raumfreund-%s.spdx.json' "${1%+*}"; }
+
+# Writes the validated SBOM of the verified APK and adds it to SHA256SUMS.
+add_sbom() {
+	local version="$1" name
+	name="$(sbom_name "${version}")"
+	"${root_dir}/tool/build_sbom.sh" --output "${dist}/${name}" \
+		--artifact "${dist}/raumfreund-${version%+*}-debugsigned.apk" ||
+		die "no valid SBOM; nothing tagged"
+	(cd "${dist}" && sha256sum -- "${name}" >>SHA256SUMS && sha256sum -c SHA256SUMS >/dev/null) ||
+		die "SHA256SUMS check failed"
 }
 
 # Prints the badging permissions in plain words, comma separated.
@@ -275,7 +276,9 @@ certificate (see the certificate digest below).
 - APK SHA-256: \`${apk_sha}\`
 - Permissions: $(permission_summary)
 
-Use the attached \`SHA256SUMS\` file to verify the downloaded APK.
+Use the attached \`SHA256SUMS\` file to verify the downloaded APK. The attached
+\`$(sbom_name "${version}")\` is an SPDX 2.3 software bill of materials: it lists
+every component of this APK with version and licence.
 NOTES
 }
 
@@ -374,6 +377,7 @@ publish() {
 	push_tag "${tag}"
 	gh_repo_call release create "${tag}" \
 		"${dist}/raumfreund-${version%+*}-debugsigned.apk" "${dist}/SHA256SUMS" "${dist}/VERSION" \
+		"${dist}/$(sbom_name "${version}")" \
 		--title "Raumfreund ${version%+*}+${version#*+} – Debug APK" \
 		--notes-file "${notes}" --latest --verify-tag ||
 		recover_failed_release "${tag}"
@@ -392,6 +396,7 @@ main() {
 	commit="$(git_root rev-parse HEAD)" || die "cannot resolve HEAD"
 	"${root_dir}/tool/build_apk.sh" --commit "${commit:0:12}" || die "build failed"
 	verify_artifacts "${version}"
+	add_sbom "${version}"
 	notes="$(mktemp)"
 	trap 'rm -f "${notes_file}"' EXIT
 	notes_file="${notes}"

@@ -15,8 +15,8 @@
 # Build:  docker build -f docker/Dockerfile -t raumfreund .
 # Run:    docker run --rm -p 8080:8080 raumfreund   → http://localhost:8080
 # Signing material is passed as BuildKit secret "keystore_properties" plus
-# "keystore" (see docs/releasing.md); without it the APK is debug-signed and
-# named *-debugsigned.apk.
+# "keystore" (see "Signed build with Docker" in docs/releasing.md); without it
+# the APK is debug-signed and named *-debugsigned.apk.
 
 FROM eclipse-temurin:21-jdk-noble@sha256:94b1944cddd1829ecf6adec6f7b0dd9eb8727320d91309cf053ee9429baf5630 AS toolchain
 
@@ -35,7 +35,7 @@ RUN apt-get update \
     && apt-get install -y --no-install-recommends ca-certificates curl git unzip xz-utils \
     && rm -rf /var/lib/apt/lists/*
 
-RUN curl -sSfL -o /tmp/tools.zip \
+RUN curl -sSfL --retry 3 --retry-all-errors -o /tmp/tools.zip \
         "https://dl.google.com/android/repository/commandlinetools-linux-${ANDROID_CMDLINE_TOOLS_BUILD}_latest.zip" \
     && echo "${ANDROID_CMDLINE_TOOLS_SHA256}  /tmp/tools.zip" | sha256sum --check \
     && mkdir -p "${ANDROID_HOME}/cmdline-tools" \
@@ -57,7 +57,7 @@ RUN sdkmanager --install "cmake;3.22.1" >/dev/null
 RUN sdkmanager --install "platforms;android-35" >/dev/null \
     && grep -qx 'Pkg.Revision=2' "${ANDROID_HOME}/platforms/android-35/source.properties" \
     && grep -qx 'Pkg.Revision=2' "${ANDROID_HOME}/platforms/android-36/source.properties" \
-    && curl -sSfL -o /tmp/platform-tools.zip \
+    && curl -sSfL --retry 3 --retry-all-errors -o /tmp/platform-tools.zip \
         "https://dl.google.com/android/repository/platform-tools_r${ANDROID_PLATFORM_TOOLS_VERSION}-linux.zip" \
     && echo "${ANDROID_PLATFORM_TOOLS_SHA256}  /tmp/platform-tools.zip" | sha256sum --check \
     && unzip -q /tmp/platform-tools.zip -d "${ANDROID_HOME}" \

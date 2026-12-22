@@ -2,7 +2,8 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # Copyright (C) 2026 Marcel Petrick <mail@marcelpetrick.it>
 #
-# Tests write_signing_config.sh in an isolated temporary signing directory.
+# Tests write_signing_config.sh in an isolated temporary signing directory with
+# a throw-away key, including the comparison with the pinned certificate.
 # Usage: tool/tests/test_write_signing_config.sh
 # Exit codes: 0 passed; 1 assertion/script failure.
 set -euo pipefail
@@ -12,6 +13,9 @@ script="${root_dir}/tool/write_signing_config.sh"
 work="$(mktemp -d)"
 trap 'rm -rf "${work}"' EXIT
 export RAUMFREUND_SIGNING_DIR="${work}/target"
+export RAUMFREUND_ROOT="${work}/repo"
+pin_file="${RAUMFREUND_ROOT}/config/upload-certificate.sha256"
+mkdir -p "${RAUMFREUND_ROOT}/config"
 
 fail() { echo "not ok - $*" >&2 && exit 1; }
 ok() { echo "ok   - $*"; }
@@ -35,12 +39,41 @@ keytool -genkeypair -keystore "${work}/source.jks" -storepass changeit \
 	-keypass changeit -alias raumfreund -keyalg RSA -dname 'CN=Raumfreund Test' \
 	-validity 1 >/dev/null 2>&1
 encoded="$(base64 -w 0 "${work}/source.jks")"
-ANDROID_KEYSTORE_BASE64="${encoded}" ANDROID_KEYSTORE_PASSWORD=changeit \
-	ANDROID_KEY_ALIAS=raumfreund ANDROID_KEY_PASSWORD=changeit "${script}" >/dev/null
+fingerprint="$(keytool -list -v -keystore "${work}/source.jks" -storepass changeit \
+	-alias raumfreund | sed -n 's/^[[:space:]]*SHA256: *//p')"
+
+# write_config [alias]: run the script with the valid throw-away key.
+write_config() {
+	ANDROID_KEYSTORE_BASE64="${encoded}" ANDROID_KEYSTORE_PASSWORD=changeit \
+		ANDROID_KEY_ALIAS="${1:-raumfreund}" ANDROID_KEY_PASSWORD=changeit "${script}"
+}
+
+# expect_blocked <case> <message> [alias]: the key must be refused, and nothing
+# may be left in the signing directory.
+expect_blocked() {
+	local out status=0
+	out="$(write_config "${3:-}" 2>&1)" || status=$?
+	[[ ${status} -eq 1 ]] || fail "$1: want exit 1, got ${status}: ${out}"
+	grep -qF -- "$2" <<<"${out}" || fail "$1: no '$2' in: ${out}"
+	[[ -z "$(ls -A "${RAUMFREUND_SIGNING_DIR}" 2>/dev/null)" ]] || fail "$1: files left"
+	ok "$1"
+}
+
+expect_blocked "missing pin blocks the release" "upload-certificate.sha256 is missing"
+echo '# fingerprint follows once the key exists' >"${pin_file}"
+expect_blocked "pin file without a value is refused" "holds no SHA-256 fingerprint"
+printf '0%.0s' {1..64} >"${pin_file}"
+expect_blocked "placeholder of zeros is refused" "holds no SHA-256 fingerprint"
+echo 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef >"${pin_file}"
+expect_blocked "a key with another certificate is refused" "does not match the pinned upload certificate"
+expect_blocked "an unknown key alias is refused" "password or alias is invalid" nobody
+
+printf '# upload certificate\n%s\n' "${fingerprint}" >"${pin_file}"
+write_config >/dev/null
 [[ -s "${RAUMFREUND_SIGNING_DIR}/upload-keystore.jks" ]] || fail "key missing"
 grep -q '^keyAlias=raumfreund$' "${RAUMFREUND_SIGNING_DIR}/key.properties" ||
 	fail "properties missing"
-ok "valid keystore and properties written"
+ok "keystore with the pinned certificate and properties written"
 
 "${script}" --remove
 [[ ! -e "${RAUMFREUND_SIGNING_DIR}/key.properties" ]] || fail "remove failed"

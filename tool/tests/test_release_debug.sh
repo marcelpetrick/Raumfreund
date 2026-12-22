@@ -56,6 +56,13 @@ mkdir -p "$(dirname "$0")/../dist" && cd "$(dirname "$0")/../dist"
 echo apk >raumfreund-1.2.3-debugsigned.apk && echo 1.2.3+45 >VERSION
 sha256sum raumfreund-1.2.3-debugsigned.apk >SHA256SUMS
 EOF
+	write_stub "${fake}/tool/build_sbom.sh" <<'EOF'
+echo "build_sbom $*" >>"${CALLS}"
+[[ "$1" != --check ]] || exit "${FAKE_SBOM_CHECK:-0}"
+[[ "${FAKE_SBOM_FAILS:-}" != 1 ]] || exit 1
+[[ "$1 $3" == "--output --artifact" && -f "$4" ]] || exit 2
+echo sbom >"$2"
+EOF
 	printf '%s\n' '# Changelog' '* v1.2.1 adds an old feature' \
 		'* v1.2.2 adds a middle feature' '* v1.2.3 adds a test feature' >"${fake}/CHANGELOG.md"
 	write_pin '01:23:45:67:89:AB:CD:EF:01:23:45:67:89:AB:CD:EF:01:23:45:67:89:AB:CD:EF:01:23:45:67:89:AB:CD:EF'
@@ -243,7 +250,8 @@ test_dry_run() {
 	run_release 0 "dry run, would publish ${tag}" "${env_base[@]}" "${script}" --dry-run
 	for expected in '# Raumfreund 1.2.3+45 — public debug APK' 'adds a test feature' \
 		'Minimum Android: API 24' 'Target Android API: 36' 'microphone, vibration; no Internet' \
-		"Signing certificate SHA-256: \`${pin}\`" "Source commit: \`aaaaaaaaaaaaaaaa\`"; do
+		"Signing certificate SHA-256: \`${pin}\`" "Source commit: \`aaaaaaaaaaaaaaaa\`" \
+		"\`raumfreund-1.2.3.spdx.json\` is an SPDX 2.3"; do
 		grep -qF -- "${expected}" <<<"${LAST_OUT}" || fail "notes lack '${expected}'"
 	done
 	expect_no_call 'git .*(tag -a|push)|gh release create'
@@ -276,6 +284,23 @@ test_certificate_pin() {
 	write_pin "${pin}"
 	run_release 0 'dry run' "${env_base[@]}" "${script}" --dry-run
 	write_pin '01:23:45:67:89:AB:CD:EF:01:23:45:67:89:AB:CD:EF:01:23:45:67:89:AB:CD:EF:01:23:45:67:89:AB:CD:EF'
+}
+
+# Every release carries a validated SBOM of exactly its APK; without one
+# nothing is tagged, pushed or published.
+test_sbom() {
+	run_release 2 '' "${env_base[@]}" FAKE_SBOM_CHECK=2 "${script}"
+	expect_no_call '^build_apk$|git .*(tag -a|push)|gh release create'
+	run_release 1 'no valid SBOM' "${env_base[@]}" FAKE_SBOM_FAILS=1 "${script}" --dry-run
+	run_release 1 'no valid SBOM' "${env_base[@]}" FAKE_SBOM_FAILS=1 "${script}"
+	expect_call '^build_apk$'
+	expect_no_call 'git .*(tag -a|push)|gh release create'
+	expect_state local_tag absent
+	run_release 0 "published ${tag}" "${env_base[@]}" "${script}"
+	expect_call '^build_sbom .*/raumfreund-1.2.3.spdx.json --artifact .*/raumfreund-1.2.3-debugsigned.apk$'
+	expect_call 'gh release create .*/dist/raumfreund-1.2.3.spdx.json '
+	(cd "${fake}/dist" && sha256sum -c SHA256SUMS >/dev/null) || fail "SHA256SUMS is wrong"
+	[[ "$(wc -l <"${fake}/dist/SHA256SUMS")" -eq 2 ]] || fail "SHA256SUMS must list APK and SBOM"
 }
 
 # gh must target origin's repository whatever the caller's directory is.
@@ -365,6 +390,7 @@ test_changelog_failures
 test_dry_run
 test_changelog_range
 test_certificate_pin
+test_sbom
 test_repository_binding
 test_changes_during_build
 test_publish

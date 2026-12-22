@@ -25,7 +25,8 @@ trap 'rm -rf "${work}"' EXIT
 "${gitleaks}" git --no-banner --redact "${root_dir}"
 git -C "${root_dir}" ls-files --cached --others --exclude-standard -z |
 	while IFS= read -r -d '' path; do
-		[[ -e "${root_dir}/${path}" ]] && printf '%s\0' "${path}"
+		# An if, not &&: a deleted last file must not end the loop with status 1.
+		if [[ -e "${root_dir}/${path}" ]]; then printf '%s\0' "${path}"; fi
 	done |
 	tar -C "${root_dir}" --null -cf - --files-from=- |
 	tar -xf - -C "${work}"

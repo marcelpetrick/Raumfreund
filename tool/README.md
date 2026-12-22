@@ -25,6 +25,8 @@ git-ignored); nothing is installed globally. Supported platform for downloads: *
 | `kotlin_lint.sh` | Runs pinned ktlint and detekt over the Android Kotlin sources. | 0 clean; 1 findings; 2 usage; 3 a tool is absent |
 | `check_privacy.sh` | Privacy gate: release APK permissions against an allowlist (`aapt2 dump badging`), forbidden audio-persisting/network APIs in Kotlin and Dart, network/analytics dependencies in `pubspec.yaml`. `--source-only`, `--apk-only`, `--apk FILE`. Pipeline step `privacy`. | 0 ok; 1 violation; 2 usage/missing APK or aapt2 |
 | `license_inventory/check_license_inventory.py` | Checks that `docs/third-party-licenses.md` lists every package of `pubspec.lock` with the locked version, no stale package, and the Flutter version of `.flutter-version`; with `--sdk-dependencies FILE` also the Android table against a release build's AGP report. `--root DIR`. Pipeline steps `licenses` and `privacy`. | 0 consistent; 1 mismatches; 2 usage or missing input |
+| `build_sbom.sh` | Writes the SPDX 2.3 SBOM of the last release build and validates it with the official SPDX validator; the file appears only when valid. `--output NAME.spdx.json`, `--artifact FILE` (repeatable: APK, AAB), `--check` only checks the tools. Used by the pipeline step `sbom`, `release_debug.sh` and the Release workflow. | 0 valid; 1 contradictory inputs or invalid SBOM; 2 usage, missing input or tool |
+| `license_inventory/generate_sbom.py` | The generator behind `build_sbom.sh`: versions from the build, licences from `docs/third-party-licenses.md`; every difference or gap is an error. Standard library only. | 0 written; 1 incomplete or contradictory inputs; 2 usage or unreadable input |
 | `license_inventory/check_jni_symbols.py` | Checks a release APK retains the classes and JNI method descriptors used by the preferences plugin; takes APK and pinned `dexdump` paths. Pipeline step `privacy`. | 0 present; 1 missing symbols; 2 invalid APK or tool failure |
 | `demo/demo_main.dart` | Demo entry point for screen recordings: the real app with scripted noise levels (no microphone, no sound, wallet in RAM, pre-filled 10-minute timeline). Never released; build with `tool/flutter.sh build apk --debug -t tool/demo/demo_main.dart`. | – |
 | `demo/record_demo.sh` | Drives the demo build on a booted emulator through the video storyboard while `screenrecord` captures it; writes `take.mp4` and `events.log`. Usage: `tool/demo/record_demo.sh <output-dir>`. | 0 recorded; 1 recording/pull failed; 2 usage |
@@ -32,8 +34,9 @@ git-ignored); nothing is installed globally. Supported platform for downloads: *
 | `build_alarm_sound.sh` | Rebuilds the alarm sound from its two CC0 recordings (whistle and hush), whose checksums it verifies. Only needed to change the sound; needs `ffmpeg`. | 0 built; 1 wrong source or ffmpeg failure; 2 usage |
 | `build_apk.sh` | Builds named release-mode APK/AAB artifacts, checksums and version metadata in `dist/`; local builds without a production keystore are debug-signed and named `-debugsigned`. The embedded commit (`HEAD` or `--commit`) gets `-dirty` when the checkout has uncommitted or untracked changes. | 0 success; 1 build failure; 2 usage |
 | `render_screenshots.sh` | Renders the README screenshots of every monitor state (ready, green, yellow, red, Mia hiding, sleeping, waking up, error) with an overview, and a language row (Settings language choice, monitor in English, Croatian and Chinese), and the winter edition (`winter.png`), from the real widgets with the pinned SDK fonts plus Noto Sans CJK (`RAUMFREUND_CJK_FONT`), no emulator (`screenshots/screenshots_test.dart`). Optional output directory, default `docs/screenshots`. | exit code of `flutter test` |
-| `release_debug.sh` | One-command public debug APK release: preconditions (a failed git query stops it), the `CHANGELOG.md` entries since the previous debug release (missing entry stops it before the build), local build with this machine's debug keystore (CI keystores differ per run and could not update installs), verification including the single signer against the fingerprint pinned in `config/debug-release-certificate.sha256`, notes, tag and `gh release create --latest --repo <origin>`; a failed push or release inspects `origin` and deletes a tag only when no release uses it; `--dry-run` skips tag/push/publish. | 0 success; 1 precondition/build/verification/publication failure; 2 usage/tool missing |
-| `write_signing_config.sh` | Materializes/removes ignored Android signing files from CI secrets. | 0 success; 1 missing/invalid secret; 2 usage |
+| `release_debug.sh` | One-command public debug APK release: preconditions (a failed git query stops it), the `CHANGELOG.md` entries since the previous debug release (missing entry stops it before the build), local build with this machine's debug keystore (CI keystores differ per run and could not update installs), verification including the single signer against the fingerprint pinned in `config/debug-release-certificate.sha256`, validated SBOM, notes, tag and `gh release create --latest --repo <origin>`; a failed push or release inspects `origin` and deletes a tag only when no release uses it; `--dry-run` skips tag/push/publish. | 0 success; 1 precondition/build/verification/publication failure; 2 usage/tool missing |
+| `write_signing_config.sh` | Materializes/removes ignored Android signing files from CI secrets; refuses a key whose certificate is not the one pinned in `config/upload-certificate.sha256`. | 0 success; 1 missing/invalid secret or pin, other certificate; 2 usage |
+| `verify_upload_signature.sh` | Checks that a production APK has exactly one signer, the pinned upload certificate. | 0 pinned certificate; 1 other signature or no valid pin; 2 usage/apksigner missing |
 | `check_release_version.sh` | Checks tag, pubspec, changelog and monotonic build consistency; only `vX.Y.Z` tags, prerelease tags are rejected. | 0 valid; 1 inconsistent; 2 usage |
 | `write_release_notes.sh` | Renders concise notes for a verified artifact directory. | 0 success; 1 missing artifacts; 2 usage |
 | `publish_release.sh` | Creates one GitHub Release from verified notes and artifacts; only `vX.Y.Z` tags, prerelease tags (`vX.Y.Z-rc.1`) are rejected before `gh` runs. | `gh` status; 1 missing files; 2 usage/invalid tag/tool missing |
@@ -49,10 +52,13 @@ tool/check_function_length.sh
 ```
 
 `lib/android_sdk.sh` is a sourced helper (not executable) that requires pinned
-Android build-tools 36.0.0; `release_debug.sh` and `check_privacy.sh` share it.
+Android build-tools 36.0.0; `release_debug.sh`, `check_privacy.sh` and
+`verify_upload_signature.sh` share it. `lib/certificate_pin.sh` reads the pinned
+fingerprints in `config/` for the debug and the production signature checks.
 `lib/release_tag.sh` holds the release-tag policy (`vX.Y.Z` only) shared by
 `check_release_version.sh` and `publish_release.sh`. `lib/build_provenance.sh`
-appends `-dirty` to a build commit for `build_apk.sh` and `docker_check.sh`.
+appends `-dirty` to a build commit for `build_apk.sh`, `build_sbom.sh` and
+`docker_check.sh`.
 The tests in `tests/` use fake `git`, `gh`, `flutter` and SDK commands or
 temporary repositories; they never publish or push.
 
@@ -85,7 +91,8 @@ To update a tool: change version, URL and SHA-256 in the `tools` array of
 ## Python tooling
 
 - `requirements-dev.in` – direct tools at exact versions: ruff, mypy, pytest,
-  pytest-cov, yamllint, tree-sitter, tree-sitter-kotlin, tree-sitter-bash.
+  pytest-cov, yamllint, tree-sitter, tree-sitter-kotlin, tree-sitter-bash,
+  spdx-tools (the official SPDX validator).
 - `requirements-dev.txt` – generated, hash-locked closure; installed with
   `uv pip sync --require-hashes`. Regenerate after editing the `.in` file:
 

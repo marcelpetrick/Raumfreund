@@ -50,7 +50,7 @@ Each event is a map:
 | Event | Payload |
 | --- | --- |
 | Reading | `{"sessionId": int, "dbfs": double}` – RMS of one ~100 ms window, `<= 0` |
-| Failure | `{"sessionId": int, "error": "microphoneBusy" \| "recordingAborted" \| "unavailable"}` – the native session has ended |
+| Failure | `{"sessionId": int, "error": "microphoneBusy" \| "recordingAborted"}` – the native session has ended |
 
 The native side stops recording silently when the activity is stopped (real
 background) or destroyed, because the Dart lifecycle observes the same

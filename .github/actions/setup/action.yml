@@ -5,6 +5,10 @@
 # pub cache (pubspec.lock) and Gradle caches (wrapper + lock/build files).
 name: Setup Raumfreund toolchain
 description: JDK, cached Flutter SDK, pub and Gradle caches
+inputs:
+  gradle:
+    description: Restore the Gradle caches (about 2 GB); only for jobs that run Gradle
+    default: "false"
 runs:
   using: composite
   steps:
@@ -27,6 +31,7 @@ runs:
         path: ~/.pub-cache
         key: pub-${{ runner.os }}-${{ hashFiles('.flutter-version', '**/pubspec.lock') }}
     - name: Cache Gradle
+      if: inputs.gradle == 'true'
       uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: |

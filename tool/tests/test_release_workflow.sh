@@ -5,7 +5,8 @@
 # Tests that every workflow job using the Android signing secrets names the
 # "release" environment: GitHub hands environment secrets only to jobs that
 # declare the environment, and the secrets are stored there (docs/releasing.md).
-# Without it the first production release fails while writing the key.
+# Without it the first production release fails while writing the key. Also
+# tests that the build checks the signer and writes the SBOM before it attests.
 # Usage: tool/tests/test_release_workflow.sh
 # Exit codes: 0 passed; 1 assertion failure or missing project venv.
 set -euo pipefail
@@ -50,6 +51,36 @@ ok "every job with signing secrets names the release environment"
 grep -q 'secrets.ANDROID_KEYSTORE_BASE64' "${root_dir}/.github/workflows/release.yml" ||
 	fail "release workflow no longer reads the signing secrets"
 ok "release workflow reads the signing secrets"
+
+# Prints the commands and actions of the build job, one line per step.
+build_steps() {
+	"${python}" -I - "${root_dir}/.github/workflows/release.yml" <<'EOF'
+import sys
+import yaml
+
+with open(sys.argv[1], encoding="utf-8") as handle:
+    steps = yaml.safe_load(handle)["jobs"]["build"]["steps"]
+for step in steps:
+    print(" ".join((step.get("run") or step["uses"]).split()))
+EOF
+}
+
+# expect_order <pattern>...: each pattern matches a step after the previous one.
+expect_order() {
+	local pattern line steps last=0
+	steps="$(build_steps)"
+	for pattern in "$@"; do
+		line="$(grep -nE -m 1 -- "${pattern}" <<<"${steps}" | cut -d: -f1 || true)"
+		[[ -n "${line}" && "${line}" -gt "${last}" ]] || fail "step '${pattern}' missing or too early"
+		last="${line}"
+	done
+}
+
+expect_order '^tool/build_apk\.sh --aab' '^tool/verify_upload_signature\.sh dist/' \
+	'tool/build_sbom\.sh .*\.apk.*\.aab' 'sha256sum' 'attest-build-provenance'
+ok "signer and SBOM are checked before checksums and attestation"
+[[ "$(build_steps)" != *sbom-action* ]] || fail "a second SBOM source is back"
+ok "the repository's generator is the only SBOM source"
 
 # The check must catch a job that lost its environment.
 sed '/^    environment: release$/d' "${root_dir}/.github/workflows/release.yml" \

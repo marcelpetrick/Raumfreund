@@ -8,7 +8,7 @@
 # --cov-fail-under only checks the combined line-and-branch percentage.
 # Run from the repository root, e.g.:
 #   .toolchain/venv/bin/ruff check tool
-#   .toolchain/venv/bin/mypy --config-file tool/pyproject.toml tool/function_length tool/license_inventory
+#   .toolchain/venv/bin/mypy --config-file tool/pyproject.toml tool/function_length tool/demo tool/license_inventory
 #   .toolchain/venv/bin/pytest -c tool/pyproject.toml
 
 [tool.ruff]
@@ -25,7 +25,7 @@ select = [
 ]
 
 [tool.ruff.lint.isort]
-known-first-party = ["check_license_inventory", "fixtures", "fnlen"]
+known-first-party = ["check_license_inventory", "fixtures", "fnlen", "generate_sbom"]
 
 [tool.ruff.lint.per-file-ignores]
 # pytest's idiom is the bare assert statement (bandit S101 targets

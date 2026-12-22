@@ -35,6 +35,12 @@ How it was determined (so it can be reproduced and re-checked):
   the `privacy` step fails when the Android table drifts from the release
   build's `sdkDependencies.txt`.
 
+The licence cells of shipped components are SPDX licence expressions:
+`tool/build_sbom.sh` copies them into the
+[SBOM](releasing.md#software-bill-of-materials) of every build and fails when
+one is missing or invalid. The pipeline step `sbom` also fails when the
+runtime packages below differ from the resolved ones.
+
 ## What ships in the release APK
 
 Only `dependencies` (and their transitive closure) are part of the app; the
@@ -45,17 +51,18 @@ Only `dependencies` (and their transitive closure) are part of the app; the
 | Component | Version | License | Source |
 | --- | --- | --- | --- |
 | Flutter framework (`flutter`, `flutter_localizations`, `sky_engine`) | 3.50.4 | BSD-3-Clause | [flutter/flutter](https://github.com/flutter/flutter), `LICENSE` of the SDK |
-| Flutter engine (`libflutter.so`, per ABI) | `9cd60c2018612c4602571f959abc20236181c996` | BSD-3-Clause plus bundled third-party code | [flutter/flutter `engine/`](https://github.com/flutter/flutter/tree/3.50.4/engine) |
+| Flutter engine (`libflutter.so`, per ABI) | `9cd60c2018612c4602571f959abc20236181c996` | BSD-3-Clause AND LicenseRef-Flutter-Engine-Notices | [flutter/flutter `engine/`](https://github.com/flutter/flutter/tree/3.50.4/engine) |
 | Dart runtime (inside `libflutter.so` / `libapp.so`) | 3.14.4 | BSD-3-Clause | [dart-lang/sdk](https://github.com/dart-lang/sdk) |
-| Material Icons font (`MaterialIcons-Regular.otf`) | bundled with Flutter 3.50.4 | CC-BY-4.0 (the licence file the SDK ships with the font) | `bin/cache/artifacts/material_fonts/MaterialIcons_LICENSE.txt` in the SDK |
-| Fragment shaders `ink_sparkle.frag`, `stretch_effect.frag` | bundled with Flutter 3.50.4 | BSD-3-Clause | Flutter SDK |
+| Material Icons font (`MaterialIcons-Regular.otf`) | 3.50.4 | CC-BY-4.0 | bundled with the Flutter SDK, licence file `bin/cache/artifacts/material_fonts/MaterialIcons_LICENSE.txt` |
+| Fragment shaders (`ink_sparkle.frag`, `stretch_effect.frag`) | 3.50.4 | BSD-3-Clause | bundled with the Flutter SDK |
 
 The engine statically bundles further third-party code (Skia, ICU, FreeType,
 HarfBuzz, libpng, libjpeg-turbo, libwebp, zlib, BoringSSL, Impeller
 dependencies and others) under their own licenses (BSD-style, MIT, ICU,
 FreeType License, Apache-2.0 and similar). Flutter collects these notices
 itself in the APK asset `assets/flutter_assets/NOTICES.Z`
-(about 1.3 MB of text in the inspected build).
+(about 1.3 MB of text in the inspected build). The licence expressions name
+them as `LicenseRef-Flutter-Engine-Notices`.
 
 The inspected release APK is a locally built, debug-signed artifact. The
 Material Icons font license text is not part of `NOTICES.Z`; the app adds it
@@ -104,7 +111,7 @@ Open Source Project it bundles (`third_party/jni.h`, Apache-2.0).
 | `file` | 7.0.1 | BSD-3-Clause | [pub.dev/packages/file](https://pub.dev/packages/file/versions/7.0.1) | graph only |
 | `flutter_web_plugins` | 0.0.0 | BSD-3-Clause | Flutter SDK (`sdk: flutter`) | graph only |
 | `hooks` | 2.2.0 | BSD-3-Clause | [pub.dev/packages/hooks](https://pub.dev/packages/hooks/versions/2.2.0) | graph only (build hook) |
-| `jni` | 1.3.0 | BSD-3-Clause | [pub.dev/packages/jni](https://pub.dev/packages/jni/versions/1.3.0) | compiled |
+| `jni` | 1.3.0 | BSD-3-Clause AND Apache-2.0 | [pub.dev/packages/jni](https://pub.dev/packages/jni/versions/1.3.0) | compiled |
 | `listen` | 1.0.1 | BSD-3-Clause | [pub.dev/packages/listen](https://pub.dev/packages/listen/versions/1.0.1) | compiled |
 | `jni_util` | 1.0.1 | BSD-3-Clause | [pub.dev/packages/jni_util](https://pub.dev/packages/jni_util/versions/1.0.1) | compiled |
 | `logging` | 1.3.0 | BSD-3-Clause | [pub.dev/packages/logging](https://pub.dev/packages/logging/versions/1.3.0) | graph only (build hook) |
@@ -147,9 +154,9 @@ standard library and everything else is pulled in transitively.
 | --- | --- | --- | --- | --- |
 | `org.jetbrains.kotlin` | `kotlin-stdlib` | 2.4.21 | Apache-2.0 | Maven Central |
 | `org.jetbrains` | `annotations` | 23.0.0 | Apache-2.0 | Maven Central |
-| `io.flutter` | `armeabi_v7a_release` | 1.0.0-9cd60c2018612c4602571f959abc20236181c996 | BSD-3-Clause | Flutter engine Maven repository |
-| `io.flutter` | `arm64_v8a_release` | 1.0.0-9cd60c2018612c4602571f959abc20236181c996 | BSD-3-Clause | Flutter engine Maven repository |
-| `io.flutter` | `x86_64_release` | 1.0.0-9cd60c2018612c4602571f959abc20236181c996 | BSD-3-Clause | Flutter engine Maven repository |
+| `io.flutter` | `armeabi_v7a_release` | 1.0.0-9cd60c2018612c4602571f959abc20236181c996 | BSD-3-Clause AND LicenseRef-Flutter-Engine-Notices | Flutter engine Maven repository |
+| `io.flutter` | `arm64_v8a_release` | 1.0.0-9cd60c2018612c4602571f959abc20236181c996 | BSD-3-Clause AND LicenseRef-Flutter-Engine-Notices | Flutter engine Maven repository |
+| `io.flutter` | `x86_64_release` | 1.0.0-9cd60c2018612c4602571f959abc20236181c996 | BSD-3-Clause AND LicenseRef-Flutter-Engine-Notices | Flutter engine Maven repository |
 | `io.flutter` | `flutter_embedding_release` | 1.0.0-9cd60c2018612c4602571f959abc20236181c996 | BSD-3-Clause | Flutter engine Maven repository |
 | `androidx.lifecycle` | `lifecycle-common` | 2.7.0 | Apache-2.0 | Google Maven |
 | `androidx.annotation` | `annotation` | 1.9.1 | Apache-2.0 | Google Maven |
@@ -281,6 +288,7 @@ strictly ships.
 | JDK (Eclipse Temurin 21 in Docker; Java 17 bytecode target) | 21 | GPL-2.0-with-classpath-exception | `docker/Dockerfile` |
 | Docker base image `eclipse-temurin:21-jdk-noble` (build stage) | digest-pinned | OS packages under their own licenses (Ubuntu 24.04 base, JDK GPL-2.0 with Classpath Exception) | `docker/Dockerfile` |
 | Docker base image `nginxinc/nginx-unprivileged:1-alpine` (runtime stage that serves the APK download page, not part of the APK) | digest-pinned | BSD-2-Clause (nginx) plus Alpine packages | `docker/Dockerfile` |
+| SPDX validator (`spdx-tools`) | 0.8.5 | Apache-2.0 | `tool/requirements-dev.txt` |
 | Lint, security and test tooling (ktlint, detekt, shellcheck, shfmt, markdownlint, yamllint, actionlint, gitleaks, osv-scanner, ruff, mypy, pytest) | see `tool/install_tools.sh`, `tool/requirements-dev.txt` | various OSS licenses | `tool/` |
 
 None of these are linked into or redistributed inside the APK. Their licenses
@@ -294,10 +302,10 @@ lint/security tooling is an open point.
 under CC0 1.0 (public domain, no attribution required) and downloaded on
 2026-12-21:
 
-| Part | Source | SHA-256 of the FLAC file |
-| --- | --- | --- |
-| whistle | [Plastic Whistle #1](https://bigsoundbank.com/plastic-whistle-s1017.html) | `90e5a14ae2ab860a003f533a04a5e044b132c22cc60fdc1f329854d8e7fcf9f3` |
-| hush | [Hush, long man](https://bigsoundbank.com/hush-long-man-s1077.html) | `30b20c9eeccee94d2b18c30b5ef75ae44ac75bf914cac6bb4e8722e1d3982e7b` |
+| Part | Source | License | SHA-256 of the FLAC file |
+| --- | --- | --- | --- |
+| whistle | [Plastic Whistle #1](https://bigsoundbank.com/plastic-whistle-s1017.html) | CC0-1.0 | `90e5a14ae2ab860a003f533a04a5e044b132c22cc60fdc1f329854d8e7fcf9f3` |
+| hush | [Hush, long man](https://bigsoundbank.com/hush-long-man-s1077.html) | CC0-1.0 | `30b20c9eeccee94d2b18c30b5ef75ae44ac75bf914cac6bb4e8722e1d3982e7b` |
 
 ## How the app shows licenses to users
 

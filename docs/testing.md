@@ -12,7 +12,15 @@ workflow YAML, secret and vulnerability scans, Dart/JVM/widget tests, at least
 APK creation,
 the privacy gate (`tool/check_privacy.sh`: release-APK permission allowlist
 plus a scan for audio-persisting and network APIs, see
-[`privacy.md`](privacy.md)) and the Docker package.
+[`privacy.md`](privacy.md)), the SPDX SBOM of the release APK and the Docker
+package.
+
+The SBOM is checked twice: `tool/license_inventory/tests/test_generate_sbom.py`
+proves that it lists exactly the shipped components of the inventory, and that
+the official SPDX validator rejects a missing field, an invalid licence
+expression and a relationship to an unknown element; the step `sbom` generates
+and validates the real document of every release build.
+`tool/tests/test_pipeline_steps.sh` fails when CI does not run a pipeline step.
 
 Automated tests cover the alarm state machine, measurement/session races,
 permission outcomes, stale events, settings migrations, channel payloads,

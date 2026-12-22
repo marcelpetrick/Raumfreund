@@ -6,7 +6,9 @@
 #
 # Every commit must pass this script. GitHub Actions call the same script (with
 # --only/--skip to split it into parallel jobs), so CI never has its own
-# command list: change the gate here, not in the workflows.
+# commands: change the gate here. A new step must also be added to one of the
+# --only lists in .github/workflows/ci.yml; tool/tests/test_pipeline_steps.sh
+# fails until it is.
 #
 # Steps (in order, names usable with --only/--skip):
 #   toolchain   ensure the pinned Flutter SDK (tool/flutter.sh)
@@ -23,16 +25,19 @@
 #   docs        markdownlint for all Markdown files
 #   licenses    license inventory matches pubspec.lock and .flutter-version
 #   yaml        yamllint (strict) + actionlint for GitHub workflows
+#   secrets     gitleaks secret scan of the git history and working tree
+#   vulns       osv-scanner on all lockfiles
 #   kotlin      ktlint + detekt for native Android sources
 #   native      JVM unit tests with line and branch coverage gates (>= 99 % each)
 #               for the Kotlin host code, Android lint
-#   secrets     gitleaks secret scan of the git history and working tree
-#   vulns       osv-scanner on all lockfiles
 #   test        flutter test with line and branch coverage
 #   coverage    line and branch coverage gates (>= 99 % each) on own Dart code
 #   apk         flutter build apk --debug
 #   privacy     privacy gate: source scan + release APK permissions (tool/check_privacy.sh),
 #               JNI symbol verification, then the Android license inventory
+#   sbom        SPDX SBOM of that release APK, checked with the official SPDX
+#               validator (tool/build_sbom.sh), into reports/sbom/; needs the
+#               output of the tools, deps and privacy steps
 #   docker      build the Docker image and verify it (tool/docker_check.sh)
 #
 # Usage:
@@ -56,7 +61,7 @@ CHECKER_DIR="${ROOT_DIR}/tool/function_length/dart"
 COVERAGE_DIR="${ROOT_DIR}/reports/coverage"
 COVERAGE_MIN_LINE_PERCENT="99.0"
 COVERAGE_MIN_BRANCH_PERCENT="99.0"
-ALL_STEPS=(toolchain tools deps format analyze fnlen shell python tooltests docs licenses yaml secrets vulns kotlin native test coverage apk privacy docker)
+ALL_STEPS=(toolchain tools deps format analyze fnlen shell python tooltests docs licenses yaml secrets vulns kotlin native test coverage apk privacy sbom docker)
 VERBOSE=0
 ONLY=""
 SKIP=""
@@ -138,7 +143,7 @@ step_licenses() {
 
 step_yaml() {
 	run_logged yaml "${VENV}/yamllint" --strict -c "${ROOT_DIR}/config/yamllint.yaml" . &&
-		run_logged yaml "${TOOLS}/actionlint"
+		run_logged yaml "${TOOLS}/actionlint" -shellcheck "${TOOLS}/shellcheck"
 }
 
 step_secrets() {
@@ -239,6 +244,15 @@ step_privacy() {
 			--sdk-dependencies "${ROOT_DIR}/build/app/outputs/sdk-dependencies/release/sdkDependencies.txt"
 }
 
+step_sbom() {
+	local version
+	version="$("${ROOT_DIR}/tool/bump_version.sh" --current)" || return 1
+	rm -rf "${ROOT_DIR}/reports/sbom"
+	run_logged sbom "${ROOT_DIR}/tool/build_sbom.sh" \
+		--artifact "${ROOT_DIR}/build/app/outputs/flutter-apk/app-release.apk" \
+		--output "${ROOT_DIR}/reports/sbom/raumfreund-${version%+*}.spdx.json"
+}
+
 step_docker() { run_logged docker "${ROOT_DIR}/tool/docker_check.sh"; }
 
 # Explicit dispatch (instead of calling "step_${step}") keeps every call
@@ -265,6 +279,7 @@ dispatch_step() {
 	coverage) step_coverage ;;
 	apk) step_apk ;;
 	privacy) step_privacy ;;
+	sbom) step_sbom ;;
 	docker) step_docker ;;
 	*) error "No implementation for step '$1'" && return 1 ;;
 	esac
@@ -277,8 +292,14 @@ selected() {
 	! contains "${SKIP}" "$1"
 }
 
+# A list must be step names joined by commas only: selected() matches between
+# commas, so "shell, yaml" would silently skip steps and still pass.
 validate_steps() {
 	local step
+	[[ -z "$1" || "$1" =~ ^[a-z]+(,[a-z]+)*$ ]] || {
+		error "Step list '$1' must be names joined by commas, without spaces."
+		exit 2
+	}
 	for step in ${1//,/ }; do
 		[[ " ${ALL_STEPS[*]} " == *" ${step} "* ]] || {
 			error "Unknown step '${step}'. Use --list."
@@ -325,7 +346,7 @@ step_details() {
 	case "$1" in
 	coverage | native) printf ' – %s' "$(tail -2 "${REPORT_DIR}/$1.log" | paste -sd ';' -)" ;;
 	test) printf ' – %s' "$(grep -Eo '\+[0-9]+.*All tests passed!' "${REPORT_DIR}/test.log" | tail -1)" ;;
-	docker) printf ' – %s' "$(tail -1 "${REPORT_DIR}/docker.log")" ;;
+	sbom | docker) printf ' – %s' "$(tail -1 "${REPORT_DIR}/$1.log")" ;;
 	esac
 }
 

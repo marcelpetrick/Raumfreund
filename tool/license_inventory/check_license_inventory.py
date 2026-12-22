@@ -19,7 +19,8 @@ compares the document with pubspec.lock and .flutter-version:
 Dart rows are table rows whose first cell is a backticked package name and
 whose second cell is a version (Android rows name a Maven group and an
 artifact instead, so they never match); Android rows are the ones with a
-backticked group and a backticked artifact.
+backticked group and a backticked artifact. generate_sbom.py reuses the parsers
+here and also needs the licence and the last or source column of these rows.
 
 Usage:      check_license_inventory.py [--root DIR] [--sdk-dependencies FILE]
 Exit codes: 0 consistent, 1 mismatches found, 2 usage or missing input.
@@ -30,6 +31,8 @@ from __future__ import annotations
 import argparse
 import re
 import sys
+from collections.abc import Iterator
+from dataclasses import dataclass
 from pathlib import Path
 
 INVENTORY = Path("docs/third-party-licenses.md")
@@ -37,37 +40,99 @@ LOCKFILE = Path("pubspec.lock")
 FLUTTER_VERSION = Path(".flutter-version")
 
 _LOCK_PACKAGE = re.compile(r"^  ([A-Za-z0-9_]+):\s*$")
-_LOCK_VERSION = re.compile(r'^    version: "?([^"\s]+)"?\s*$')
-_DOC_ROW = re.compile(r"^\| `([a-z0-9_]+)` \| ([0-9][^ |]*) \|")
+_LOCK_FIELD = re.compile(r'^ {4,6}(source|sha256|url|version): "?([^"\s]+)"?\s*$')
+_DOC_ROW = re.compile(
+    r"^\| `([a-z0-9_]+)` \| ([0-9][^ |]*) \|(?: ([^|]+?) \|)?(?: [^|]+ \| ([^|]+?) \|)?"
+)
 _DOC_FLUTTER = re.compile(r"Flutter `([^`]+)`")
-_DOC_ANDROID = re.compile(r"^\| `([\w.\-]+)` \| `([\w.\-]+)` \| ([^ |]+) \|", re.MULTILINE)
+_DOC_ANDROID = re.compile(
+    r"^\| `([\w.\-]+)` \| `([\w.\-]+)` \| ([^ |]+) \|(?: ([^|]+?) \|)?(?: ([^|]+?) \|)?",
+    re.MULTILINE,
+)
+_DOC_SHIPPED = re.compile(r"^## What ships in the release APK$(.*?)(?=^## |\Z)", re.M | re.S)
 _SDK_LIBRARY = re.compile(
     r'maven_library \{\s*groupId: "([^"]+)"\s*artifactId: "([^"]+)"\s*version: "([^"]+)"'
 )
 
 
-def parse_lock(text: str) -> dict[str, str]:
-    """Return ``{package: version}`` of a pubspec.lock file."""
-    packages: dict[str, str] = {}
+@dataclass(frozen=True)
+class LockedPackage:
+    """One package of pubspec.lock; fields the lockfile omits are empty."""
+
+    version: str
+    source: str
+    url: str
+    sha256: str
+
+
+@dataclass(frozen=True)
+class InventoryRow:
+    """One table row; ``note`` is the Android use or the Maven repository."""
+
+    version: str
+    license: str
+    note: str
+
+
+def parse_lock_packages(text: str) -> dict[str, LockedPackage]:
+    """Return every package of a pubspec.lock file with its origin."""
+    packages: dict[str, LockedPackage] = {}
     current: str | None = None
+    fields: dict[str, str] = {}
     for line in text.splitlines():
         if package := _LOCK_PACKAGE.match(line):
-            current = package.group(1)
-        elif (version := _LOCK_VERSION.match(line)) and current is not None:
-            packages[current] = version.group(1)
-            current = None
+            current, fields = package.group(1), {}
+        elif (field := _LOCK_FIELD.match(line)) and current is not None:
+            fields[field.group(1)] = field.group(2)
+            if field.group(1) == "version":  # pub writes the version last
+                packages[current] = LockedPackage(
+                    fields["version"],
+                    fields.get("source", ""),
+                    fields.get("url", ""),
+                    fields.get("sha256", ""),
+                )
+                current = None
     return packages
+
+
+def parse_lock(text: str) -> dict[str, str]:
+    """Return ``{package: version}`` of a pubspec.lock file."""
+    return {name: package.version for name, package in parse_lock_packages(text).items()}
+
+
+def shipped_section(text: str) -> str:
+    """Return the part of the inventory about the release APK's contents."""
+    section = _DOC_SHIPPED.search(text)
+    return section.group(1) if section else ""
+
+
+def dart_rows(text: str) -> Iterator[tuple[str, InventoryRow]]:
+    """Yield every Dart row as ``(package, row)`` in document order."""
+    for line in text.splitlines():
+        if row := _DOC_ROW.match(line):
+            name, version, license_id, note = row.groups(default="")
+            yield name, InventoryRow(version, license_id, note)
+
+
+def android_rows(text: str) -> dict[tuple[str, str], InventoryRow]:
+    """Return the Android rows as ``{(group, artifact): row}``."""
+    return {
+        (group, artifact): InventoryRow(version, license_id, repository)
+        for group, artifact, version, license_id, repository in _DOC_ANDROID.findall(text)
+    }
+
+
+def parse_sdk_report(text: str) -> dict[tuple[str, str], str]:
+    """Return ``{(group, artifact): version}`` of an AGP sdkDependencies.txt."""
+    return {(g, a): version for g, a, version in _SDK_LIBRARY.findall(text)}
 
 
 def parse_inventory(text: str) -> tuple[dict[str, str], list[str]]:
     """Return the Dart rows ``{package: version}`` and duplicate conflicts."""
     rows: dict[str, str] = {}
     problems: list[str] = []
-    for line in text.splitlines():
-        row = _DOC_ROW.match(line)
-        if row is None:
-            continue
-        name, version = row.groups()
+    for name, row in dart_rows(text):
+        version = row.version
         if rows.get(name, version) != version:
             problems.append(f"{name}: listed as {rows[name]} and {version}")
         rows.setdefault(name, version)
@@ -98,8 +163,8 @@ def check_flutter(text: str, pinned: str) -> list[str]:
 
 def compare_android(sdk_report: str, inventory: str) -> list[str]:
     """Compare the shipped Android libraries with the inventory's rows."""
-    shipped = {(g, a): v for g, a, v in _SDK_LIBRARY.findall(sdk_report)}
-    listed = {(g, a): v for g, a, v in _DOC_ANDROID.findall(inventory)}
+    shipped = parse_sdk_report(sdk_report)
+    listed = {key: row.version for key, row in android_rows(inventory).items()}
     problems = [
         f"{g}:{a} {shipped[g, a]}: Android library missing"
         for g, a in sorted(shipped.keys() - listed)

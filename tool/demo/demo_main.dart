@@ -148,7 +148,9 @@ final class _GrantedPermission implements MicrophonePermissionPort {
   Future<void> openAppSettings() async {}
 }
 
-/// The alarm "plays" for as long as the native tone would, silently.
+/// The alarm "plays" silently. It ends after 0.5 s, sooner than the real sound
+/// (about 1.3 s until the native side answers), as the recorded storyboard
+/// was timed.
 final class _SilentAlarm implements AlarmOutputPort {
   const _SilentAlarm();
 

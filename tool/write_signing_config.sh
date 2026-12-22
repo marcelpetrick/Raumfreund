@@ -11,12 +11,20 @@
 # and ANDROID_KEY_PASSWORD (GitHub secrets in the release workflow) and writes
 # android/upload-keystore.jks plus android/key.properties, both git-ignored.
 # Missing values are a release blocker: the script fails loudly instead of
-# silently producing a debug-signed "release".
+# silently producing a debug-signed "release". The key's certificate must have
+# the SHA-256 fingerprint pinned in config/upload-certificate.sha256, because
+# an app signed with another key cannot update the installed one. The check
+# covers APK and AAB: Gradle signs both with this keystore.
 #
-# Exit codes: 0 written/removed, 1 a secret is missing or invalid.
+# Environment: RAUMFREUND_SIGNING_DIR overrides android/, RAUMFREUND_ROOT the
+# repository root (tests).
+# Exit codes: 0 written/removed, 1 a secret or the pin is missing or invalid,
+# or the certificate is not the pinned one, 2 usage error.
 set -euo pipefail
 
-root_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+root_dir="${RAUMFREUND_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
+# shellcheck source=tool/lib/certificate_pin.sh
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib/certificate_pin.sh"
 signing_dir="${RAUMFREUND_SIGNING_DIR:-${root_dir}/android}"
 keystore="${signing_dir}/upload-keystore.jks"
 properties="${signing_dir}/key.properties"
@@ -72,11 +80,20 @@ printf '%s' "${ANDROID_KEYSTORE_BASE64}" | base64 --decode >"${keystore_tmp}" ||
 	echo "RELEASE BLOCKER: ANDROID_KEYSTORE_BASE64 is not valid base64" >&2
 	exit 1
 }
-keytool -list -keystore "${keystore_tmp}" -storepass "${ANDROID_KEYSTORE_PASSWORD}" \
-	-alias "${ANDROID_KEY_ALIAS}" >/dev/null || {
+pin="$(read_certificate_pin "${root_dir}/config/upload-certificate.sha256")" || {
+	echo "RELEASE BLOCKER: no pinned upload certificate (see docs/releasing.md)" >&2
+	exit 1
+}
+# The fingerprint of a certificate is the SHA-256 of its exported DER form.
+digest="$(keytool -exportcert -keystore "${keystore_tmp}" -storepass "${ANDROID_KEYSTORE_PASSWORD}" \
+	-alias "${ANDROID_KEY_ALIAS}" | sha256sum | cut -d' ' -f1)" || {
 		echo "RELEASE BLOCKER: keystore password or alias is invalid" >&2
 		exit 1
 	}
+[[ "${digest}" == "${pin}" ]] || {
+	echo "RELEASE BLOCKER: certificate ${digest} does not match the pinned upload certificate ${pin}" >&2
+	exit 1
+}
 {
 	printf 'storeFile=upload-keystore.jks\n'
 	printf 'storePassword=%s\n' "$(escape_property "${ANDROID_KEYSTORE_PASSWORD}")"

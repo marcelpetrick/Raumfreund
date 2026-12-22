@@ -4,7 +4,8 @@
 # Release pipeline: tag vX.Y.Z → consistency checks → full local pipeline on
 # the exact tagged commit → signed APK + AAB, checksums, SBOM, provenance →
 # GitHub Release (through the protected "release" environment).
-# Missing signing secrets fail the build job (release blocker).
+# Missing signing secrets, a missing config/upload-certificate.sha256 or another
+# signing certificate fail the build job (release blockers).
 name: Release
 
 on:
@@ -59,6 +60,8 @@ jobs:
         with:
           fetch-depth: 0 # the secrets step scans the whole history
       - uses: ./.github/actions/setup
+        with:
+          gradle: "true"
       - name: Full local pipeline on the tagged commit
         run: ./localPipeline.sh
       - name: Write signing config
@@ -73,13 +76,14 @@ jobs:
       - name: Remove signing material
         if: always()
         run: tool/write_signing_config.sh --remove
-      - name: SBOM (SPDX)
-        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
-        with:
-          path: .
-          format: spdx-json
-          output-file: dist/raumfreund-sbom.spdx.json
-          upload-artifact: false
+      - name: Verify the signing certificate of the APK
+        run: tool/verify_upload_signature.sh dist/*.apk
+      - name: Validated SPDX SBOM of the APK and AAB
+        run: |
+          version="$(tool/bump_version.sh --current)"
+          name="raumfreund-${version%+*}"
+          tool/build_sbom.sh --output "dist/${name}.spdx.json" \
+            --artifact "dist/${name}.apk" --artifact "dist/${name}.aab"
       - name: License inventory and checksums
         run: |
           cp LICENSE dist/LICENSE.txt

@@ -273,6 +273,9 @@ certificate, and lists every changelog entry since the previous release. It
 builds locally on purpose: all debug releases share this machine's debug
 certificate, so a new release installs over the previous one.
 
+Every release contains a validated SPDX software bill of materials
+(`raumfreund-X.Y.Z.spdx.json`) with all shipped components and their licenses.
+
 Production releases require a matching `vX.Y.Z` tag, a green pipeline on that
 exact commit, verified release signing, checksums, an SBOM, license inventory
 and release notes. See [`docs/releasing.md`](docs/releasing.md).

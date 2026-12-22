@@ -22,8 +22,9 @@ testing.
 3. Commit and push the versioned change on `main`; verify CI on that exact
    commit. Create and push the matching signed tag `vX.Y.Z` on that commit.
 4. The Release workflow checks tag/version/changelog consistency, reruns the
-   gate, materializes signing data, builds APK/AAB, generates checksums and an
-   SPDX SBOM, attests artifacts and publishes through the `release`
+   gate, materializes signing data, builds APK/AAB, checks the signing
+   certificate, writes the validated [SPDX SBOM](#software-bill-of-materials)
+   and checksums, attests artifacts and publishes through the `release`
    environment.
 
 Required GitHub secrets are `ANDROID_KEYSTORE_BASE64`,
@@ -31,6 +32,13 @@ Required GitHub secrets are `ANDROID_KEYSTORE_BASE64`,
 The keystore and `android/key.properties` are ignored and removed after the
 build. Missing secrets deliberately fail the workflow. Never upload a
 debug-signed artifact as a production release.
+
+**Release blocker:** `config/upload-certificate.sha256` does not exist yet,
+because the upload key does not exist. It pins the certificate that may sign
+production builds. `tool/write_signing_config.sh` refuses a keystore with
+another certificate, which covers APK and AAB, and
+`tool/verify_upload_signature.sh` checks the finished APK before anything is
+attested. Without the file, or with a placeholder in it, both stop the release.
 
 ### Creating the upload key (owner, once)
 
@@ -69,9 +77,21 @@ released app again.
    ```
 
    For a PKCS12 keystore both passwords are the same.
-4. Record the certificate fingerprint for the release notes and the Play
-   Console: `keytool -list -v -keystore ~/raumfreund-upload.jks -alias
-   upload` (SHA-256 line).
+4. Pin the certificate's public SHA-256 fingerprint in the repository and
+   commit the file. The Play Console shows the same value:
+
+   ```sh
+   {
+     echo '# SPDX-License-Identifier: GPL-3.0-only'
+     echo '# Copyright (C) 2026 Marcel Petrick <mail@marcelpetrick.it>'
+     echo '# Public SHA-256 fingerprint of the upload certificate, see docs/releasing.md'
+     keytool -list -v -keystore ~/raumfreund-upload.jks -alias upload |
+       sed -n 's/^[[:space:]]*SHA256: *//p'
+   } >config/upload-certificate.sha256
+   ```
+
+   Change it only for a deliberate key change, such as an upload key reset in
+   the Play Console.
 
 Repository settings (set 2026-10-08): `main` rejects force-pushes and
 deletion and requires a linear history, also for administrators; pull
@@ -82,6 +102,62 @@ secrets, once stored there, are available to tagged releases only.
 Every production release contains the license inventory
 [`docs/third-party-licenses.md`](third-party-licenses.md) as
 `THIRD_PARTY_LICENSES.md`; refresh it when dependencies change.
+
+### Signed build with Docker
+
+The image build signs the APK when it gets two BuildKit secrets. The secret
+`keystore_properties` is a file with these four properties, kept outside the
+repository:
+
+```properties
+storeFile=upload-keystore.jks
+storePassword=<keystore password>
+keyAlias=upload
+keyPassword=<key password>
+```
+
+`storeFile` must be exactly `upload-keystore.jks`: the build copies the secret
+`keystore` to `android/upload-keystore.jks`, and Gradle looks for the file below
+`android/`. In a properties file a backslash in a password is written as `\\`.
+
+```sh
+docker build -f docker/Dockerfile -t raumfreund \
+  --no-cache-filter build \
+  --secret id=keystore_properties,src="$HOME/raumfreund-key.properties" \
+  --secret id=keystore,src="$HOME/raumfreund-upload.jks" .
+```
+
+`--no-cache-filter build` is needed because BuildKit does not notice changed
+secrets: it would reuse the layer of an earlier unsigned build. Both files are
+deleted in the same build step and are not part of the image. The APK is then
+named `raumfreund-X.Y.Z.apk`; a name with `-debugsigned` means the secrets were
+not used. This route does not compare the certificate with the pin; publish
+production builds only through the Release workflow.
+
+## Software bill of materials
+
+Every production and debug release contains `raumfreund-X.Y.Z.spdx.json`, an
+SPDX 2.3 document that lists what the app ships: the app, the Dart runtime
+packages, Flutter framework, engine and Dart runtime, the Android libraries,
+and the bundled font, shaders and alarm sound, each with version (or
+checksum) and licence. It names the published APK (and AAB) with SHA-1 and
+SHA-256. Build tools and test packages are not in it.
+
+`tool/build_sbom.sh` is the only source. It takes versions from the build and
+licences from [`third-party-licenses.md`](third-party-licenses.md), fails when
+the two differ or a licence is missing, and validates the result with the
+official SPDX validator (`spdx-tools`). The pipeline step `sbom` does the same
+for every commit (`reports/sbom/`, CI artifact `raumfreund-sbom`). To check a
+downloaded file yourself:
+
+```sh
+.toolchain/venv/bin/python -m spdx_tools.spdx.clitools.pyspdxtools \
+  --infile raumfreund-X.Y.Z.spdx.json
+```
+
+No output and exit code 0 mean valid. The same commit and artifacts give the
+same bytes. The licences of the Android libraries are the documented ones, not
+re-read from their POM files (see the open points of the inventory).
 
 ## Debug APK release
 
@@ -101,23 +177,26 @@ tool/release_debug.sh             # same, then tags debug-vX.Y.Z-buildN and publ
    repository, the tag `debug-vX.Y.Z-buildN` exists neither locally nor on
    `origin` (an unreachable `origin` also stops it),
    `android/key.properties` is absent (that would be a production-signed
-   build) and `config/debug-release-certificate.sha256` holds one SHA-256
-   fingerprint. A git query that fails (status, fetch, `HEAD`,
-   `origin/main`, local or remote tag) stops it instead of counting as
-   clean, equal or absent. It then collects the `CHANGELOG.md` entries since
-   the previous debug release and stops if the current version has none, all
-   before anything is built, tagged or pushed.
+   build), `config/debug-release-certificate.sha256` holds one SHA-256
+   fingerprint and the SPDX validator is installed. A git query that fails
+   (status, fetch, `HEAD`, `origin/main`, local or remote tag) stops it instead
+   of counting as clean, equal or absent. It then collects the `CHANGELOG.md`
+   entries since the previous debug release and stops if the current version
+   has none, all before anything is built, tagged or pushed.
 3. It builds with `tool/build_apk.sh --commit <12-char sha>`, then verifies
    `SHA256SUMS`, the package name, `versionName`/`versionCode` against
    `pubspec.yaml`, the absence of `android.permission.INTERNET` (`aapt2`), the
    `CN=Android Debug` signature and that the APK has exactly one signer whose
    certificate SHA-256 equals the pinned fingerprint (`apksigner`). The tools
    come from `$ANDROID_HOME`, `$ANDROID_SDK_ROOT` or
-   `~/Android/Sdk/build-tools/36.0.0`.
+   `~/Android/Sdk/build-tools/36.0.0`. Then it writes and validates the
+   [SBOM](#software-bill-of-materials) of this APK and adds it to
+   `SHA256SUMS`; without a valid SBOM nothing is tagged.
 4. It renders release notes (debug warning, installation, commit, version,
    API levels, certificate and APK SHA-256, permissions, the collected
    `CHANGELOG.md` entries), creates and pushes the annotated tag and runs
-   `gh release create --latest` with the APK, `SHA256SUMS` and `VERSION`.
+   `gh release create --latest` with the APK, `SHA256SUMS`, `VERSION` and the
+   SBOM.
    Every `gh` call names `origin`'s repository with `--repo`, so the script
    may be started from any directory. The release is not a prerelease
    because the README download badge follows `/releases/latest`.
