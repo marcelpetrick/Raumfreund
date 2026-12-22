@@ -22,7 +22,7 @@ postponed.
 | --- | --- | --- |
 | Pin the SDK packages of the Docker image and forbid Gradle to download others (review finding 10) | Coordinator | done in 0.13.21; image built and checked locally, and a build without platform 35 fails as intended |
 | Old stash and merged branches | Coordinator | removed; the stash's teardown fix had already landed as `77c335d` |
-| Check all Markdown files: lint, links, anchors, named files, issue states, versions | Coordinator | in progress |
+| Check all Markdown files: lint, links, anchors, named files, issue states, versions | Coordinator | done in 0.13.22: stale issue states in this plan, a security contact that did not work, the diagnostics entry in the deferrals |
 | Full gate, push, CI, debug release | Coordinator | next |
 
 ## Completed: third review of code and documents (2026-12-22)
