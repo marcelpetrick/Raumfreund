@@ -149,3 +149,4 @@ these lines (see docs/releasing.md).
 * v0.13.20 corrects 16 places where the documents and the code disagreed
 * v0.13.21 installs every Android SDK package of the Docker image in a fixed version and stops Gradle from downloading others
 * v0.13.22 corrects the security contact, outdated issue states and the list of known build warnings in the documents
+* v0.13.23 adds a complete security policy with a private way to report vulnerabilities

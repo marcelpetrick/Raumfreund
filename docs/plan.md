@@ -23,7 +23,8 @@ postponed.
 | Pin the SDK packages of the Docker image and forbid Gradle to download others (review finding 10) | Coordinator | done in 0.13.21; image built and checked locally, and a build without platform 35 fails as intended |
 | Old stash and merged branches | Coordinator | removed; the stash's teardown fix had already landed as `77c335d` |
 | Check all Markdown files: lint, links, anchors, named files, issue states, versions | Coordinator | done in 0.13.22: stale issue states in this plan, a security contact that did not work, the diagnostics entry in the deferrals |
-| Full gate, push, CI, debug release | Coordinator | next |
+| Full gate, push, CI, debug release | Coordinator | done: gate with 958 tests, CI and Docker green on `cca63aa`, published as `debug-v0.13.22-build146` |
+| Owner request: private vulnerability reporting and a complete security policy | Coordinator | done in 0.13.23; the GitHub form was switched on on 2026-12-22 |
 
 ## Completed: third review of code and documents (2026-12-22)
 
