@@ -30,7 +30,7 @@
 - **Evidence** Flutter's branch LCOV contains BRDA entries, but no BRF or
   BRH summaries. Aggregate the branch entries directly. Android Gradle
   Plugin supplies a JaCoCo unit-test XML report, including untested app
-  sources. Coverage.py can report lines and branches for all four Python
+  sources. Coverage.py can report lines and branches for all five Python
   modules. The pipeline and CI gate 99 % line and branch coverage for the
   Dart app, the Python tooling, the Dart checker and the Kotlin host; shell
   coverage and the 80 % mutation gate remain open.

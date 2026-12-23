@@ -145,10 +145,11 @@ SHA-256. Build tools and test packages are not in it.
 
 `tool/build_sbom.sh` is the only source. It takes versions from the build and
 licences from [`third-party-licenses.md`](third-party-licenses.md), fails when
-the two differ or a licence is missing, and validates the result with the
-official SPDX validator (`spdx-tools`). The pipeline step `sbom` does the same
-for every commit (`reports/sbom/`, CI artifact `raumfreund-sbom`). To check a
-downloaded file yourself:
+the two differ, a licence is missing or the app bundles an unknown asset, font
+or sound, and validates the result with the official SPDX validator
+(`spdx-tools`). The pipeline step `sbom` does the same for every commit
+(`reports/sbom/`, CI artifact `raumfreund-sbom`). To check a downloaded file
+yourself:
 
 ```sh
 .toolchain/venv/bin/python -m spdx_tools.spdx.clitools.pyspdxtools \

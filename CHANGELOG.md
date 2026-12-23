@@ -157,3 +157,4 @@ these lines (see docs/releasing.md).
 * v0.13.28 adds an SPDX 2.3 SBOM of every release, checked with the official SPDX validator, pins the certificate of production releases, and lets CI fail when it misses a pipeline step
 * v0.13.29 adds 88 end-to-end tests that drive the real app from its entry point against a simulated Android side
 * v0.13.30 updates Robolectric to 4.18.1 for the Android host tests
+* v0.13.31 names the calibration slider for screen readers, stops the SBOM on unknown bundled files, and corrects documents after the second review round

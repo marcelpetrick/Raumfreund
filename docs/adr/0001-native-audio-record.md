@@ -27,7 +27,7 @@ using `android.media.AudioRecord`.
 - Capture mono PCM 16-bit audio on a dedicated worker, never the main thread.
 - Aggregate approximately 100 ms of samples, calculate RMS and dBFS natively,
   emit only `{sessionId, dbfs}`, then discard the PCM buffer contents.
-- Prefer a supported microphone source and sample rate discovered at runtime;
+- Use a supported microphone source discovered at runtime, at a fixed 44.1 kHz;
   failure to obtain a valid initialized recorder is reported as unavailable or
   microphone busy, not hidden behind fabricated samples.
 - Keep permission, recording and alarm output in separate focused classes.

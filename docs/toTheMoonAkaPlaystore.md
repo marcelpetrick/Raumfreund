@@ -51,8 +51,9 @@ Without this key no production release can be built. Follow
 - [ ] Check them: `gh secret list --env release` shows
   `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`,
   `ANDROID_KEY_ALIAS` and `ANDROID_KEY_PASSWORD`.
-- [ ] Note the key's SHA-256 fingerprint
-  (`keytool -list -v -keystore ~/raumfreund-upload.jks -alias upload`).
+- [ ] Pin the key's fingerprint in `config/upload-certificate.sha256` with the
+  command from `releasing.md` step 4, then commit and push the file. Without
+  it the Release workflow fails.
 
 Never commit the keystore. `*.jks` and `android/key.properties` are git-ignored.
 

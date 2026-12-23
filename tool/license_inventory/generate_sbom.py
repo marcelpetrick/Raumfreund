@@ -15,6 +15,8 @@ Versions and membership come from the build (pubspec.yaml, pubspec.lock,
 licences from docs/third-party-licenses.md. Every difference between the two
 is an error, and so is a component without licence or version. Only the
 alarm sound and its recordings have no version; checksums identify them.
+The app's own bundled files must be known as well: res/raw, the flutter section
+of pubspec.yaml and assets/licenses/. Assets inside packages are not compared.
 
 The output depends only on the inputs: no clock, no host data, sorted lists.
 
@@ -46,6 +48,16 @@ APP_LICENSE = "GPL-3.0-only"
 PACKAGE_GRAPH = Path(".dart_tool/package_graph.json")
 RAW_RESOURCES = Path("android/app/src/main/res/raw")
 ALARM_SOUND = "alarm_too_loud.ogg"
+PUBSPEC = Path("pubspec.yaml")
+LICENSE_TEXTS = Path("assets/licenses")
+# Every line pubspec.yaml may have below "flutter:". A new asset, font or
+# shader needs a component here first.
+PUBSPEC_ENTRIES = {
+    "uses-material-design: true",  # the Material Icons font
+    "generate: true",
+    "assets:",
+    f"- {LICENSE_TEXTS}/",
+}
 FLUTTER_GIT = "git+https://github.com/flutter/flutter.git"
 DART_GIT = "git+https://github.com/dart-lang/sdk.git"
 
@@ -61,6 +73,9 @@ MAVEN_REPOSITORIES = {
 
 _APP_VERSION = re.compile(r"^version: (\d+\.\d+\.\d+\+\d+)$", re.MULTILINE)
 _DART_VERSION = re.compile(r'^  dart: "(\d+\.\d+\.\d+)"$', re.MULTILINE)
+_YAML_COMMENT = re.compile(r"(?:^|[ \t]+)#.*$", re.MULTILINE)
+_FLUTTER_SECTION = re.compile(r"^flutter:$(.*?)(?=^\S|\Z)", re.MULTILINE | re.DOTALL)
+_LICENSE_TEXT = re.compile(rf"`({LICENSE_TEXTS}/[^`]+)`")
 _FLUTTER_TABLE = re.compile(
     r"^### Flutter engine and framework$(.*?)(?=^### |\Z)", re.MULTILINE | re.DOTALL
 )
@@ -142,7 +157,7 @@ class Sbom:
         self.commit = commit
         self.lock_text = self._read(inventory.LOCKFILE)
         self.flutter = self._read(inventory.FLUTTER_VERSION).strip()
-        self.version = find(_APP_VERSION, self._read(Path("pubspec.yaml")), "app version")
+        self.version = find(_APP_VERSION, self._read(PUBSPEC), "app version")
         self.document = self._read(inventory.INVENTORY)
         self.shipped = inventory.shipped_section(self.document)
         self.android = inventory.parse_sdk_report(sdk_report.read_text(encoding="utf-8"))
@@ -153,6 +168,7 @@ class Sbom:
         self._add_flutter()
         self._add_dart()
         self._add_android()
+        self._check_assets()
         self._add_alarm_sound()
 
     def _read(self, path: Path) -> str:
@@ -290,6 +306,18 @@ class Sbom:
             self._relate(self.app, "DEPENDS_ON", identifier)
             if group == "io.flutter":
                 self._relate(spdx_id(ENGINE), "CONTAINS", identifier)
+
+    def _check_assets(self) -> None:
+        """Fail on assets and fonts nobody listed; licence texts are no components."""
+        # Comments go first: one at the left margin does not end the section.
+        pubspec = _YAML_COMMENT.sub("", self._read(PUBSPEC))
+        section = find(_FLUTTER_SECTION, pubspec, f"flutter section of {PUBSPEC}")
+        entries = {line.strip() for line in section.splitlines()} - {""}
+        if differing := sorted(entries ^ PUBSPEC_ENTRIES):
+            raise SbomError(f"unknown or missing flutter entries in {PUBSPEC}: {differing}")
+        bundled = {f"{LICENSE_TEXTS}/{path.name}" for path in (self.root / LICENSE_TEXTS).iterdir()}
+        if differing := sorted(bundled ^ set(_LICENSE_TEXT.findall(self.document))):
+            raise SbomError(f"bundled files differ from {inventory.INVENTORY}: {differing}")
 
     def _add_alarm_sound(self) -> None:
         raw = self.root / RAW_RESOURCES

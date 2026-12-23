@@ -49,8 +49,11 @@ Only the outer boundary is simulated, in `test/e2e/harness/`:
 - `native_host.dart`: the Android side of
   [`platform-channels.md`](platform-channels.md), with the real channel names,
   message encoding, error codes and session rules;
-- `device_store.dart`: the platform channel of the shared_preferences plugin;
-  its data survives a restart of the app;
+- `device_store.dart`: the stored preferences; the data survives a restart of
+  the app. It replaces the Android storage implementation with the
+  method-channel fallback of the shared_preferences plugin. On a phone the
+  plugin uses JNI instead, which only `check_jni_symbols.py` (are the symbols
+  in the APK?) and device checks cover;
 - `e2e_app.dart`: the driver (start, restart, room level over time, taps,
   leaving and returning).
 

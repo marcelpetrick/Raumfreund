@@ -254,6 +254,9 @@ SemanticsData _sliderSemantics(WidgetTester tester, int index) {
   return tester.getSemantics(merged.first).getSemanticsData();
 }
 
+SemanticsData _calibrationSemantics(WidgetTester tester) =>
+    tester.getSemantics(find.byType(Slider).at(2)).getSemanticsData();
+
 AppSettings _limits(int yellow, int red) => AppSettings.defaults.copyWith(
   thresholds: Thresholds(yellowDb: yellow, redDb: red),
 );
@@ -316,7 +319,13 @@ void _thresholdSemanticsTests() {
     final redData = _sliderSemantics(tester, 1);
     expect(redData.label, contains(red));
     expect(redData.value, l10nDe.settingsDbValue(80));
-    for (final data in [yellowData, redData]) {
+    final calibration = _calibrationSemantics(tester);
+    expect(calibration.label, contains(l10nDe.settingsCalibrationLabel));
+    // The sign belongs to each announced value, not only to the current one.
+    expect(calibration.value, l10nDe.settingsCalibrationValue('0'));
+    expect(calibration.increasedValue, l10nDe.settingsCalibrationValue('+1'));
+    expect(calibration.decreasedValue, l10nDe.settingsCalibrationValue('-1'));
+    for (final data in [yellowData, redData, calibration]) {
       expect(data.flagsCollection.isSlider, isTrue);
       expect('${data.value}${data.increasedValue}', isNot(contains('%')));
     }

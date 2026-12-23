@@ -8,7 +8,9 @@ Copyright (C) 2026 Marcel Petrick <mail@marcelpetrick.it>
 All scripts run from any working directory, are documented in their header
 comment (purpose, usage, exit codes) and pass ShellCheck and `shfmt -d`.
 Downloaded tools live in `.toolchain/` and `tool/node/node_modules/` (both
-git-ignored); nothing is installed globally. Supported platform for downloads: **Linux x86_64** only.
+git-ignored); nothing is installed globally, apart from the usual caches in
+your home directory, such as those of Gradle, Maven, pub, npm and uv. Supported
+platform for downloads: **Linux x86_64** only.
 
 ## Scripts
 
@@ -26,7 +28,7 @@ git-ignored); nothing is installed globally. Supported platform for downloads: *
 | `check_privacy.sh` | Privacy gate: release APK permissions against an allowlist (`aapt2 dump badging`), forbidden audio-persisting/network APIs in Kotlin and Dart, network/analytics dependencies in `pubspec.yaml`. `--source-only`, `--apk-only`, `--apk FILE`. Pipeline step `privacy`. | 0 ok; 1 violation; 2 usage/missing APK or aapt2 |
 | `license_inventory/check_license_inventory.py` | Checks that `docs/third-party-licenses.md` lists every package of `pubspec.lock` with the locked version, no stale package, and the Flutter version of `.flutter-version`; with `--sdk-dependencies FILE` also the Android table against a release build's AGP report. `--root DIR`. Pipeline steps `licenses` and `privacy`. | 0 consistent; 1 mismatches; 2 usage or missing input |
 | `build_sbom.sh` | Writes the SPDX 2.3 SBOM of the last release build and validates it with the official SPDX validator; the file appears only when valid. `--output NAME.spdx.json`, `--artifact FILE` (repeatable: APK, AAB), `--check` only checks the tools. Used by the pipeline step `sbom`, `release_debug.sh` and the Release workflow. | 0 valid; 1 contradictory inputs or invalid SBOM; 2 usage, missing input or tool |
-| `license_inventory/generate_sbom.py` | The generator behind `build_sbom.sh`: versions from the build, licences from `docs/third-party-licenses.md`; every difference or gap is an error. Standard library only. | 0 written; 1 incomplete or contradictory inputs; 2 usage or unreadable input |
+| `license_inventory/generate_sbom.py` | The generator behind `build_sbom.sh`: versions from the build, licences from `docs/third-party-licenses.md`; every difference or gap is an error, also an unknown asset or font in `pubspec.yaml`. Standard library only. | 0 written; 1 incomplete or contradictory inputs; 2 usage or unreadable input |
 | `license_inventory/check_jni_symbols.py` | Checks a release APK retains the classes and JNI method descriptors used by the preferences plugin; takes APK and pinned `dexdump` paths. Pipeline step `privacy`. | 0 present; 1 missing symbols; 2 invalid APK or tool failure |
 | `demo/demo_main.dart` | Demo entry point for screen recordings: the real app with scripted noise levels (no microphone, no sound, wallet in RAM, pre-filled 10-minute timeline). Never released; build with `tool/flutter.sh build apk --debug -t tool/demo/demo_main.dart`. | – |
 | `demo/record_demo.sh` | Drives the demo build on a booted emulator through the video storyboard while `screenrecord` captures it; writes `take.mp4` and `events.log`. Usage: `tool/demo/record_demo.sh <output-dir>`. | 0 recorded; 1 recording/pull failed; 2 usage |

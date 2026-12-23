@@ -6,8 +6,10 @@ import 'dart:convert';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// The stored preferences of one device, behind the platform channel of the
-/// shared_preferences plugin. They survive a restart of the app.
+/// The stored preferences of one device. They survive a restart of the app.
+///
+/// Answers the method-channel fallback of the shared_preferences plugin. On
+/// Android the plugin uses JNI instead, which these tests do not cover.
 final class DeviceStore {
   /// Creates the store and connects it to the plugin channel of [messenger].
   DeviceStore(TestDefaultBinaryMessenger messenger) {

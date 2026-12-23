@@ -208,7 +208,6 @@ class _SettingsPageState extends State<SettingsPage> {
 
   Widget _calibrationSection(AppLocalizations l10n) {
     final value = _draft.calibrationCorrectionDb;
-    final signed = value > 0 ? '+$value' : '$value';
     return _SettingsSection(
       title: l10n.settingsCalibrationHeading,
       icon: Icons.tune_rounded,
@@ -217,23 +216,34 @@ class _SettingsPageState extends State<SettingsPage> {
         Row(
           children: [
             Expanded(child: Text(l10n.settingsCalibrationLabel)),
-            Text(l10n.settingsCalibrationValue(signed)),
+            Text(_signedDb(l10n, value)),
           ],
         ),
-        Slider(
-          value: value.toDouble(),
-          min: AppSettings.minCalibrationDb.toDouble(),
-          max: AppSettings.maxCalibrationDb.toDouble(),
-          divisions:
-              AppSettings.maxCalibrationDb - AppSettings.minCalibrationDb,
-          label: l10n.settingsCalibrationValue(signed),
-          onChanged: (next) =>
-              _update(_draft.copyWith(calibrationCorrectionDb: next.round())),
-        ),
+        _calibrationSlider(l10n, value),
         Text(l10n.settingsCalibrationExplanation),
       ],
     );
   }
+
+  // Merged so screen readers announce name and dB value as one slider.
+  Widget _calibrationSlider(AppLocalizations l10n, int value) => MergeSemantics(
+    child: Semantics(
+      label: l10n.settingsCalibrationLabel,
+      child: Slider(
+        value: value.toDouble(),
+        min: AppSettings.minCalibrationDb.toDouble(),
+        max: AppSettings.maxCalibrationDb.toDouble(),
+        divisions: AppSettings.maxCalibrationDb - AppSettings.minCalibrationDb,
+        label: _signedDb(l10n, value),
+        semanticFormatterCallback: (next) => _signedDb(l10n, next.round()),
+        onChanged: (next) =>
+            _update(_draft.copyWith(calibrationCorrectionDb: next.round())),
+      ),
+    ),
+  );
+
+  static String _signedDb(AppLocalizations l10n, int value) =>
+      l10n.settingsCalibrationValue(value > 0 ? '+$value' : '$value');
 
   Widget _alarmSection(AppLocalizations l10n) => _SettingsSection(
     title: l10n.settingsAlarmHeading,

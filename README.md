@@ -93,9 +93,9 @@ build.
   never saved or transmitted.
 - Accessible green/yellow/red feedback using text, icons and the selected
   companion's expression and animation rather than colour alone.
-- Mia or Flocke is happy in green, uneasy in yellow and scared in red. If it
-  stays too loud until the alarm, the companion hides until the room is calm
-  again or the measurement ends.
+- Mia or Flocke is happy in green, uneasy in yellow and scared in red. Once
+  the alarm has fired and the room is red, the companion hides until the room
+  is calm again or the measurement ends.
 - A winter edition returns every December: Rudi the reindeer visits for free,
   and stars buy Christmas clothes and toys, falling snow, a winter night, a
   nativity scene, candles and a Christmas tree with its own decorations.
@@ -212,7 +212,8 @@ enforces the 99% line and branch coverage floors, scans Markdown/YAML/workflows,
 checks secrets and known vulnerabilities, builds an Android debug APK and
 verifies the Docker image. Everything it installs or generates stays in
 ignored directories (`.toolchain/`, `tool/node/node_modules/`, build, coverage
-and report output).
+and report output), apart from the Docker image and the usual caches in your
+home directory, such as those of Gradle, Maven, pub, npm and uv.
 
 Individual steps can be selected while developing:
 

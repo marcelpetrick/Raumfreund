@@ -28,6 +28,8 @@ ROOT = Path(__file__).resolve().parents[3]
 DOC = ROOT / inventory.INVENTORY
 COMMIT = "0123456789abcdef0123456789abcdef01234567"
 SPDX_VALIDATOR = "spdx_tools.spdx.clitools.pyspdxtools"
+LICENSE_TEXTS = Path("assets/licenses")
+LAST_ASSET = "    - assets/licenses/\n"
 
 
 def shipped() -> str:
@@ -43,6 +45,7 @@ def repo(tmp_path: Path) -> Path:
     for name in ("pubspec.yaml", "pubspec.lock", ".flutter-version", inventory.INVENTORY, sound):
         (root / name).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy(ROOT / name, root / name)
+    shutil.copytree(ROOT / LICENSE_TEXTS, root / LICENSE_TEXTS)
     names = sorted(name for name, _ in inventory.dart_rows(shipped()))
     packages: list[dict[str, Any]] = [
         {"name": name, "dependencies": ["flutter"] if name == "intl" else []} for name in names
@@ -274,6 +277,49 @@ def test_an_unlisted_bundled_file_fails(repo: Path, capsys: pytest.CaptureFixtur
     (repo / generate_sbom.RAW_RESOURCES / "new.ogg").touch()
     assert generate(repo) == 1
     assert "new.ogg" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize(
+    ("change", "message"),
+    [
+        ((LAST_ASSET, f"{LAST_ASSET}    - assets/sounds/\n"), "- assets/sounds/"),
+        ((LAST_ASSET, f"{LAST_ASSET}  fonts:\n    - family: Comic\n"), "- family: Comic"),
+        ((LAST_ASSET, f"{LAST_ASSET}  shaders:\n    - glow.frag\n"), "- glow.frag"),
+        # A comment at the left margin does not end the section.
+        ((LAST_ASSET, f"{LAST_ASSET}# more\n\n    - late.png\n"), "- late.png"),
+        (("  assets:\n" + LAST_ASSET, "  assets: [assets/licenses/, a.png]\n"), "a.png"),
+        ((LAST_ASSET, ""), "- assets/licenses/"),
+        (("uses-material-design: true", "uses-material-design: false"), "design: false"),
+        (("\nflutter:\n", "\nflutter: {assets: [a.png]}\nother:\n"), "pubspec.yaml not found"),
+    ],
+)
+def test_an_unknown_pubspec_asset_or_font_fails(
+    repo: Path, capsys: pytest.CaptureFixture[str], change: tuple[str, str], message: str
+) -> None:
+    edit(repo / "pubspec.yaml", *change)
+    assert generate(repo) == 1
+    assert message in capsys.readouterr().err
+
+
+def test_comments_in_the_flutter_section_do_not_count(repo: Path) -> None:
+    edit(repo / "pubspec.yaml", LAST_ASSET, f"# texts\n{LAST_ASSET.rstrip()} # licences\n\n")
+    assert generate(repo) == 0
+
+
+def test_an_asset_missing_in_the_inventory_fails(
+    repo: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    (repo / LICENSE_TEXTS / "font.ttf").touch()
+    assert generate(repo) == 1
+    assert "assets/licenses/font.ttf" in capsys.readouterr().err
+
+
+def test_an_inventory_asset_that_is_not_bundled_fails(
+    repo: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    (repo / LICENSE_TEXTS / "apache-2.0.txt").unlink()
+    assert generate(repo) == 1
+    assert "assets/licenses/apache-2.0.txt" in capsys.readouterr().err
 
 
 def test_a_component_needs_a_version_or_a_checksum(repo: Path) -> None:
