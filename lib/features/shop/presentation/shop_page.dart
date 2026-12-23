@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/theme/app_colors.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../../shared/notice.dart';
 import '../../../shared/widgets/glow_panel.dart';
 import '../../monitor/presentation/husky/husky_character.dart';
 import '../../monitor/presentation/kitty/kitty_accessories.dart';
@@ -196,15 +197,10 @@ class _HeaderState extends State<_Header> with SingleTickerProviderStateMixin {
 
   void _startDance() {
     if (MediaQuery.disableAnimationsOf(context)) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            PetTexts(
-              widget.wallet.selectedPet,
-              AppLocalizations.of(context),
-            ).danceReduced,
-          ),
-        ),
+      final l10n = AppLocalizations.of(context);
+      showNotice(
+        ScaffoldMessenger.of(context),
+        PetTexts(widget.wallet.selectedPet, l10n).danceReduced,
       );
     } else {
       _dance.forward(from: 0);

@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Copyright (C) 2026 Marcel Petrick <mail@marcelpetrick.it>
 
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:raumfreund/app/raumfreund_app.dart';
 import 'package:raumfreund/features/about/domain/app_info.dart';
@@ -24,6 +26,7 @@ void main() {
   _aboutTests();
   _settingsTests();
   _starResetTests();
+  _starResetLoadTests();
   _androidSettingsTest();
 }
 
@@ -151,13 +154,48 @@ void _starResetTests() {
     expect(await page.onResetStars!(), StarResetResult.saveFailed);
   });
 
-  testWidgets('the star reset waits for a loaded wallet', (tester) async {
+  testWidgets('the star reset never touches a wallet it cannot load', (
+    tester,
+  ) async {
     final app = _App();
     app.shop.loadException = Exception('locked');
     await app.pump(tester);
     final page = await _openSettings(tester);
-    expect(await page.onResetStars!(), StarResetResult.notReady);
+    expect(await page.onResetStars!(), StarResetResult.loadFailed);
+    expect(app.shop.saves, isEmpty);
     expect(app.shop.stored.balance, 5);
+  });
+}
+
+void _starResetLoadTests() {
+  testWidgets('the star reset loads a wallet that failed to load before', (
+    tester,
+  ) async {
+    final app = _App();
+    app.shop.loadException = Exception('locked');
+    await app.pump(tester);
+    final page = await _openSettings(tester);
+    app.shop.loadException = null;
+    expect(await page.onResetStars!(), StarResetResult.done);
+    expect(app.shop.stored.balance, 0);
+  });
+
+  testWidgets('the star reset waits for a load that is still running', (
+    tester,
+  ) async {
+    final app = _App();
+    final gate = app.shop.loadGate = Completer<void>();
+    await app.pump(tester);
+    final page = await _openSettings(tester);
+    StarResetResult? result;
+    unawaited(page.onResetStars!().then((value) => result = value));
+    await _settle(tester);
+    expect(result, isNull);
+    expect(app.shop.saves, isEmpty);
+    gate.complete();
+    await _settle(tester);
+    expect(result, StarResetResult.done);
+    expect(app.shop.stored.balance, 0);
   });
 }
 

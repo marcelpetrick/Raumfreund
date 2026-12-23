@@ -69,6 +69,9 @@ class _MonitorPageState extends State<MonitorPage> {
   /// Keeps the timeline and its timer when rotation switches the layout.
   final GlobalKey _timelineKey = GlobalKey();
 
+  /// Keeps a star or level message for its full time in the same case.
+  final GlobalKey _statusPanelKey = GlobalKey();
+
   MonitorViewData get data => widget.data;
 
   Widget get _timeline => LevelTimeline(
@@ -206,6 +209,7 @@ class _MonitorPageState extends State<MonitorPage> {
   }
 
   Widget get _statusPanel => MonitorStatusPanel(
+    key: _statusPanelKey,
     data: data,
     onToggleMeasurement: widget.onToggleMeasurement,
     onRetry: widget.onRetry,

@@ -272,6 +272,22 @@ void _corruptStoreTests() {
 }
 
 void _unreadableStoreTests() {
+  e2eTest('stars of a newer app version survive a reset, which says so', (
+    app,
+  ) async {
+    app.store.putWallet(balance: 40, schemaVersion: 99);
+    final before = {...app.store.values};
+    await app.start();
+    await app.openSettings();
+    await app.tap('Sterne zurücksetzen');
+    await app.tap('Löschen');
+    await app.settle();
+    app
+      ..sees(app.texts.settingsResetLoadFailed)
+      ..seesNot(app.texts.settingsResetDone);
+    expect(app.store.values, before);
+  });
+
   e2eTest('stored data returns once the storage can be read again', (
     app,
   ) async {

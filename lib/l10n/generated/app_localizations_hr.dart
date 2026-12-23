@@ -620,8 +620,8 @@ class AppLocalizationsHr extends AppLocalizations {
       'Sve zvjezdice i kupljene stvari su izbrisane, a razina i odabir ljubimca vraćeni na početak.';
 
   @override
-  String get settingsResetNotReady =>
-      'Zvjezdice se još učitavaju. Pokušaj ponovno za trenutak.';
+  String get settingsResetLoadFailed =>
+      'Zvjezdice se nisu mogle učitati. Ništa nije izbrisano.';
 
   @override
   String get settingsResetSaveFailed =>

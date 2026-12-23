@@ -48,8 +48,8 @@ final class QuietStars {
   /// Progress (0..1) of the current green minute.
   double get progress => _progress;
 
-  /// True only directly after the sample that earned a star (for a small
-  /// celebration); false again after the next sample.
+  /// True only directly after the sample that earned a star, so it is added
+  /// to the wallet once; false again after the next sample.
   bool get earnedStarNow => _earnedNow;
 
   /// Feeds the zone of one valid sample at monotonic [timestamp].

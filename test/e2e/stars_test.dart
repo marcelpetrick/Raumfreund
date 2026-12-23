@@ -45,6 +45,34 @@ void _earnTests() {
     app.sees('1 Stern im Sternenladen');
   });
 
+  e2eTest('a star is celebrated even if its reading was never drawn', (
+    app,
+  ) async {
+    _useQuickStars(app);
+    await app.start();
+    await app.startMeasuring();
+    await app.roomSeconds(quietDb, 5);
+    app.sees('Noch kein Stern in dieser Messung · 0 im Sternenladen');
+    await app.undrawnSeconds(quietDb, 1);
+    await app.tester.pump();
+    app.sees('Neuer Stern!');
+    expect(app.store.wallet['balance'], 1);
+  });
+
+  e2eTest('an old star is not celebrated again after a pause', (app) async {
+    await app.start();
+    await app.startMeasuring();
+    await app.roomSeconds(quietDb, 65);
+    app.sees('1 Stern in dieser Messung · 1 im Sternenladen');
+    await app.leave();
+    await app.comeBack();
+    await app.roomSeconds(quietDb, 1);
+    app
+      ..seesMeasuring()
+      ..sees('1 Stern in dieser Messung · 1 im Sternenladen')
+      ..seesNot('Neuer Stern!');
+  });
+
   e2eTest('noise restarts the wait for the next star', (app) async {
     _useQuickStars(app);
     await app.start();

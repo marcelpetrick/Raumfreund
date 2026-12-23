@@ -126,15 +126,16 @@ void _resetTests() {
     expect(find.text(l10nDe.settingsResetDone), findsOneWidget);
   });
 
-  testWidgets('star reset reports a wallet that is not loaded yet', (
+  testWidgets('star reset says when the stars could not be loaded', (
     tester,
   ) async {
-    await _pumpWithReset(tester, () async => StarResetResult.notReady);
+    await _pumpWithReset(tester, () async => StarResetResult.loadFailed);
     await tester.tap(find.text(l10nDe.settingsResetButton));
     await tester.pumpAndSettle();
     await tester.tap(find.text(l10nDe.settingsResetConfirm));
     await tester.pumpAndSettle();
-    expect(find.text(l10nDe.settingsResetNotReady), findsOneWidget);
+    expect(find.text(l10nDe.settingsResetLoadFailed), findsOneWidget);
+    expect(find.text(l10nDe.settingsResetDone), findsNothing);
   });
 
   testWidgets('star reset says when storing failed', (tester) async {

@@ -223,11 +223,12 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get starsHint => 'Every full minute in the green earns a star';
+  String get starsHint =>
+      'Every full minute in a row in the green earns a star';
 
   @override
   String get starsHintQuickTest =>
-      'Star test mode: one star every 5 seconds in the green';
+      'Star test mode: one star for every 5 seconds in a row in the green';
 
   @override
   String starsProgress(int percent) {
@@ -599,8 +600,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'All stars and bought items have been deleted, and the level and pet selection reset.';
 
   @override
-  String get settingsResetNotReady =>
-      'The stars are still loading. Please try again in a moment.';
+  String get settingsResetLoadFailed =>
+      'The stars couldn\'t be loaded. Nothing was deleted.';
 
   @override
   String get settingsResetSaveFailed =>

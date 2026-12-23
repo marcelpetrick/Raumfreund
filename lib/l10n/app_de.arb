@@ -400,8 +400,8 @@
   "@settingsResetConfirm": {"description": "Confirms the reset."},
   "settingsResetDone": "Alle Sterne und gekauften Sachen wurden gelöscht, das Level und die Tierauswahl zurückgesetzt.",
   "@settingsResetDone": {"description": "Snackbar after a reset."},
-  "settingsResetNotReady": "Die Sterne werden noch geladen. Bitte versuche es gleich noch einmal.",
-  "@settingsResetNotReady": {"description": "Snackbar when the wallet is not loaded."},
+  "settingsResetLoadFailed": "Die Sterne konnten nicht geladen werden. Es wurde nichts gelöscht.",
+  "@settingsResetLoadFailed": {"description": "Snackbar when the stored stars could not be loaded, so nothing was reset."},
   "settingsResetSaveFailed": "Die Sterne wurden zurückgesetzt, aber das Speichern hat nicht geklappt. Es wird später erneut versucht – bis dahin können die alten Sterne nach einem Neustart der App wieder auftauchen.",
   "@settingsResetSaveFailed": {"description": "Snackbar when the reset could not be stored."},
 

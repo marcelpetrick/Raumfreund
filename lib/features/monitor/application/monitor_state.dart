@@ -71,7 +71,6 @@ final class MonitorState {
     this.history = const [],
     this.stars = 0,
     this.starProgress = 0,
-    this.starJustEarned = false,
     this.waking = false,
   });
 
@@ -108,7 +107,7 @@ final class MonitorState {
   /// Whether the alarm output is playing (measurement paused for alarms).
   final bool alarmPlaying;
 
-  /// Non-fatal: the last alarm output failed. Reset on the next start.
+  /// Non-fatal: the last alarm output of the running measurement failed.
   final bool alarmOutputFailed;
 
   /// Whether readings have been too sparse to judge the room for a while
@@ -128,9 +127,6 @@ final class MonitorState {
 
   /// Progress (0..1) to the next star.
   final double starProgress;
-
-  /// True only in the state emitted for the sample that earned a star.
-  final bool starJustEarned;
 
   /// Whether this session started automatically after a pause
   /// ([MonitorStatus.sleeping]) and does not measure yet: the companion
@@ -168,7 +164,6 @@ final class MonitorState {
     List<LevelHistoryPoint>? history,
     int? stars,
     double? starProgress,
-    bool? starJustEarned,
     bool? waking,
   }) => MonitorState(
     status: status ?? this.status,
@@ -187,7 +182,6 @@ final class MonitorState {
     history: history ?? this.history,
     stars: stars ?? this.stars,
     starProgress: starProgress ?? this.starProgress,
-    starJustEarned: starJustEarned ?? this.starJustEarned,
     waking: waking ?? this.waking,
   );
 }

@@ -210,10 +210,9 @@ class _QuietStarsState extends State<_QuietStars> {
     } else if (!data.isActive) {
       _celebration?.cancel();
       _endCelebration();
-    } else if (data.starJustEarned &&
-        !oldWidget.data.starJustEarned &&
-        _celebratedLevel == null) {
-      // The state is true for one reading (0.1 s), too short to read.
+    } else if (data.stars > oldWidget.data.stars && _celebratedLevel == null) {
+      // The count, unlike an event of one reading (0.1 s), is still there if
+      // several readings arrive before the next frame.
       _starCelebrated = true;
       _startCelebration();
     }
@@ -234,9 +233,7 @@ class _QuietStarsState extends State<_QuietStars> {
   String? _celebrationText(AppLocalizations l10n) {
     final level = _celebratedLevel;
     if (level != null) return PetTexts(widget.data.pet, l10n).levelUp(level);
-    return _starCelebrated || widget.data.starJustEarned
-        ? l10n.starsJustEarned
-        : null;
+    return _starCelebrated ? l10n.starsJustEarned : null;
   }
 
   @override

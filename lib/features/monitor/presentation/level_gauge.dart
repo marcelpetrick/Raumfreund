@@ -74,18 +74,33 @@ class _GaugeValue extends StatelessWidget {
 
   final int? value;
 
+  /// Largest box between the ends of the ring that touches it nowhere, for the
+  /// narrowest gauge (240 dp). Text at normal size is smaller; enlarged system
+  /// text shrinks to it instead of covering the coloured ring.
+  static const BoxConstraints _insideRing = BoxConstraints(
+    maxWidth: 116,
+    maxHeight: 85,
+  );
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(
-          value == null ? l10n.gaugeNoValue : l10n.gaugeValue(value!),
-          style: Theme.of(context).textTheme.displaySmall,
+    final texts = Theme.of(context).textTheme;
+    return ConstrainedBox(
+      constraints: _insideRing,
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              value == null ? l10n.gaugeNoValue : l10n.gaugeValue(value!),
+              style: texts.displaySmall,
+            ),
+            Text(l10n.gaugeEstimated, style: texts.bodySmall),
+          ],
         ),
-        Text(l10n.gaugeEstimated, style: Theme.of(context).textTheme.bodySmall),
-      ],
+      ),
     );
   }
 }

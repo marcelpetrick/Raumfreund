@@ -17,7 +17,6 @@ MonitorViewData _data({
   int? countdown,
   bool fired = false,
   bool playing = false,
-  bool starEarned = false,
   int stars = 3,
   int? wallet,
   int? kittyLevel,
@@ -36,7 +35,6 @@ MonitorViewData _data({
   kittyLevel: kittyLevel,
   levelUpSequence: levelUpSequence,
   starProgress: .4,
-  starJustEarned: starEarned,
   quickStarMode: quickStars,
   waking: waking,
 );
@@ -63,6 +61,20 @@ Future<double> _panelHeight(
   return tester.getSize(find.byType(MonitorStatusPanel)).height;
 }
 
+/// Shows [data] and then the same measurement with one more star.
+Future<double> _earnStar(
+  WidgetTester tester,
+  MonitorViewData Function(int stars) data, {
+  double scale = 1,
+}) async {
+  await _panelHeight(tester, data(2), scale);
+  return _panelHeight(tester, data(3), scale);
+}
+
+/// Removes the panel, so the next one starts without a running message.
+Future<void> _removePanel(WidgetTester tester) =>
+    tester.pumpWidget(const SizedBox.shrink());
+
 /// Tests for the Sternenladen total in the star line.
 void _totalTests() {
   testWidgets('shows the Sternenladen total next to the session stars', (
@@ -80,6 +92,7 @@ void _totalTests() {
       findsOneWidget,
     );
 
+    await _removePanel(tester);
     await _panelHeight(tester, _data(stars: 1, wallet: 7), 1);
     expect(
       find.text('1 Stern in dieser Messung · 7 im Sternenladen'),
@@ -178,7 +191,7 @@ void _starSemanticsTests() {
     tester,
   ) async {
     final handle = tester.ensureSemantics();
-    await _panelHeight(tester, _data(wallet: 8, starEarned: true), 1);
+    await _earnStar(tester, (stars) => _data(stars: stars, wallet: 8));
 
     expect(
       tester.getSemantics(find.text(l10nDe.starsHint)).label.trim(),
@@ -244,9 +257,8 @@ void _errorHeadlineTests() {
 
 void _levelUpTests() {
   testWidgets('a new star stays readable for four seconds', (tester) async {
-    await _panelHeight(tester, _data(wallet: 7), 1);
-    await _panelHeight(tester, _data(wallet: 8, starEarned: true), 1);
-    // The next reading, 0.1 s later, no longer carries the event.
+    await _earnStar(tester, (stars) => _data(stars: stars, wallet: 8));
+    // The next reading, 0.1 s later, keeps the count.
     await _panelHeight(tester, _data(wallet: 8), 1);
     await tester.pump(const Duration(milliseconds: 3900));
     expect(find.text(l10nDe.starsJustEarned), findsOneWidget);
@@ -258,8 +270,7 @@ void _levelUpTests() {
     tester,
   ) async {
     final semantics = tester.ensureSemantics();
-    await _panelHeight(tester, _data(wallet: 7), 1);
-    await _panelHeight(tester, _data(wallet: 8, starEarned: true), 1);
+    await _earnStar(tester, (stars) => _data(stars: stars, wallet: 8));
     await _panelHeight(tester, _data(wallet: 8), 1);
     expect(
       tester.getSemantics(find.text(l10nDe.starsJustEarned)),
@@ -270,19 +281,17 @@ void _levelUpTests() {
   });
 
   testWidgets('stopping ends the star message', (tester) async {
-    await _panelHeight(tester, _data(wallet: 7), 1);
-    await _panelHeight(tester, _data(wallet: 8, starEarned: true), 1);
+    await _earnStar(tester, (stars) => _data(stars: stars, wallet: 8));
+    expect(find.text(l10nDe.starsJustEarned), findsOneWidget);
     await _panelHeight(tester, _data(phase: MonitorPhase.idle, wallet: 8), 1);
     expect(find.text(l10nDe.starsJustEarned), findsNothing);
   });
 
   testWidgets('a level-up is not replaced by its star', (tester) async {
-    await _panelHeight(tester, _data(kittyLevel: 1), 1);
-    await _panelHeight(tester, _data(kittyLevel: 2, levelUpSequence: 1), 1);
-    await _panelHeight(
+    await _panelHeight(tester, _data(stars: 2, kittyLevel: 1), 1);
+    await _earnStar(
       tester,
-      _data(kittyLevel: 2, levelUpSequence: 1, starEarned: true),
-      1,
+      (stars) => _data(stars: stars, kittyLevel: 2, levelUpSequence: 1),
     );
     expect(find.text(l10nDe.levelUpMessage(2)), findsOneWidget);
     await tester.pump(const Duration(seconds: 4));
@@ -300,8 +309,56 @@ void _levelUpTests() {
   });
 }
 
-void main() {
-  _levelUpTests();
+/// Only a star earned in the running measurement is news.
+void _noStarMessageTests() {
+  Future<void> expectSilent(
+    WidgetTester tester,
+    List<MonitorViewData> steps,
+  ) async {
+    for (final data in steps) {
+      await _panelHeight(tester, data, 1);
+      expect(find.text(l10nDe.starsJustEarned), findsNothing);
+    }
+  }
+
+  testWidgets('a panel built with stars shows no star message', (tester) async {
+    await expectSilent(tester, [_data(), _data()]);
+  });
+
+  testWidgets('a new measurement starts without a star message', (
+    tester,
+  ) async {
+    await expectSilent(tester, [
+      _data(),
+      _data(phase: MonitorPhase.idle),
+      _data(phase: MonitorPhase.starting, stars: 0),
+      _data(stars: 0),
+    ]);
+  });
+
+  testWidgets('waking with the same stars shows no star message', (
+    tester,
+  ) async {
+    await expectSilent(tester, [
+      _data(),
+      _data(phase: MonitorPhase.sleeping),
+      _data(phase: MonitorPhase.starting, waking: true),
+      _data(),
+    ]);
+  });
+
+  testWidgets('a star seen only after stopping shows no star message', (
+    tester,
+  ) async {
+    await expectSilent(tester, [
+      _data(stars: 2),
+      _data(phase: MonitorPhase.stopping),
+      _data(phase: MonitorPhase.idle),
+    ]);
+  });
+}
+
+void _heightTests() {
   for (final scale in [1.0, 2.0]) {
     testWidgets('panel height is stable across zones at scale $scale', (
       tester,
@@ -316,22 +373,38 @@ void main() {
         _data(zone: Zone.red, countdown: 3),
         _data(zone: Zone.red, countdown: 0),
         _data(zone: Zone.red, fired: true),
-        _data(zone: Zone.red, fired: true, playing: true, starEarned: true),
+        _data(zone: Zone.red, fired: true, playing: true),
         _data(wallet: 7),
         _data(stars: 0, wallet: 0),
         _data(stars: 1, wallet: 1),
         _data(stars: 0, wallet: 999),
         _data(stars: 120, wallet: 999),
-        _data(wallet: 999, starEarned: true),
+        _data(wallet: 999),
       ];
       final heights = <double>[];
       for (final data in variants) {
+        await _removePanel(tester);
         heights.add(await _panelHeight(tester, data, scale));
+        expect(find.text(l10nDe.starsJustEarned), findsNothing);
+      }
+      for (final data in <MonitorViewData Function(int)>[
+        (stars) =>
+            _data(stars: stars, zone: Zone.red, fired: true, playing: true),
+        (stars) => _data(stars: stars, wallet: 999),
+      ]) {
+        await _removePanel(tester);
+        heights.add(await _earnStar(tester, data, scale: scale));
+        expect(find.text(l10nDe.starsJustEarned), findsOneWidget);
       }
       expect(heights.toSet(), hasLength(1), reason: '$heights');
     });
   }
+}
 
+void main() {
+  _levelUpTests();
+  _noStarMessageTests();
+  _heightTests();
   _totalTests();
   _starSemanticsTests();
   _errorHeadlineTests();

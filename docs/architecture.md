@@ -62,6 +62,7 @@ must never import it.
 | Area | Responsibility | Current state |
 | --- | --- | --- |
 | `lib/core/` | Monotonic clock (`CLOCK_BOOTTIME` through `dart:ffi`) and timer scheduler with their abstractions | Implemented and unit-tested |
+| `lib/shared/` | Shared background and panel widgets and the one helper that shows short notices | Implemented and widget-tested |
 | `lib/features/monitor/domain/` | Zones, zone hysteresis, validated thresholds, peak envelope, history and alarm rules | Implemented and unit-tested |
 | `lib/features/monitor/application/` | Permission/start/stop/session controller and platform ports | Implemented and unit-tested |
 | `lib/features/monitor/infrastructure/` | Channel adapters | Implemented with protocol tests |
@@ -217,9 +218,10 @@ Unavailable or unreadable storage and data of a newer schema make `load()`
 throw; the controller then sets `loadFailed`, keeps earning in memory, never
 saves, and merges the earned stars into the stored wallet once a later load
 succeeds, so stored stars are never overwritten by a wallet that was not read.
-`retryPending()` (called on app resume and when the shop opens) retries a
-failed load or save. The teacher reset waits for the save and reports a
-failure.
+`retryPending()` (called on app resume, when the shop opens and before a
+teacher reset of a wallet that is not loaded) retries a failed load or save. The
+teacher reset waits for load and save and reports a failure of either; a wallet
+that cannot be loaded stays untouched.
 
 Dependency direction: shop domain, application and infrastructure depend on
 nothing but the shared `PreferencesStore` abstraction of settings. The only

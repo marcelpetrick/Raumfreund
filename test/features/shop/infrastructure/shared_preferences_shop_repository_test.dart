@@ -247,11 +247,5 @@ final class _ThrowingReadStore implements PreferencesStore {
   Object? read(String key) => throw Exception('read failed');
 
   @override
-  Future<bool> writeInt(String key, int value) async => true;
-
-  @override
-  Future<bool> writeBool(String key, {required bool value}) async => true;
-
-  @override
   Future<bool> writeString(String key, String value) async => true;
 }

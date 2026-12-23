@@ -10,7 +10,30 @@ is [`vision.md`](vision.md); the binding workflow is
 [`AGENTS.md`](../AGENTS.md). Every package lands as an atomic Conventional Commit,
 versioned with `tool/bump_version.sh`, after a green `./localPipeline.sh`.
 
-## Active: reviews, end-to-end tests, SBOM, updates, release (2026-12-22)
+## Active: fourth review of code and architecture (2026-12-23)
+
+Owner request of 2026-12-23: check for leftover tasks, then review code and
+architecture again and fix all findings. The leftover check found only the open
+points named in this plan: they wait for the owner, a real phone or Flutter.
+Four reviews in a fresh context read the whole code at `823a20e`, split into
+measuring and shop logic, user interface, Android host with tooling, and
+architecture: 1 medium and 11 low findings.
+
+| Finding | Status |
+| --- | --- |
+| The Docker image was published even when CI failed for the same commit (medium) | open, next commit |
+| "Neuer Stern!" got lost when several readings arrived before one frame, and star and level messages when the phone was turned | fixed in 0.13.34 |
+| Notices queued up and followed the user to other pages | fixed in 0.13.34: a new notice replaces every earlier one |
+| After a failed load the star reset claimed that the stars were still loading | fixed in 0.13.34: it loads again first, and says so if that fails |
+| The warning about a failed alarm sound stayed after stopping and after a later alarm that worked | fixed in 0.13.34 |
+| At large text sizes the dB value covered the ring of the gauge | fixed in 0.13.34 |
+| The English star hints did not say that the quiet time must be uninterrupted | fixed in 0.13.34 |
+| The repaint test of the timeline skipped thresholds and time | fixed in 0.13.34 |
+| Settings code that only tests used | removed in 0.13.34 |
+| The privacy gate missed usual Kotlin ways to write a file | open, next commit |
+| Markdown files below `.github/` were never linted | open, next commit |
+
+## Completed: reviews, end-to-end tests, SBOM, updates, release (2026-12-22)
 
 Owner requests of 2026-12-22: three review rounds of code, architecture and
 documents with up to twenty findings each, fix all; many end-to-end tests; a
@@ -26,9 +49,9 @@ host against the real `main()` with a simulated Android channel.
 | Review round 1: code, architecture, documents | Three reviewers | 1 medium and 13 low findings; app findings fixed in 0.13.27, tooling findings in 0.13.28 |
 | Review round 2 | Three reviewers | 2 medium and 10 low findings; documents, calibration slider and SBOM check fixed in 0.13.31, app findings (time during device sleep, test composition, licence names, settings button) in 0.13.32; the sleep needs a check on a real phone ([`testing.md`](testing.md), check 9) |
 | Review round 3 | Three reviewers | 7 low findings, all fixed in 0.13.33: About labels, channel names compared on both sides, shared stage geometry, demo recording (not yet recorded on an emulator), coverage numbers, comments, this plan |
-| End-to-end tests through the real entry point | Test package | done in 0.13.29, 98 tests since 0.13.32 in `test/e2e/`, see [`testing.md`](testing.md) |
+| End-to-end tests through the real entry point | Test package | done in 0.13.29, 101 tests since 0.13.34 in `test/e2e/`, see [`testing.md`](testing.md) |
 | SPDX SBOM, validated in the pipeline and attached to every release | Tooling package | done in 0.13.28: `tool/build_sbom.sh`, pipeline step `sbom`, attached by `release_debug.sh` |
-| Full gate, CI, Docker, debug release | Coordinator | done for 0.13.29: published as `debug-v0.13.29-build153` on `b4b8642` with the SBOM attached, CI and image publication green; Robolectric 4.18.1 in 0.13.30; next release: 0.13.33 after the review rounds |
+| Full gate, CI, Docker, debug release | Coordinator | done for 0.13.29: published as `debug-v0.13.29-build153` on `b4b8642` with the SBOM attached, CI and image publication green; Robolectric 4.18.1 in 0.13.30; 0.13.33 published as `debug-v0.13.33-build157` on `823a20e` after the review rounds, CI and image publication green |
 
 ## Completed: Docker SDK pinning, documents, release (2026-12-22)
 

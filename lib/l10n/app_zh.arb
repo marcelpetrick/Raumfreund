@@ -157,7 +157,7 @@
   "settingsResetConfirmBody": "共同等级和宠物选择也会重置。此操作无法撤销。",
   "settingsResetConfirm": "删除",
   "settingsResetDone": "所有星星和购买的物品已删除，等级和宠物选择也已重置。",
-  "settingsResetNotReady": "星星还在加载中。请稍后再试。",
+  "settingsResetLoadFailed": "无法加载星星。没有删除任何内容。",
   "settingsResetSaveFailed": "星星已重置，但保存没有成功。稍后会再试一次——在此之前重启应用，旧的星星可能会回来。",
   "settingsLanguageHeading": "语言",
   "settingsLanguageHint": "语言会立即切换并马上保存，与“保存”和“取消”无关。",

@@ -13,12 +13,6 @@ abstract interface class PreferencesStore {
   /// Raw stored value of [key] (any type) or null if absent.
   Object? read(String key);
 
-  /// Writes an int; returns false if the platform rejected the write.
-  Future<bool> writeInt(String key, int value);
-
-  /// Writes a bool; returns false if the platform rejected the write.
-  Future<bool> writeBool(String key, {required bool value});
-
   /// Writes a string; returns false if the platform rejected the write.
   Future<bool> writeString(String key, String value);
 }
@@ -56,14 +50,6 @@ final class SharedPreferencesStore implements PreferencesStore {
   @override
   Object? read(String key) =>
       _durable.containsKey(key) ? _durable[key] : _preferences.get(key);
-
-  @override
-  Future<bool> writeInt(String key, int value) =>
-      _enqueue(key, () => _preferences.setInt(key, value));
-
-  @override
-  Future<bool> writeBool(String key, {required bool value}) =>
-      _enqueue(key, () => _preferences.setBool(key, value));
 
   @override
   Future<bool> writeString(String key, String value) =>

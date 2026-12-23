@@ -1029,11 +1029,11 @@ abstract class AppLocalizations {
   /// **'Alle Sterne und gekauften Sachen wurden gelöscht, das Level und die Tierauswahl zurückgesetzt.'**
   String get settingsResetDone;
 
-  /// Snackbar when the wallet is not loaded.
+  /// Snackbar when the stored stars could not be loaded, so nothing was reset.
   ///
   /// In de, this message translates to:
-  /// **'Die Sterne werden noch geladen. Bitte versuche es gleich noch einmal.'**
-  String get settingsResetNotReady;
+  /// **'Die Sterne konnten nicht geladen werden. Es wurde nichts gelöscht.'**
+  String get settingsResetLoadFailed;
 
   /// Snackbar when the reset could not be stored.
   ///

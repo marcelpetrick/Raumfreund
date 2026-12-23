@@ -601,8 +601,8 @@ class AppLocalizationsDe extends AppLocalizations {
       'Alle Sterne und gekauften Sachen wurden gelöscht, das Level und die Tierauswahl zurückgesetzt.';
 
   @override
-  String get settingsResetNotReady =>
-      'Die Sterne werden noch geladen. Bitte versuche es gleich noch einmal.';
+  String get settingsResetLoadFailed =>
+      'Die Sterne konnten nicht geladen werden. Es wurde nichts gelöscht.';
 
   @override
   String get settingsResetSaveFailed =>

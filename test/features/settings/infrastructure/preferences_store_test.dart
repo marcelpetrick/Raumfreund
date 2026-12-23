@@ -34,15 +34,7 @@ final class _EagerCachePreferences extends Fake implements SharedPreferences {
   Object? get(String key) => cache[key];
 
   @override
-  Future<bool> setInt(String key, int value) => _set(key, value);
-
-  @override
-  Future<bool> setBool(String key, bool value) => _set(key, value);
-
-  @override
-  Future<bool> setString(String key, String value) => _set(key, value);
-
-  Future<bool> _set(String key, Object value) async {
+  Future<bool> setString(String key, String value) async {
     cache[key] = value;
     started.add(key);
     await gate?.future;
@@ -59,17 +51,17 @@ void main() {
 
 void _failedWriteTests() {
   test('a rejected write keeps reporting the previous value', () async {
-    final prefs = _EagerCachePreferences({'k': 1})..rejectedKeys.add('k');
+    final prefs = _EagerCachePreferences({'k': 'a'})..rejectedKeys.add('k');
     final store = SharedPreferencesStore(prefs);
-    expect(await store.writeInt('k', 2), isFalse);
-    expect(prefs.cache['k'], 2, reason: 'the plugin cache is polluted');
-    expect(store.read('k'), 1);
+    expect(await store.writeString('k', 'b'), isFalse);
+    expect(prefs.cache['k'], 'b', reason: 'the plugin cache is polluted');
+    expect(store.read('k'), 'a');
   });
 
   test('a throwing write keeps reporting an absent value', () async {
     final prefs = _EagerCachePreferences()..throwingKeys.add('k');
     final store = SharedPreferencesStore(prefs);
-    await expectLater(store.writeBool('k', value: true), throwsFormatException);
+    await expectLater(store.writeString('k', 'a'), throwsFormatException);
     expect(store.read('k'), isNull);
   });
 
@@ -91,27 +83,27 @@ void _failedWriteTests() {
   });
 
   test('other keys are not affected by a failed write', () async {
-    final prefs = _EagerCachePreferences({'k': 1, 'other': 5})
+    final prefs = _EagerCachePreferences({'k': 'a', 'other': 'x'})
       ..rejectedKeys.add('k');
     final store = SharedPreferencesStore(prefs);
-    expect(await store.writeInt('k', 2), isFalse);
-    expect(await store.writeInt('other', 6), isTrue);
-    expect(store.read('other'), 6);
-    expect(store.read('k'), 1);
+    expect(await store.writeString('k', 'b'), isFalse);
+    expect(await store.writeString('other', 'y'), isTrue);
+    expect(store.read('other'), 'y');
+    expect(store.read('k'), 'a');
   });
 }
 
 void _orderTests() {
   test('a pending write is not reported before it succeeds', () async {
-    final prefs = _EagerCachePreferences({'k': 1})..gate = Completer<void>();
+    final prefs = _EagerCachePreferences({'k': 'a'})..gate = Completer<void>();
     final store = SharedPreferencesStore(prefs);
-    final pending = store.writeInt('k', 2);
+    final pending = store.writeString('k', 'b');
     await pumpEventQueue();
     expect(prefs.started, ['k']);
-    expect(store.read('k'), 1);
+    expect(store.read('k'), 'a');
     prefs.gate!.complete();
     expect(await pending, isTrue);
-    expect(store.read('k'), 2);
+    expect(store.read('k'), 'b');
   });
 
   test('writes run one after another, also after a failure', () async {

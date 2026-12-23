@@ -29,6 +29,7 @@ import '../features/shop/domain/shop_repository.dart';
 import '../features/shop/infrastructure/shared_preferences_shop_repository.dart';
 import '../features/shop/presentation/shop_page.dart';
 import '../l10n/generated/app_localizations.dart';
+import '../shared/notice.dart';
 import 'theme/app_theme.dart';
 
 /// Production composition root of Raumfreund.
@@ -164,8 +165,12 @@ class _RaumfreundAppState extends State<RaumfreundApp>
   }
 
   /// Teacher reset: clears the wallet and reports whether it was stored.
+  ///
+  /// Waits for a load that is still running and repeats a failed one. A
+  /// wallet that cannot be loaded stays untouched.
   Future<StarResetResult> _resetStars() async {
-    if (!_shop.resetAll()) return StarResetResult.notReady;
+    if (!_shop.isReady) await _shop.retryPending();
+    if (!_shop.resetAll()) return StarResetResult.loadFailed;
     await _shop.flush();
     return _shop.saveFailed ? StarResetResult.saveFailed : StarResetResult.done;
   }
@@ -237,13 +242,11 @@ class _RaumfreundAppState extends State<RaumfreundApp>
     _showNotice((l10n) => l10n.errorOpenSettingsFailed);
   }
 
-  /// Shows a short notice in the current language; replaces an earlier one, so
-  /// repeated taps do not queue it.
+  /// Shows a short notice in the current language.
   void _showNotice(String Function(AppLocalizations l10n) text) {
     final l10n = lookupAppLocalizations(Locale(_language.language.code));
-    _messengerKey.currentState
-      ?..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(text(l10n))));
+    final messenger = _messengerKey.currentState;
+    if (messenger != null) showNotice(messenger, text(l10n));
   }
 
   Future<void> _openSettings() => _navigate((navigator) async {
@@ -343,7 +346,6 @@ MonitorViewData _viewData(
   kittyLevel: shop.isReady ? shop.wallet.level : null,
   levelUpSequence: shop.levelUpSequence,
   starProgress: state.starProgress,
-  starJustEarned: state.starJustEarned,
   quickStarMode: quickStarMode,
   waking: state.waking,
   error: _error(state.failure),

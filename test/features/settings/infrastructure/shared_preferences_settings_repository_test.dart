@@ -462,14 +462,15 @@ void saveTests() {
 void sharedPreferencesTests() {
   group('SharedPreferencesStore', () {
     test('reads and writes through SharedPreferences', () async {
-      SharedPreferences.setMockInitialValues({Repo.yellowKey: 42});
+      // Older app versions stored single integers and booleans.
+      SharedPreferences.setMockInitialValues({
+        Repo.yellowKey: 42,
+        Repo.soundKey: false,
+      });
       final store = await SharedPreferencesStore.open();
       expect(store.read(Repo.yellowKey), 42);
-      expect(await store.writeInt(Repo.redKey, 99), isTrue);
-      expect(await store.writeBool(Repo.soundKey, value: false), isTrue);
-      expect(await store.writeString(Repo.snapshotKey, '{}'), isTrue);
-      expect(store.read(Repo.redKey), 99);
       expect(store.read(Repo.soundKey), isFalse);
+      expect(await store.writeString(Repo.snapshotKey, '{}'), isTrue);
       expect(store.read(Repo.snapshotKey), '{}');
     });
 

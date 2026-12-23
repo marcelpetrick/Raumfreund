@@ -351,7 +351,7 @@ void widgetTests() {
     );
   });
 
-  test('painter repaints only when points or thresholds change', () {
+  test('painter repaints only when points, thresholds or now change', () {
     final points = [_point(0)];
     final painter = LevelTimelinePainter(
       points: points,
@@ -368,6 +368,25 @@ void widgetTests() {
         LevelTimelinePainter(
           points: [_point(0)],
           thresholds: Thresholds.defaults,
+        ),
+      ),
+      isTrue,
+    );
+    expect(
+      painter.shouldRepaint(
+        LevelTimelinePainter(
+          points: points,
+          thresholds: Thresholds(yellowDb: 50, redDb: 80),
+        ),
+      ),
+      isTrue,
+    );
+    expect(
+      painter.shouldRepaint(
+        LevelTimelinePainter(
+          points: points,
+          thresholds: Thresholds.defaults,
+          now: const Duration(seconds: 10),
         ),
       ),
       isTrue,

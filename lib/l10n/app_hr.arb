@@ -157,7 +157,7 @@
   "settingsResetConfirmBody": "Zajednička razina i odabir ljubimca također će se vratiti na početak. Ovo se ne može poništiti.",
   "settingsResetConfirm": "Izbriši",
   "settingsResetDone": "Sve zvjezdice i kupljene stvari su izbrisane, a razina i odabir ljubimca vraćeni na početak.",
-  "settingsResetNotReady": "Zvjezdice se još učitavaju. Pokušaj ponovno za trenutak.",
+  "settingsResetLoadFailed": "Zvjezdice se nisu mogle učitati. Ništa nije izbrisano.",
   "settingsResetSaveFailed": "Zvjezdice su izbrisane, ali spremanje nije uspjelo. Pokušat će se ponovno kasnije – do tada se stare zvjezdice nakon ponovnog pokretanja aplikacije mogu vratiti.",
   "settingsLanguageHeading": "Jezik",
   "settingsLanguageHint": "Jezik se mijenja odmah i odmah se sprema, neovisno o tipkama Spremi i Odustani.",

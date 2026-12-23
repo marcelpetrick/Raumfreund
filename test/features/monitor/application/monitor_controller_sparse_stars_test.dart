@@ -60,7 +60,6 @@ void main() {
         h.readings(greenDbfs, 1);
         expect(earned, 1);
         expect(h.state.stars, 1);
-        expect(h.state.starJustEarned, isTrue);
       });
     });
   }

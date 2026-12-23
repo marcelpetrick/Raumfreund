@@ -28,6 +28,7 @@ Future<void> _pumpPage(
   WidgetTester tester,
   MonitorViewData data, {
   MonotonicClock? clock,
+  bool disableAnimations = true,
 }) async {
   await pumpTestApp(
     tester,
@@ -42,7 +43,7 @@ Future<void> _pumpPage(
       onOpenShop: () async {},
     ),
     scaffold: false,
-    disableAnimations: true,
+    disableAnimations: disableAnimations,
   );
 }
 
@@ -58,6 +59,8 @@ MonitorViewData _data({
   bool waking = false,
   PetKind pet = PetKind.mia,
   Set<SeasonalItem> seasonal = const {},
+  int stars = 2,
+  int levelUps = 0,
 }) => MonitorViewData(
   phase: phase,
   pet: pet,
@@ -76,9 +79,10 @@ MonitorViewData _data({
   kittyWalkedAway: zone == Zone.red && alarmFired,
   kittyAccessories: accessories,
   seasonal: seasonal,
-  stars: 2,
+  stars: stars,
+  kittyLevel: 1 + levelUps,
+  levelUpSequence: levelUps,
   starProgress: .5,
-  starJustEarned: alarmPlaying,
   waking: waking,
   error: error,
 );
@@ -164,6 +168,49 @@ void _rotationTest() {
     await tester.pump(const Duration(minutes: 1));
     expect(now(), start + const Duration(minutes: 6));
   });
+}
+
+/// The panel moves to another column; its message and timer move along.
+void _rotationMessageTests() {
+  final messages = {
+    l10nDe.starsJustEarned: _data(stars: 3),
+    l10nDe.levelUpMessage(2): _data(stars: 3, levelUps: 1),
+  };
+  for (final MapEntry(key: message, value: earned) in messages.entries) {
+    testWidgets('rotating keeps "$message" for its four seconds', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      void expectSpoken() => expect(
+        tester.getSemantics(find.text(message)),
+        isSemantics(label: message, isLiveRegion: true),
+      );
+      Future<void> rotate(Size size) async {
+        tester.view.physicalSize = size;
+        await tester.pump();
+        expect(tester.takeException(), isNull);
+      }
+
+      setScreenSize(tester, const Size(400, 900));
+      await _pumpPage(tester, _data(), disableAnimations: false);
+      await _pumpPage(tester, earned, disableAnimations: false);
+      expectSpoken();
+      final spoken = tester.getSemantics(find.text(message)).id;
+      await tester.pump(const Duration(seconds: 1));
+      await rotate(const Size(900, 400));
+      expect(find.text(message), findsOneWidget);
+      expectSpoken();
+      expect(tester.getSemantics(find.text(message)).id, spoken);
+      await tester.pump(const Duration(seconds: 1));
+      await rotate(const Size(400, 900));
+      expectSpoken();
+      await tester.pump(const Duration(milliseconds: 1900));
+      expect(find.text(message), findsOneWidget);
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(find.text(message), findsNothing);
+      semantics.dispose();
+    });
+  }
 }
 
 void _noReadingsTest() {
@@ -264,6 +311,7 @@ void _flockeTest() {
 void main() {
   _winterTests();
   _rotationTest();
+  _rotationMessageTests();
   _flockeTest();
   _accessoryTest();
   _noReadingsTest();
@@ -309,7 +357,7 @@ void main() {
     }
     await _pumpPage(tester, _data(zone: Zone.red, alarmFired: true));
     expect(find.text(l10nDe.alarmFired), findsOneWidget);
-    await _pumpPage(tester, _data(alarmPlaying: true));
+    await _pumpPage(tester, _data(alarmPlaying: true, stars: 3));
     expect(find.text(l10nDe.alarmPlaying), findsOneWidget);
     expect(find.text(l10nDe.starsJustEarned), findsOneWidget);
     await _pumpPage(tester, _data(alarmOutputFailed: true));

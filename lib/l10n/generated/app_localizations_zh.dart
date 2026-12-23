@@ -568,7 +568,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsResetDone => '所有星星和购买的物品已删除，等级和宠物选择也已重置。';
 
   @override
-  String get settingsResetNotReady => '星星还在加载中。请稍后再试。';
+  String get settingsResetLoadFailed => '无法加载星星。没有删除任何内容。';
 
   @override
   String get settingsResetSaveFailed =>

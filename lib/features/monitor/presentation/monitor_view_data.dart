@@ -76,7 +76,6 @@ final class MonitorViewData {
     this.kittyLevel,
     this.levelUpSequence = 0,
     this.starProgress = 0,
-    this.starJustEarned = false,
     this.quickStarMode = false,
     this.waking = false,
     this.error,
@@ -133,6 +132,7 @@ final class MonitorViewData {
   final Set<SeasonalItem> seasonal;
 
   /// Quiet stars earned in the running measurement (see [showsSessionStars]).
+  /// An increase while measuring starts the "new star" message.
   final int stars;
 
   /// Stars in the persistent Sternenladen wallet, or null while unknown
@@ -147,9 +147,6 @@ final class MonitorViewData {
 
   /// Progress from 0 to 1 toward the next quiet-minute star.
   final double starProgress;
-
-  /// Whether the latest sample earned a star.
-  final bool starJustEarned;
 
   /// Whether the teacher's five-second star test mode is on. The monitor
   /// says so, otherwise a forgotten test mode would silently fill the

@@ -22,17 +22,7 @@ final class FakePreferencesStore implements PreferencesStore {
   Object? read(String key) => values[key];
 
   @override
-  Future<bool> writeInt(String key, int value) async => _write(key, value);
-
-  @override
-  Future<bool> writeBool(String key, {required bool value}) async =>
-      _write(key, value);
-
-  @override
-  Future<bool> writeString(String key, String value) async =>
-      _write(key, value);
-
-  bool _write(String key, Object value) {
+  Future<bool> writeString(String key, String value) async {
     if (throwingKeys.contains(key)) {
       throw const FormatException('disk full');
     }

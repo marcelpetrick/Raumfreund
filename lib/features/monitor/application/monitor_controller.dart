@@ -306,7 +306,6 @@ final class MonitorController extends ChangeNotifier {
         alarmOutputFailed: false,
         signalThin: false,
         thresholds: _settings.thresholds,
-        starJustEarned: false,
         starProgress: 0,
         waking: waking,
       ),
@@ -443,7 +442,6 @@ final class MonitorController extends ChangeNotifier {
         history: _history.points,
         stars: _stars.stars,
         starProgress: _stars.progress,
-        starJustEarned: _stars.earnedStarNow,
       ),
     );
     if (snapshot.shouldFireAlarm) unawaited(_playAlarm(session));
@@ -520,9 +518,10 @@ final class MonitorController extends ChangeNotifier {
     _emit(
       _state.copyWith(
         alarmPlaying: false,
-        alarmOutputFailed:
-            _state.alarmOutputFailed ||
-            (ownerSession == activeSession && failed),
+        // The outcome of an ended session's alarm says nothing about this one.
+        alarmOutputFailed: ownerSession == activeSession
+            ? failed
+            : _state.alarmOutputFailed,
         alarmFiredInPhase: false,
         clearRemaining: true,
         // The machine was reset; the next reading judges afresh.
@@ -598,9 +597,10 @@ final class MonitorController extends ChangeNotifier {
         alarmFiredInPhase: false,
         kittyAway: false,
         alarmPlaying: false,
+        // Its warning says that the measurement continues.
+        alarmOutputFailed: false,
         signalThin: false,
         starProgress: 0,
-        starJustEarned: false,
         waking: false,
       ),
     );

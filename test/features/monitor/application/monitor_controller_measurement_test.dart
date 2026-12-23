@@ -16,6 +16,7 @@ import '../../../fakes/settle.dart';
 void main() {
   readingTests();
   alarmTests();
+  alarmFailureTests();
   alarmOutputTests();
   settingsTests();
   starsTests();
@@ -137,27 +138,43 @@ void alarmTests() {
   });
 }
 
+void alarmFailureTests() {
+  group('failed alarm output', () {
+    test('a failing output is non-fatal and flagged while measuring', () async {
+      final h = MonitorHarness();
+      await h.controller.start();
+      h.readings(redDbfs, 101);
+      h.alarm.fail();
+      await settle();
+      expect(h.state.status, MonitorStatus.measuring);
+      expect(h.state.alarmPlaying, isFalse);
+      expect(h.state.alarmOutputFailed, isTrue);
+      h.readings(redDbfs, 101);
+      expect(h.alarm.calls, hasLength(2));
+      await h.controller.stop();
+      expect(h.state.alarmOutputFailed, isFalse);
+      await h.controller.start();
+      expect(h.state.alarmOutputFailed, isFalse);
+    });
+
+    test('a later alarm that plays clears the failure', () async {
+      final h = MonitorHarness();
+      await h.controller.start();
+      h.readings(redDbfs, 101);
+      h.alarm.fail();
+      await settle();
+      h.readings(redDbfs, 101);
+      expect(h.state.alarmOutputFailed, isTrue);
+      h.alarm.finish();
+      await settle();
+      expect(h.state.alarmPlaying, isFalse);
+      expect(h.state.alarmOutputFailed, isFalse);
+    });
+  });
+}
+
 void alarmOutputTests() {
   group('alarm output', () {
-    test(
-      'a failing output is non-fatal and flagged until next start',
-      () async {
-        final h = MonitorHarness();
-        await h.controller.start();
-        h.readings(redDbfs, 101);
-        h.alarm.fail();
-        await settle();
-        expect(h.state.status, MonitorStatus.measuring);
-        expect(h.state.alarmPlaying, isFalse);
-        expect(h.state.alarmOutputFailed, isTrue);
-        h.readings(redDbfs, 101);
-        expect(h.alarm.calls, hasLength(2));
-        await h.controller.stop();
-        await h.controller.start();
-        expect(h.state.alarmOutputFailed, isFalse);
-      },
-    );
-
     test('without sound and vibration no output is played', () async {
       final h = MonitorHarness(
         settings: AppSettings.defaults.copyWith(
@@ -334,9 +351,8 @@ void starsTests() {
       expect(h.state.starProgress, closeTo(59.9 / 60, 1e-9));
       h.reading(greenDbfs);
       expect(h.state.stars, 1);
-      expect(h.state.starJustEarned, isTrue);
       h.reading(greenDbfs);
-      expect(h.state.starJustEarned, isFalse);
+      expect(h.state.stars, 1);
       await h.controller.stop();
       expect(h.state.stars, 1);
       expect(h.state.starProgress, 0);

@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/theme/app_colors.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../../shared/notice.dart';
 import '../../../shared/widgets/glow_panel.dart';
 import '../../../shared/widgets/night_sky_background.dart';
 import '../../monitor/domain/thresholds.dart';
@@ -19,8 +20,8 @@ enum StarResetResult {
   /// Cleared and stored.
   done,
 
-  /// Not possible yet (data still loading).
-  notReady,
+  /// The stored stars could not be loaded, so nothing was changed.
+  loadFailed,
 
   /// Cleared on screen, but writing to storage failed (retried later).
   saveFailed,
@@ -515,9 +516,7 @@ class _LanguageSection extends StatelessWidget {
     // The write can fail before the next frame has rebuilt this context in
     // the new language, so the notice takes the chosen language's texts.
     final l10n = lookupAppLocalizations(Locale(language.code));
-    messenger.showSnackBar(
-      SnackBar(content: Text(l10n.settingsLanguageSaveFailed)),
-    );
+    showNotice(messenger, l10n.settingsLanguageSaveFailed);
   }
 
   /// Every language is listed under its own name, so someone who cannot
@@ -580,15 +579,11 @@ class _StarResetSection extends StatelessWidget {
     );
     if (!(confirmed ?? false)) return;
     final result = await onReset();
-    messenger.showSnackBar(
-      SnackBar(
-        content: Text(switch (result) {
-          StarResetResult.done => l10n.settingsResetDone,
-          StarResetResult.notReady => l10n.settingsResetNotReady,
-          StarResetResult.saveFailed => l10n.settingsResetSaveFailed,
-        }),
-      ),
-    );
+    showNotice(messenger, switch (result) {
+      StarResetResult.done => l10n.settingsResetDone,
+      StarResetResult.loadFailed => l10n.settingsResetLoadFailed,
+      StarResetResult.saveFailed => l10n.settingsResetSaveFailed,
+    });
   }
 }
 
