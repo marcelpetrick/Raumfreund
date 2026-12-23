@@ -136,6 +136,10 @@ watches for their absence:
   answer is ignored. Without this bound a lost answer would keep readings
   ignored and the no-reading watchdog paused for every later session, showing
   "measuring" with no zone indefinitely.
+- If only the vibration is on and the device has no vibrator (common for
+  tablets), the native side answers `noOutput` at once. Nothing disturbed the
+  microphone, so continuity is not reset: as with both outputs switched off,
+  the phase goes on and the alarm stays shown until it ends.
 
 Mia (the kitty) walks away once the alarm has fired and the room is red.
 The controller latches this as `MonitorState.kittyAway`: it survives the

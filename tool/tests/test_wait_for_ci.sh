@@ -27,6 +27,8 @@ fail() {
 }
 ok() { echo "ok   - $*"; }
 
+command -v jq >/dev/null || fail "jq is required, see docs/building.md"
+
 # The n-th gh call answers with the runs in the file ANSWERS/n, or the last one
 # there is, through the --jq filter of the request (its last argument), so the
 # filter is tested too. An answer "error" fails the request.

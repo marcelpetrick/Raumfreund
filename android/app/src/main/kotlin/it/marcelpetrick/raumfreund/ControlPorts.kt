@@ -33,12 +33,24 @@ interface LevelControl {
     fun stop()
 }
 
+/** How an alarm output ended. */
+enum class AlarmOutcome {
+    /** Everything requested and available was put out. */
+    PLAYED,
+
+    /** A requested sound could not be played. */
+    FAILED,
+
+    /** Only a vibration was requested, and the device has no vibrator. */
+    NO_OUTPUT,
+}
+
 /** Alarm output. */
 interface AlarmControl {
     /** Plays [request]; [onDone] runs on the main thread after the output ended. */
     fun play(
         request: AlarmRequest,
-        onDone: (success: Boolean) -> Unit,
+        onDone: (outcome: AlarmOutcome) -> Unit,
     )
 }
 

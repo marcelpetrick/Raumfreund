@@ -4,6 +4,7 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:raumfreund/features/monitor/application/monitor_controller.dart';
 import 'package:raumfreund/features/monitor/application/monitor_state.dart';
 import 'package:raumfreund/features/monitor/domain/level_history_point.dart';
 import 'package:raumfreund/features/monitor/domain/thresholds.dart';
@@ -18,6 +19,7 @@ void main() {
   alarmTests();
   alarmFailureTests();
   alarmOutputTests();
+  noOutputTests();
   settingsTests();
   starsTests();
 }
@@ -263,6 +265,104 @@ void alarmOutputTests() {
       h.alarm.finish();
       await settle();
       expect(h.statuses, hasLength(emittedStates));
+    });
+  });
+}
+
+/// Vibration alone is on, but the device has no vibrator.
+void noOutputTests() {
+  group('nothing to play the alarm with', () {
+    late MonitorHarness h;
+    setUp(() async {
+      h = MonitorHarness(
+        settings: AppSettings.defaults.copyWith(alarmSoundEnabled: false),
+      );
+      await h.controller.start();
+    });
+
+    Future<void> alarm(double dbfs) async {
+      h.readings(dbfs, 101);
+      expect(h.alarm.calls, hasLength(1));
+      h.alarm.nothingToPlay();
+      await settle();
+    }
+
+    for (final (name, dbfs) in [('yellow', yellowDbfs), ('red', redDbfs)]) {
+      test('the alarm stays shown while the room stays $name', () async {
+        await alarm(dbfs);
+        for (var i = 0; i < 600; i++) {
+          expect(h.state.alarmFiredInPhase, isTrue);
+          expect(h.state.alarmPlaying, isFalse);
+          expect(h.state.alarmOutputFailed, isFalse);
+          expect(h.state.remainingUntilAlarm, isNull);
+          h.reading(dbfs);
+        }
+        expect(h.alarm.calls, hasLength(1));
+        expect(h.state.kittyAway, dbfs == redDbfs);
+      });
+    }
+
+    test('quiet ends the phase, new noise alarms again', () async {
+      await alarm(yellowDbfs);
+      h.readings(greenDbfs, 40);
+      expect(h.state.alarmFiredInPhase, isFalse);
+      h.readings(yellowDbfs, 110);
+      expect(h.alarm.calls, hasLength(2));
+    });
+
+    test('a recorder that stalls afterwards is still noticed', () async {
+      await alarm(redDbfs);
+      h.scheduler.elapse(MonitorController.readingStallTimeout);
+      await settle();
+      expect(h.state.failure, MonitorFailure.noReadings);
+    });
+
+    test('while the recorder still starts no stall is awaited', () async {
+      await h.controller.stop();
+      h.source.holdStart = true;
+      final starting = h.controller.start();
+      await settle();
+      await alarm(redDbfs);
+      expect(h.state.status, MonitorStatus.starting);
+      expect(h.state.alarmFiredInPhase, isTrue);
+      expect(h.scheduler.pendingCount, 0);
+      h.source.completeStart();
+      await starting;
+      expect(h.scheduler.pendingCount, 1);
+    });
+
+    test('the answer after a stop or dispose changes nothing', () async {
+      h.readings(redDbfs, 101);
+      await h.controller.stop();
+      final emitted = h.statuses.length;
+      h.alarm.nothingToPlay();
+      await settle();
+      expect(h.statuses, hasLength(emitted));
+      expect(h.state.alarmFiredInPhase, isFalse);
+      expect(h.scheduler.pendingCount, 0);
+
+      await h.controller.start();
+      h.readings(redDbfs, 101);
+      final emittedBefore = h.statuses.length;
+      h.controller.dispose();
+      h.alarm.nothingToPlay();
+      await settle();
+      expect(h.statuses, hasLength(emittedBefore));
+    });
+
+    test('the answer for an ended session only frees the next one', () async {
+      h.readings(redDbfs, 101);
+      await h.controller.stop();
+      await h.controller.start();
+      expect(h.state.alarmPlaying, isTrue);
+      h.alarm.nothingToPlay();
+      await settle();
+      expect(h.state.alarmPlaying, isFalse);
+      expect(h.state.alarmFiredInPhase, isFalse);
+      h.readings(redDbfs, 100);
+      expect(h.alarm.calls, hasLength(1));
+      h.reading(redDbfs);
+      expect(h.alarm.calls, hasLength(2));
     });
   });
 }

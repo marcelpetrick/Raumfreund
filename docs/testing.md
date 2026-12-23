@@ -179,7 +179,9 @@ follows the phone's alarm-vibration setting, also in silent mode.
 3. Expected: three distinct pulses. If nothing vibrates, check the Android
    setting for alarm vibration (Settings, Sound and vibration, Vibration and
    haptics) and whether the device has a vibrator at all.
-4. Restore the thresholds with **Standardwerte**.
+4. On a tablet without a vibrator, with **Alarmton** off: "Alarm ausgelöst"
+   stays shown for as long as it is loud (open for the owner).
+5. Restore the thresholds with **Standardwerte**.
 
 ## Checking sleep and wake-up on a device
 

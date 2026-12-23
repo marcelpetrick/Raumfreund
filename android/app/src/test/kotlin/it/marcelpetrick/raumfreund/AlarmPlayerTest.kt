@@ -44,7 +44,7 @@ class AlarmPlayerTest {
     private val vibrator = shadowOf(application.getSystemService(VibratorManager::class.java).defaultVibrator)
     private val looper = shadowOf(Looper.getMainLooper())
     private val players = mutableListOf<ShadowMediaPlayer>()
-    private val answers = mutableListOf<Boolean>()
+    private val answers = mutableListOf<AlarmOutcome>()
     private val player = AlarmPlayer(application, Handler(Looper.getMainLooper()))
     private var soundMs = SOUND_MS
 
@@ -68,16 +68,16 @@ class AlarmPlayerTest {
     fun `the answer follows the real end of the sound`() {
         play(sound = true, vibrate = false)
         idleFor(SOUND_MS + 50L)
-        assertEquals(emptyList<Boolean>(), answers)
+        assertEquals(emptyList<AlarmOutcome>(), answers)
         assertFalse(released())
 
         idleFor(60L)
-        assertEquals(listOf(true), answers)
+        assertEquals(listOf(AlarmOutcome.PLAYED), answers)
         assertTrue(released())
         assertFalse(vibrator.isVibrating)
 
         idleFor(5_000L)
-        assertEquals(listOf(true), answers)
+        assertEquals(listOf(AlarmOutcome.PLAYED), answers)
     }
 
     @Test
@@ -85,16 +85,16 @@ class AlarmPlayerTest {
         soundMs = 60_000
         play(sound = true, vibrate = true)
         idleFor(AlarmDurationPolicy.TONE_TIMEOUT_MS - 1L)
-        assertEquals(emptyList<Boolean>(), answers)
+        assertEquals(emptyList<AlarmOutcome>(), answers)
 
         // Silent from the cut-off on; the echo gets the usual margin.
         idleFor(1L)
         assertEquals(0f, players.single().leftVolume)
         assertEquals(0f, players.single().rightVolume)
         idleFor(AlarmDurationPolicy.OUTPUT_LATENCY_MARGIN_MS - 1L)
-        assertEquals(emptyList<Boolean>(), answers)
+        assertEquals(emptyList<AlarmOutcome>(), answers)
         idleFor(1L)
-        assertEquals(listOf(true), answers)
+        assertEquals(listOf(AlarmOutcome.PLAYED), answers)
         assertTrue(released())
     }
 
@@ -104,13 +104,13 @@ class AlarmPlayerTest {
         idleFor(300L)
         players.single().invokeErrorListener(MediaPlayer.MEDIA_ERROR_SERVER_DIED, 0)
         idleFor(AlarmDurationPolicy.VIBRATION_MS - 301L)
-        assertEquals(emptyList<Boolean>(), answers)
+        assertEquals(emptyList<AlarmOutcome>(), answers)
 
         idleFor(1L)
-        assertEquals(listOf(false), answers)
+        assertEquals(listOf(AlarmOutcome.FAILED), answers)
         assertTrue(released())
         idleFor(5_000L)
-        assertEquals(listOf(false), answers)
+        assertEquals(listOf(AlarmOutcome.FAILED), answers)
     }
 
     @Test
@@ -120,7 +120,7 @@ class AlarmPlayerTest {
         idleFor(AlarmDurationPolicy.TONE_TIMEOUT_MS)
 
         assertEquals(1, players.size)
-        assertEquals(listOf(false), answers)
+        assertEquals(listOf(AlarmOutcome.FAILED), answers)
         assertTrue(released())
     }
 
@@ -135,13 +135,13 @@ class AlarmPlayerTest {
         play(sound = true, vibrate = true)
         players.single().invokeErrorListener(MediaPlayer.MEDIA_ERROR_IO, 0)
         idleFor(AlarmDurationPolicy.VIBRATION_MS - PREPARE_MS - 1L)
-        assertEquals(emptyList<Boolean>(), answers)
+        assertEquals(emptyList<AlarmOutcome>(), answers)
         idleFor(1L)
-        assertEquals(listOf(false), answers)
+        assertEquals(listOf(AlarmOutcome.FAILED), answers)
 
         play(sound = true, vibrate = true)
         idleFor(AlarmDurationPolicy.TONE_TIMEOUT_MS - PREPARE_MS + AlarmDurationPolicy.OUTPUT_LATENCY_MARGIN_MS)
-        assertEquals(listOf(false, true), answers)
+        assertEquals(listOf(AlarmOutcome.FAILED, AlarmOutcome.PLAYED), answers)
         assertTrue(vibratingWhilePreparing.isNotEmpty() && vibratingWhilePreparing.all { it })
     }
 
@@ -150,10 +150,10 @@ class AlarmPlayerTest {
         soundMs = AlarmDurationPolicy.TONE_TIMEOUT_MS.toInt() - 20
         play(sound = true, vibrate = false)
         idleFor(AlarmDurationPolicy.TONE_TIMEOUT_MS + 50L)
-        assertEquals(emptyList<Boolean>(), answers)
+        assertEquals(emptyList<AlarmOutcome>(), answers)
 
         idleFor(50L)
-        assertEquals(listOf(true), answers)
+        assertEquals(listOf(AlarmOutcome.PLAYED), answers)
     }
 
     @Test
@@ -162,7 +162,7 @@ class AlarmPlayerTest {
             play(sound = true, vibrate = true)
             idleFor(5_000L)
         }
-        assertEquals(listOf(true, true), answers)
+        assertEquals(listOf(AlarmOutcome.PLAYED, AlarmOutcome.PLAYED), answers)
         assertEquals(2, players.size)
         assertTrue(released())
     }
@@ -176,9 +176,9 @@ class AlarmPlayerTest {
         assertEquals(VibrationAttributes.USAGE_ALARM, attributes.usage)
 
         idleFor(AlarmDurationPolicy.VIBRATION_MS - 1L)
-        assertEquals(emptyList<Boolean>(), answers)
+        assertEquals(emptyList<AlarmOutcome>(), answers)
         idleFor(1L)
-        assertEquals(listOf(true), answers)
+        assertEquals(listOf(AlarmOutcome.PLAYED), answers)
         assertEquals(0, players.size)
     }
 
@@ -193,7 +193,7 @@ class AlarmPlayerTest {
             assertEquals(VibrationAttributes.USAGE_ALARM, attributes.usage)
             idleFor(AlarmDurationPolicy.VIBRATION_MS)
         }
-        assertEquals(listOf(true, true), answers)
+        assertEquals(listOf(AlarmOutcome.PLAYED, AlarmOutcome.PLAYED), answers)
     }
 
     @Test
@@ -211,8 +211,24 @@ class AlarmPlayerTest {
         play(sound = false, vibrate = true)
         play(sound = false, vibrate = false)
 
-        assertEquals(listOf(true, true), answers)
+        assertEquals(listOf(AlarmOutcome.NO_OUTPUT, AlarmOutcome.PLAYED), answers)
         assertFalse(vibrator.isVibrating)
+    }
+
+    @Test
+    fun `without a vibrator the sound still plays`() {
+        vibrator.setHasVibrator(false)
+        play(sound = true, vibrate = true)
+        idleFor(AlarmDurationPolicy.TONE_TIMEOUT_MS)
+        assertEquals(listOf(AlarmOutcome.PLAYED), answers)
+    }
+
+    @Test
+    fun `without a vibrator an unavailable sound fails at once`() {
+        vibrator.setHasVibrator(false)
+        breakPlayer()
+        play(sound = true, vibrate = true)
+        assertEquals(listOf(AlarmOutcome.FAILED), answers)
     }
 
     /** Lets every later player fail to open the bundled sound. */
@@ -235,19 +251,19 @@ class AlarmPlayerTest {
             silent.play(AlarmRequest(sound = false, vibrate = true)) { answers += it }
         }
 
-        assertEquals(listOf(true, true), answers)
+        assertEquals(listOf(AlarmOutcome.NO_OUTPUT, AlarmOutcome.NO_OUTPUT), answers)
     }
 
     @Test
     fun `an unavailable player fails, after the vibration if there is one`() {
         breakPlayer()
         play(sound = true, vibrate = false)
-        assertEquals(listOf(false), answers)
+        assertEquals(listOf(AlarmOutcome.FAILED), answers)
 
         play(sound = true, vibrate = true)
         assertEquals(1, answers.size)
         idleFor(AlarmDurationPolicy.VIBRATION_MS)
-        assertEquals(listOf(false, false), answers)
+        assertEquals(listOf(AlarmOutcome.FAILED, AlarmOutcome.FAILED), answers)
     }
 
     private companion object {

@@ -18,6 +18,9 @@ import '../domain/zone.dart';
 import 'monitor_state.dart';
 import 'ports.dart';
 
+/// How an alarm output ended.
+enum _AlarmOutcome { played, failed, noOutput }
+
 /// Owns the measurement session: permission flow, recording lifecycle,
 /// level processing and the alarm.
 ///
@@ -471,42 +474,63 @@ final class MonitorController extends ChangeNotifier {
     _cancelWatchdog();
     _alarm.onAlarmOutputStarted();
     _emit(_state.copyWith(alarmPlaying: true));
-    final succeeded = await _playOutput(sound: sound, vibrate: vibrate);
+    final outcome = await _playOutput(sound: sound, vibrate: vibrate);
     _alarmOutputActive = false;
-    _finishAlarmOutput(ownerSession: session, failed: !succeeded);
+    if (outcome == _AlarmOutcome.noOutput && _isCurrent(session)) {
+      _keepAlarmShown(session);
+    } else {
+      _finishAlarmOutput(
+        ownerSession: session,
+        failed: outcome == _AlarmOutcome.failed,
+      );
+    }
   }
 
-  /// Plays the output and reports whether it ended normally within
-  /// [alarmOutputTimeout]. A late answer after the timeout is ignored.
-  Future<bool> _playOutput({required bool sound, required bool vibrate}) {
-    final result = Completer<bool>();
-    void complete({required bool succeeded}) {
-      if (!result.isCompleted) result.complete(succeeded);
+  /// Plays the output and reports how it ended. Without an answer within
+  /// [alarmOutputTimeout] it has failed; a later answer is ignored.
+  Future<_AlarmOutcome> _playOutput({
+    required bool sound,
+    required bool vibrate,
+  }) {
+    final result = Completer<_AlarmOutcome>();
+    void complete(_AlarmOutcome outcome) {
+      if (!result.isCompleted) result.complete(outcome);
     }
 
     final timeout = _scheduler.schedule(
       alarmOutputTimeout,
-      () => complete(succeeded: false),
+      () => complete(_AlarmOutcome.failed),
     );
     unawaited(
-      _awaitOutput(sound: sound, vibrate: vibrate).then((succeeded) {
+      _awaitOutput(sound: sound, vibrate: vibrate).then((outcome) {
         timeout.cancel();
-        complete(succeeded: succeeded);
+        complete(outcome);
       }),
     );
     return result.future;
   }
 
-  Future<bool> _awaitOutput({
+  Future<_AlarmOutcome> _awaitOutput({
     required bool sound,
     required bool vibrate,
   }) async {
     try {
       await _alarmOutput.play(sound: sound, vibrate: vibrate);
-      return true;
+      return _AlarmOutcome.played;
+    } on NoAlarmOutputException {
+      return _AlarmOutcome.noOutput;
     } on Exception {
-      return false;
+      return _AlarmOutcome.failed;
     }
+  }
+
+  /// The device had nothing to alarm with (vibration only, no vibrator). As
+  /// with both switches off, the alarm stays shown for the rest of the phase;
+  /// a reset would hide it at once and start the countdown again.
+  void _keepAlarmShown(int session) {
+    _alarm.onAlarmOutputSkipped();
+    _emit(_state.copyWith(alarmPlaying: false, alarmOutputFailed: false));
+    if (_state.status == MonitorStatus.measuring) _armWatchdog(session);
   }
 
   void _finishAlarmOutput({required int ownerSession, required bool failed}) {

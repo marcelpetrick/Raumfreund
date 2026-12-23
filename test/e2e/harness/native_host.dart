@@ -61,6 +61,9 @@ final class NativeHost {
   /// Whether the alarm output answers `unavailable`.
   bool alarmFails = false;
 
+  /// Whether the device has a vibrator; many tablets have none.
+  bool hasVibrator = true;
+
   /// Whether the Android app settings cannot be opened.
   bool settingsFail = false;
 
@@ -178,11 +181,10 @@ final class NativeHost {
         _session = null;
         return null;
       case 'playAlarm':
-        await _playAlarm(
+        return _playAlarm(
           sound: arguments['sound']! as bool,
           vibrate: arguments['vibrate']! as bool,
         );
-        return null;
       case 'setKeepScreenOn':
         screenOn = arguments['enabled']! as bool;
         calls.add('screenOn $screenOn');
@@ -213,10 +215,15 @@ final class NativeHost {
     if (startupTime > Duration.zero) await Future<void>.delayed(startupTime);
   }
 
-  Future<void> _playAlarm({required bool sound, required bool vibrate}) async {
+  Future<String?> _playAlarm({
+    required bool sound,
+    required bool vibrate,
+  }) async {
     final parts = [if (sound) 'sound', if (vibrate) 'vibration'];
     calls.add('alarm ${parts.join('+')}');
     if (alarmFails) throw PlatformException(code: 'unavailable');
+    if (!sound && vibrate && !hasVibrator) return 'noOutput';
     await Future<void>.delayed(alarmLength);
+    return null;
   }
 }

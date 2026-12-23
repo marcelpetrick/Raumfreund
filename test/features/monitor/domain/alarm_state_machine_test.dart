@@ -366,6 +366,20 @@ void ownAlarmTests() {
       expect(after.last.shouldFireAlarm, isTrue);
     });
 
+    test('without any output the phase goes on and stays fired', () {
+      feed(machine, red, fromMs: 0, toMs: 10000);
+      machine
+        ..onAlarmOutputStarted()
+        ..onAlarmOutputSkipped();
+      expect(machine.snapshot.suppressed, isFalse);
+      expect(machine.snapshot.alarmFiredInPhase, isTrue);
+      expect(machine.snapshot.shouldFireAlarm, isFalse);
+      final after = feed(machine, red, fromMs: 10100, toMs: 40000);
+      expect(fireCount(after), 0);
+      expect(after.every((s) => s.alarmFiredInPhase), isTrue);
+      expect(after.last.phaseElapsed, const Duration(seconds: 40));
+    });
+
     test('reset also ends a suppression', () {
       machine.onAlarmOutputStarted();
       machine.reset();

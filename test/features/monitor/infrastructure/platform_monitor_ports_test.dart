@@ -97,7 +97,40 @@ void main() {
     }
   });
 
+  _alarmAnswerTests(channel);
   _eventTests(channel);
+}
+
+void _alarmAnswerTests(MethodChannel channel) {
+  Future<void> playWith(Future<Object?> Function() answer) {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, (_) => answer());
+    return PlatformMonitorPorts(control: channel)
+        .play(sound: false, vibrate: true);
+  }
+
+  test('an empty or unknown alarm answer means played', () async {
+    for (final answer in [null, 'surprise', 7]) {
+      await playWith(() async => answer);
+    }
+  });
+
+  test('an alarm without any output is neither played nor failed', () async {
+    await expectLater(
+      playWith(() async => 'noOutput'),
+      throwsA(
+        isA<NoAlarmOutputException>().having(
+          (error) => '$error',
+          'text',
+          'NoAlarmOutputException',
+        ),
+      ),
+    );
+    await expectLater(
+      playWith(() async => throw PlatformException(code: 'unavailable')),
+      throwsA(isA<PlatformException>()),
+    );
+  });
 }
 
 void _eventTests(MethodChannel channel) {

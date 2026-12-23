@@ -34,7 +34,9 @@ import androidx.annotation.RequiresApi
  *
  * Completion is reported once on [handler]'s thread after the vibration and
  * after the end, a failure or the cut-off of the sound, so the caller can
- * ignore the microphone while its own tone is playing. [play] must be called
+ * ignore the microphone while its own tone is playing. If only a vibration was
+ * requested and there is no vibrator, [AlarmOutcome.NO_OUTPUT] is reported at
+ * once, so the caller can keep showing the alarm instead. [play] must be called
  * on that thread as well.
  */
 class AlarmPlayer(
@@ -43,7 +45,7 @@ class AlarmPlayer(
 ) : AlarmControl {
     override fun play(
         request: AlarmRequest,
-        onDone: (success: Boolean) -> Unit,
+        onDone: (outcome: AlarmOutcome) -> Unit,
     ) {
         // Before the player is prepared, because the Dart side is already waiting.
         val startedAt = SystemClock.uptimeMillis()
@@ -52,10 +54,13 @@ class AlarmPlayer(
         // vibration beyond the cut-off of the sound.
         vibrator?.let(::vibrate)
         val tone = if (request.sound) createTone() else null
+        // Without a tone; a requested one is missing then.
+        val outcome = if (request.sound) AlarmOutcome.FAILED else AlarmOutcome.PLAYED
         when {
             tone != null -> playTone(tone, startedAt, vibrator != null, onDone)
-            vibrator != null -> handler.postAtTime({ onDone(!request.sound) }, startedAt + AlarmDurationPolicy.VIBRATION_MS)
-            else -> onDone(!request.sound)
+            vibrator != null -> handler.postAtTime({ onDone(outcome) }, startedAt + AlarmDurationPolicy.VIBRATION_MS)
+            request.vibrate && !request.sound -> onDone(AlarmOutcome.NO_OUTPUT)
+            else -> onDone(outcome)
         }
     }
 
@@ -70,16 +75,16 @@ class AlarmPlayer(
         tone: MediaPlayer,
         startedAt: Long,
         vibrate: Boolean,
-        onDone: (success: Boolean) -> Unit,
+        onDone: (outcome: AlarmOutcome) -> Unit,
     ) {
-        fun end(success: Boolean) {
+        fun end(outcome: AlarmOutcome) {
             tone.setOnCompletionListener(null)
             tone.setOnErrorListener(null)
             handler.removeCallbacksAndMessages(tone)
             val elapsed = SystemClock.uptimeMillis() - startedAt
             handler.postDelayed({
                 tone.release()
-                onDone(success)
+                onDone(outcome)
             }, AlarmDurationPolicy.waitAfterToneMs(elapsed, vibrate))
         }
         // A sound that is still running was heard for the most part, so
@@ -87,12 +92,12 @@ class AlarmPlayer(
         val cutOff = {
             Log.w(TAG, "Alarm sound did not report its end")
             tone.setVolume(0f, 0f)
-            end(success = true)
+            end(AlarmOutcome.PLAYED)
         }
-        tone.setOnCompletionListener { end(success = true) }
+        tone.setOnCompletionListener { end(AlarmOutcome.PLAYED) }
         tone.setOnErrorListener { _, what, extra ->
             Log.w(TAG, "Alarm sound failed ($what, $extra)")
-            end(success = false)
+            end(AlarmOutcome.FAILED)
             true
         }
         handler.postAtTime(cutOff, tone, startedAt + AlarmDurationPolicy.TONE_TIMEOUT_MS)
@@ -100,7 +105,7 @@ class AlarmPlayer(
             tone.start()
         } catch (e: IllegalStateException) {
             Log.w(TAG, "Alarm sound did not start", e)
-            end(success = false)
+            end(AlarmOutcome.FAILED)
         }
     }
 

@@ -163,3 +163,4 @@ these lines (see docs/releasing.md).
 * v0.13.34 keeps the new-star message visible, shows one notice at a time, repeats a failed load before a star reset, ends an outdated alarm warning and keeps the dB value inside its ring
 * v0.13.35 publishes the Docker image only after CI has succeeded for the same commit, and closes gaps in the privacy and Markdown checks
 * v0.13.36 adds tests for the wait for CI and for a late alarm failure, and more file APIs to the privacy check
+* v0.13.37 keeps the alarm shown on devices without a vibrator when only vibration is switched on, and completes the list of tools the local pipeline needs

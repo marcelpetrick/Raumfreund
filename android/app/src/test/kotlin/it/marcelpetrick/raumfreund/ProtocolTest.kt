@@ -37,6 +37,11 @@ class ProtocolTest {
     }
 
     @Test
+    fun `the alarm answer without output matches the Dart side`() {
+        assertEquals(listOf(AlarmAnswers.NO_OUTPUT), find("_noAlarmOutput =\\s*'([^']+)'", ports))
+    }
+
+    @Test
     fun `level failure codes match the Dart side`() {
         // Dart reads every other code as "unavailable", so that one is not in its source.
         val dartCodes = find("'([^']+)' => LevelFailure\\.\\w+", ports) + "unavailable"

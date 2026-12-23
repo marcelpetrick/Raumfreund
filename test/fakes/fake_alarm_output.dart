@@ -41,4 +41,8 @@ final class FakeAlarmOutput implements AlarmOutputPort {
   /// Ends the latest play call with [error].
   void fail([Exception error = const FormatException('no audio')]) =>
       calls.last.completer.completeError(error);
+
+  /// Answers the latest play call like a device without a vibrator that was
+  /// asked only to vibrate.
+  void nothingToPlay() => fail(const NoAlarmOutputException());
 }

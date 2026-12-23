@@ -13,6 +13,7 @@ const _happy = 'Mia ist fröhlich und schnurrt';
 void main() {
   _timingTests();
   _outputTests();
+  _noVibratorTests();
   _companionTests();
 }
 
@@ -133,6 +134,63 @@ void _outputTests() {
       ..sees('Alles im grünen Bereich!')
       ..seesNot(_playing);
     expect(app.host.alarms, hasLength(1));
+  });
+}
+
+/// Sound off, vibration on, but the device cannot vibrate. A delay of three
+/// seconds leaves time for several more alarms, which must not come.
+void _noVibratorTests() {
+  Future<void> alarmWithoutVibrator(E2eApp app, double db) async {
+    app.store.putSettings({'alarmSoundEnabled': false, 'alarmDelaySeconds': 3});
+    app.host.hasVibrator = false;
+    await _measure(app);
+    await app.roomSeconds(db, 3.1);
+    for (var i = 0; i < 4; i++) {
+      app
+        ..sees('Alarm ausgelöst')
+        ..seesNot(_playing)
+        ..seesNot(app.texts.alarmOutputFailed)
+        ..sees('${db.round()} dB')
+        ..seesMeasuring();
+      expect(find.textContaining('Alarm in'), findsNothing);
+      await app.roomSeconds(db, 2.5);
+    }
+    app.sees('Alarm ausgelöst');
+    expect(app.host.alarms, ['alarm vibration']);
+  }
+
+  e2eTest('without a vibrator the alarm stays shown in a yellow room', (
+    app,
+  ) async {
+    await alarmWithoutVibrator(app, yellowDb);
+    app.hears('Mia ist unruhig, es wird ihr zu laut');
+  });
+
+  e2eTest('without a vibrator the alarm stays shown in a red room', (
+    app,
+  ) async {
+    await alarmWithoutVibrator(app, redDb);
+    app.hears(_hidden);
+
+    // Quiet ends the phase; new noise raises a new alarm.
+    await app.roomSeconds(quietDb, 6);
+    app
+      ..seesNot('Alarm ausgelöst')
+      ..hears(_happy);
+    await app.roomSeconds(redDb, 3.1);
+    app.sees('Alarm ausgelöst');
+    expect(app.host.alarms, hasLength(2));
+  });
+
+  e2eTest('without a vibrator the alarm sound still plays', (app) async {
+    app.host.hasVibrator = false;
+    await _measure(app);
+    await _untilAlarm(app);
+    app.sees(_playing);
+    await app.room(redDb, NativeHost.alarmLength);
+    app
+      ..seesNot(_playing)
+      ..seesNot(app.texts.alarmOutputFailed);
   });
 }
 

@@ -97,11 +97,23 @@ abstract interface class LevelSourcePort {
   Future<void> stop();
 }
 
+/// Thrown by [AlarmOutputPort.play] when nothing could be put out although
+/// nothing failed: no sound was requested, and the device has no vibrator.
+final class NoAlarmOutputException implements Exception {
+  /// Creates the exception.
+  const NoAlarmOutputException();
+
+  @override
+  String toString() => 'NoAlarmOutputException';
+}
+
 /// Short alarm signal.
 abstract interface class AlarmOutputPort {
   /// Plays the tone (if [sound]) and vibrates (if [vibrate] and the device
   /// has a vibrator). Completes when the output has ended, so the caller
-  /// knows when the microphone is no longer influenced by it.
+  /// knows when the microphone is no longer influenced by it. Throws
+  /// [NoAlarmOutputException] if there was nothing to play or vibrate with;
+  /// every other exception means that the output failed.
   Future<void> play({required bool sound, required bool vibrate});
 }
 

@@ -10,6 +10,26 @@ is [`vision.md`](vision.md); the binding workflow is
 [`AGENTS.md`](../AGENTS.md). Every package lands as an atomic Conventional Commit,
 versioned with `tool/bump_version.sh`, after a green `./localPipeline.sh`.
 
+## In progress: fifth review of code and documents (2026-12-23)
+
+Owner request of 2026-12-23: finish what is left, review again and fix all
+findings. No task was left except those that wait for the owner, a real phone
+or Flutter. Four reviews in a fresh context read the state at `5b4f8a3`
+(0.13.36, CI and Docker green): 1 medium and 7 low findings.
+
+| Finding | Status |
+| --- | --- |
+| Without a vibrator, with only vibration on, the alarm text vanished at once and the countdown began again (medium) | fixed in 0.13.37: the alarm stays shown, as with both outputs off |
+| The prerequisites did not name `jq`, `unzip` and Python 3.11 | fixed in 0.13.37 |
+| A failed measurement was not announced to screen readers | fix ready for 0.13.38 |
+| The star progress was spoken twice | fix ready for 0.13.38 |
+| The winter candles stood on the toy mouse, the cushion and the tree | fix ready for 0.13.38 |
+| The hint of the star test mode did not say that the quiet time must be uninterrupted | fix ready for 0.13.38 |
+| Settings accepted limits that the correction makes unreachable, without a word | fix ready for 0.13.38: a hint names the highest reachable value |
+| After a failed load the shop showed an empty wallet, as if the stars were gone | fix ready for 0.13.38 |
+
+Next: review the fixes in a fresh context, commit the second part, check CI.
+
 ## Completed: fourth review of code and architecture (2026-12-23)
 
 Owner request of 2026-12-23: check for leftover tasks, then review code and

@@ -59,9 +59,10 @@ second, session stop or the end of the app's own alarm output starts a new
 phase. Each phase alarms at most once. With sound or vibration on, the output
 ends the phase, so a room that stays loud gets the alarm again after another
 delay; with both off, nothing is played, the alarm is only shown and stays
-shown for the rest of that phase. While the alarm tone plays, readings are
-ignored: the displayed zone stays frozen and gauge and timeline do not show
-the tone.
+shown for the rest of that phase. The same holds with only vibration on if the
+device has no vibrator, which is common for tablets. While the alarm tone
+plays, readings are ignored: the displayed zone stays frozen and gauge and
+timeline do not show the tone.
 
 Once the alarm has fired and the room is red, the selected companion walks away. The
 companion stays away, even if

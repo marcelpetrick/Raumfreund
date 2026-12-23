@@ -72,11 +72,11 @@ class ControlChannelHandler(
         result: MethodChannel.Result,
     ) {
         val request = ChannelArguments.alarmRequest(arguments) ?: return invalid(result)
-        alarm.play(request) { success ->
-            if (success) {
-                result.success(null)
-            } else {
-                result.error(ErrorCodes.UNAVAILABLE, "Alarm tone is unavailable", null)
+        alarm.play(request) { outcome ->
+            when (outcome) {
+                AlarmOutcome.PLAYED -> result.success(null)
+                AlarmOutcome.NO_OUTPUT -> result.success(AlarmAnswers.NO_OUTPUT)
+                AlarmOutcome.FAILED -> result.error(ErrorCodes.UNAVAILABLE, "Alarm tone is unavailable", null)
             }
         }
     }

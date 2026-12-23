@@ -28,6 +28,12 @@ object Methods {
     const val APP_INFO = "appInfo"
 }
 
+/** Success results of `playAlarm` other than null. */
+object AlarmAnswers {
+    /** Nothing could be put out: no sound requested, and no vibrator. */
+    const val NO_OUTPUT = "noOutput"
+}
+
 /** Error codes that are not level failures. */
 object ErrorCodes {
     /** A permission request is already running. */

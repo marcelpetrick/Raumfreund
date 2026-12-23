@@ -44,7 +44,9 @@
 /// phase progress, no further alarm; the snapshot reports `suppressed`).
 /// When the tone ends the machine is reset, so a new phase starts only with
 /// valid samples taken after the tone. This short measurement pause is
-/// intended and never reported as a thin signal.
+/// intended and never reported as a thin signal. If it turns out that nothing
+/// could be put out, [AlarmStateMachine.onAlarmOutputSkipped] ends the pause
+/// without a reset: the phase and its fired alarm go on.
 ///
 /// Thin signal: [AlarmSnapshot.signalThin] reports when samples arrive too
 /// sparsely to judge the room ([ZoneDecision.signalThin]); the alarm rules
@@ -252,7 +254,7 @@ final class AlarmStateMachine {
   }
 
   /// The alarm output has started: ignore samples until
-  /// [onAlarmOutputFinished].
+  /// [onAlarmOutputFinished] or [onAlarmOutputSkipped].
   void onAlarmOutputStarted() {
     _suppressed = true;
     _snapshot = _copy(shouldFire: false);
@@ -261,6 +263,13 @@ final class AlarmStateMachine {
   /// The alarm output has ended: reset, so a new phase starts only with
   /// samples taken after the tone.
   void onAlarmOutputFinished() => reset();
+
+  /// Nothing was put out, so no sample was falsified: go on with the phase,
+  /// whose alarm has fired.
+  void onAlarmOutputSkipped() {
+    _suppressed = false;
+    _snapshot = _copy(shouldFire: false);
+  }
 
   /// Phase time: from the phase start to the latest loud sample (zero
   /// without a phase).

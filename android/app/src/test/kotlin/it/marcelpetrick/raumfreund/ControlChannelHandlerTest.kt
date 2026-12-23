@@ -63,11 +63,11 @@ class ControlChannelHandlerTest {
 
     private class FakeAlarm : AlarmControl {
         val requests = mutableListOf<AlarmRequest>()
-        var done: ((Boolean) -> Unit)? = null
+        var done: ((AlarmOutcome) -> Unit)? = null
 
         override fun play(
             request: AlarmRequest,
-            onDone: (success: Boolean) -> Unit,
+            onDone: (outcome: AlarmOutcome) -> Unit,
         ) {
             requests += request
             done = onDone
@@ -146,15 +146,22 @@ class ControlChannelHandlerTest {
         val result = call(Methods.PLAY_ALARM, mapOf("sound" to true, "vibrate" to true))
         assertEquals(listOf(AlarmRequest(sound = true, vibrate = true)), alarm.requests)
         assertEquals(emptyList<String>(), result.answers)
-        alarm.done!!.invoke(true)
+        alarm.done!!.invoke(AlarmOutcome.PLAYED)
         assertEquals(listOf("success:null"), result.answers)
     }
 
     @Test
     fun `play alarm reports an unavailable tone`() {
         val result = call(Methods.PLAY_ALARM, mapOf("sound" to true, "vibrate" to false))
-        alarm.done!!.invoke(false)
+        alarm.done!!.invoke(AlarmOutcome.FAILED)
         assertEquals(listOf("error:unavailable"), result.answers)
+    }
+
+    @Test
+    fun `play alarm reports that nothing could be put out`() {
+        val result = call(Methods.PLAY_ALARM, mapOf("sound" to false, "vibrate" to true))
+        alarm.done!!.invoke(AlarmOutcome.NO_OUTPUT)
+        assertEquals(listOf("success:noOutput"), result.answers)
     }
 
     @Test

@@ -107,7 +107,8 @@ build.
   yellow and red alike, the alarm never comes before the delay and is
   protected against retriggering on the app's own sound. Each alarm with sound
   or vibration starts the count over, so a room that stays loud gets it again
-  after another delay; with both off it is only shown, once per loud phase
+  after another delay; with both off, or with only vibration on a device that
+  cannot vibrate, it is only shown, once per loud phase
   ([ADR 0004](docs/adr/0004-zone-hysteresis.md)).
 - A 10-minute RAM-only timeline (one smoothed point per 10 s; peaks rise fast
   and cool down slowly) and quiet-minute stars (one per full minute of green

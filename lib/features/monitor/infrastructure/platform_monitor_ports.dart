@@ -27,6 +27,9 @@ final class PlatformMonitorPorts
   /// Level event channel name shared with Kotlin.
   static const String levelsChannelName = 'it.marcelpetrick.raumfreund/levels';
 
+  /// Answer of `playAlarm` when there was nothing to play or vibrate with.
+  static const String _noAlarmOutput = 'noOutput';
+
   final MethodChannel _control;
   final EventChannel _levels;
 
@@ -65,8 +68,14 @@ final class PlatformMonitorPorts
   Future<void> stop() => _control.invokeMethod<void>('stopLevels');
 
   @override
-  Future<void> play({required bool sound, required bool vibrate}) => _control
-      .invokeMethod<void>('playAlarm', {'sound': sound, 'vibrate': vibrate});
+  Future<void> play({required bool sound, required bool vibrate}) async {
+    final answer = await _control.invokeMethod<Object?>('playAlarm', {
+      'sound': sound,
+      'vibrate': vibrate,
+    });
+    // Every other answer means that the output was played.
+    if (answer == _noAlarmOutput) throw const NoAlarmOutputException();
+  }
 
   @override
   Future<void> setKeepScreenOn({required bool enabled}) =>

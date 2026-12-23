@@ -163,8 +163,9 @@ keeps its countdown. Dips inside the phase count, a quiet tail does not, and
 the alarm fires only on a loud sample once the configured delay (3–60 s,
 default 10 s) has passed, at most once per phase. Because the end of the alarm
 output resets the machine, a room that stays loud alarms again after another
-delay; with sound and vibration both off nothing is played, so the alarm is
-only shown, once for the whole phase. A confirmed green zone, gaps over one
+delay; with sound and vibration both off, or with only vibration on a device
+without a vibrator, nothing is played, so the alarm is only shown, once for
+the whole phase. A confirmed green zone, gaps over one
 second, long stretches of too few samples and session termination reset
 continuity.
 
