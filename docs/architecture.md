@@ -20,8 +20,9 @@ The design follows these rules:
 - Domain decisions are pure Dart and do not import Flutter or Android APIs.
 - Application controllers own sessions and orchestration, not widgets.
 - Platform and persistence access happens only through narrow ports.
-- Time relevant to alarm continuity comes from an injected monotonic clock;
-  timeouts come from an injected timer scheduler.
+- Time relevant to alarm continuity and to the age of readings comes from an
+  injected monotonic clock that also counts the time the device is suspended;
+  timeouts come from an injected timer scheduler and stand still meanwhile.
 - Immutable state moves toward the UI; callbacks and commands move inward.
 - Cleanup is idempotent, and late events are rejected by session id.
 - Audio samples are transient input, never application data.
@@ -60,7 +61,7 @@ must never import it.
 
 | Area | Responsibility | Current state |
 | --- | --- | --- |
-| `lib/core/` | Monotonic-clock and timer-scheduler abstractions | Foundation implemented |
+| `lib/core/` | Monotonic clock (`CLOCK_BOOTTIME` through `dart:ffi`) and timer scheduler with their abstractions | Implemented and unit-tested |
 | `lib/features/monitor/domain/` | Zones, zone hysteresis, validated thresholds, peak envelope, history and alarm rules | Implemented and unit-tested |
 | `lib/features/monitor/application/` | Permission/start/stop/session controller and platform ports | Implemented and unit-tested |
 | `lib/features/monitor/infrastructure/` | Channel adapters | Implemented with protocol tests |
@@ -316,9 +317,12 @@ The composition root constructs production clocks, repositories and adapters,
 then injects them into controllers. Tests replace each port with a deterministic
 fake. Widgets receive plain immutable state and callbacks so layout
 tests do not need a microphone or real clock. The one exception is the level
-timeline: after measuring stops, a widget timer advances its "now" by one
-bucket every 10 s so old points age out; widget tests drive it with fake
-time.
+timeline: it gets the monitor's clock and derives "now" from it, so old points
+age out after measuring stops. A widget timer redraws it every 10 s, and it
+redraws at once when the app comes back. Widget tests use a fake clock.
+
+`RaumfreundApp.withTime` replaces the monotonic clock and the date and nothing
+else, so the end-to-end tests run the production composition.
 
 Critical state-machine, controller and permission-flow changes require an
 independent review in addition to automated tests.

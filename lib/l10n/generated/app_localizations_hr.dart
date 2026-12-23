@@ -295,6 +295,10 @@ class AppLocalizationsHr extends AppLocalizations {
   String get errorOpenSettings => 'Otvori postavke';
 
   @override
+  String get errorOpenSettingsFailed =>
+      'Androidove postavke nisu se mogle otvoriti. Otvori ih ručno, pod „Aplikacije” odaberi Raumfreund i dopusti mikrofon.';
+
+  @override
   String get errorRetry => 'Pokušaj ponovno';
 
   @override

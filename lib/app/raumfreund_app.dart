@@ -5,6 +5,7 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../core/boot_time_clock.dart';
 import '../core/clock.dart';
 import '../core/scheduler.dart';
 import '../features/about/domain/app_info.dart';
@@ -44,6 +45,7 @@ class RaumfreundApp extends StatefulWidget {
     this.shopRepository,
     this.monitorFactory,
     this.clock,
+    this.monotonicClock,
     super.key,
   });
 
@@ -72,6 +74,28 @@ class RaumfreundApp extends StatefulWidget {
   /// when the app state is created to fix the session's [SeasonSnapshot];
   /// a session crossing midnight keeps it (requirement S06). Test seam.
   final DateTime Function()? clock;
+
+  /// Time source of the measurement (default: the device's boot-time clock).
+  /// Ignored when [monitorController] or [monitorFactory] is set. Test seam.
+  final MonotonicClock? monotonicClock;
+
+  /// This app with other time sources and everything else unchanged, so tests
+  /// that start `main()` run the production composition on their own time.
+  @visibleForTesting
+  RaumfreundApp withTime({
+    required MonotonicClock monotonicClock,
+    required DateTime Function() clock,
+  }) => RaumfreundApp(
+    settingsController: settingsController,
+    languageController: languageController,
+    monitorController: monitorController,
+    appInfoPort: appInfoPort,
+    shopRepository: shopRepository,
+    monitorFactory: monitorFactory,
+    clock: clock,
+    monotonicClock: monotonicClock,
+    key: key,
+  );
 
   @override
   State<RaumfreundApp> createState() => _RaumfreundAppState();
@@ -126,7 +150,7 @@ class _RaumfreundAppState extends State<RaumfreundApp>
         levelSource: platform,
         alarmOutput: platform,
         screenAwake: platform,
-        clock: StopwatchClock(),
+        clock: widget.monotonicClock ?? BootTimeClock(),
         scheduler: const DartTimerScheduler(),
         settings: AppSettings.defaults,
         onStarEarned: onStarEarned,
@@ -172,11 +196,12 @@ class _RaumfreundAppState extends State<RaumfreundApp>
         _shop,
         quickStarMode: _monitor.settings.quickStarModeEnabled,
       ),
+      clock: _monitor.clock,
       onToggleMeasurement: _initialSettingsReady
           ? () => unawaited(_monitor.toggle())
           : null,
       onRetry: _initialSettingsReady ? () => unawaited(_monitor.start()) : null,
-      onOpenAndroidSettings: () => unawaited(_monitor.openAppSettings()),
+      onOpenAndroidSettings: () => unawaited(_openAndroidSettings()),
       onOpenSettings: _openSettings,
       onOpenAbout: _openAbout,
       onOpenShop: _openShop,
@@ -193,10 +218,7 @@ class _RaumfreundAppState extends State<RaumfreundApp>
     if (_settings.loadFailed) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted || !_settings.loadFailed) return;
-        final l10n = lookupAppLocalizations(Locale(_language.language.code));
-        _messengerKey.currentState?.showSnackBar(
-          SnackBar(content: Text(l10n.settingsLoadWarning)),
-        );
+        _showNotice((l10n) => l10n.settingsLoadWarning);
       });
     }
     try {
@@ -205,6 +227,23 @@ class _RaumfreundAppState extends State<RaumfreundApp>
     } on Exception {
       // About remains available with explicit unknown build information.
     }
+  }
+
+  /// Opens the app's page in the Android settings. If that is impossible, the
+  /// teacher learns how to get there; otherwise the button would do nothing.
+  Future<void> _openAndroidSettings() async {
+    final opened = await _monitor.openAppSettings();
+    if (opened || !mounted) return;
+    _showNotice((l10n) => l10n.errorOpenSettingsFailed);
+  }
+
+  /// Shows a short notice in the current language; replaces an earlier one, so
+  /// repeated taps do not queue it.
+  void _showNotice(String Function(AppLocalizations l10n) text) {
+    final l10n = lookupAppLocalizations(Locale(_language.language.code));
+    _messengerKey.currentState
+      ?..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(text(l10n))));
   }
 
   Future<void> _openSettings() => _navigate((navigator) async {

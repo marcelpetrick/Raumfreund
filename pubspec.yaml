@@ -6,7 +6,7 @@ publish_to: 'none'
 
 # Semantic version + monotonic Android versionCode. Never edit by hand:
 # use tool/bump_version.sh (see AGENTS.md).
-version: 0.13.31+155
+version: 0.13.32+156
 
 environment:
   sdk: 3.14.4
@@ -16,6 +16,8 @@ dependencies:
     sdk: flutter
   flutter_localizations:
     sdk: flutter
+  # Native memory for the boot-time clock (lib/core/boot_time_clock.dart).
+  ffi: 2.2.0
   # Exact pin required by flutter_localizations in the pinned Flutter SDK.
   intl: 0.20.3
   material_ui: 1.14.0

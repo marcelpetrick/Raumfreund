@@ -7,10 +7,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:raumfreund/app/raumfreund_app.dart';
 import 'package:raumfreund/core/clock.dart';
-import 'package:raumfreund/core/scheduler.dart';
-import 'package:raumfreund/features/monitor/application/monitor_controller.dart';
-import 'package:raumfreund/features/monitor/infrastructure/platform_monitor_ports.dart';
-import 'package:raumfreund/features/settings/domain/app_settings.dart';
+import 'package:raumfreund/features/monitor/domain/level_history.dart';
+import 'package:raumfreund/features/monitor/presentation/level_timeline.dart';
 import 'package:raumfreund/l10n/generated/app_localizations.dart';
 import 'package:raumfreund/main.dart' as app;
 import 'package:raumfreund/shared/widgets/glow_panel.dart';
@@ -46,9 +44,10 @@ void e2eTest(String description, Future<void> Function(E2eApp app) body) {
 
 /// Test binding that sees the widget `main()` passes to `runApp`.
 ///
-/// The app measures time with a [Stopwatch] and reads the date from
-/// [DateTime.now]; both ignore the fake time of widget tests. This is the one
-/// place where the two can be replaced without touching the entry point.
+/// The app measures time with the boot-time clock of the system and reads the
+/// date from [DateTime.now]; both ignore the fake time of widget tests. This is
+/// the one place where the two can be replaced without touching the entry
+/// point.
 final class _E2eBinding extends AutomatedTestWidgetsFlutterBinding {
   static _E2eBinding? _instance;
 
@@ -65,15 +64,18 @@ final class _E2eBinding extends AutomatedTestWidgetsFlutterBinding {
   );
 }
 
-/// [MonotonicClock] that follows the time passed with `tester.pump`.
+/// [MonotonicClock] that follows the time passed with `tester.pump`, plus the
+/// time the device was [suspended], in which no timer runs.
 final class _PumpedClock implements MonotonicClock {
   _PumpedClock(this._binding) : _origin = _binding.clock.now();
 
   final TestWidgetsFlutterBinding _binding;
   final DateTime _origin;
 
+  Duration suspended = Duration.zero;
+
   @override
-  Duration get now => _binding.clock.now().difference(_origin);
+  Duration get now => _binding.clock.now().difference(_origin) + suspended;
 }
 
 /// One device with the app installed: starts and restarts it, plays the user
@@ -90,6 +92,7 @@ final class E2eApp {
   final WidgetTester tester;
 
   final _E2eBinding _binding;
+  late _PumpedClock _clock;
 
   /// The Android side of the app's channels.
   final NativeHost host;
@@ -121,7 +124,11 @@ final class E2eApp {
         final shown = tester.widgetList<Text>(find.byType(Text));
         firstFrame = [for (final text in shown) text.data];
       });
-      return _withTestTime(app, date ?? schoolDay);
+      final clock = _clock = _PumpedClock(_binding);
+      return app.withTime(
+        monotonicClock: clock,
+        clock: () => date ?? schoolDay,
+      );
     };
     return _launch();
   }
@@ -147,26 +154,6 @@ final class E2eApp {
     unawaited(app.main());
     await settle();
   }
-
-  /// The production composition of `RaumfreundApp`, only on pumped time.
-  RaumfreundApp _withTestTime(RaumfreundApp app, DateTime date) =>
-      RaumfreundApp(
-        languageController: app.languageController,
-        clock: () => date,
-        monitorFactory: (onStarEarned) {
-          final platform = PlatformMonitorPorts();
-          return MonitorController(
-            permission: platform,
-            levelSource: platform,
-            alarmOutput: platform,
-            screenAwake: platform,
-            clock: _PumpedClock(_binding),
-            scheduler: const DartTimerScheduler(),
-            settings: AppSettings.defaults,
-            onStarEarned: onStarEarned,
-          );
-        },
-      );
 
   Future<void> _endProcess() async {
     await tester.pumpWidget(const SizedBox.shrink());
@@ -225,6 +212,15 @@ final class E2eApp {
   /// [room] in whole seconds.
   Future<void> roomSeconds(double db, num seconds) =>
       room(db, Duration(milliseconds: (seconds * 1000).round()));
+
+  /// Readings of [db] for whole [seconds] that arrive without a drawn frame.
+  Future<void> undrawnSeconds(double db, int seconds) async {
+    const step = Duration(milliseconds: 100);
+    for (var left = seconds * 10; left > 0; left--) {
+      host.reading(db - 90);
+      await _binding.delayed(step);
+    }
+  }
 
   /// [time] passes without any reading.
   Future<void> silence(Duration time) async {
@@ -301,13 +297,22 @@ final class E2eApp {
 
   /// The user leaves the app, for example with the home button.
   Future<void> leave() async {
+    switchOff();
+    await finishWork();
+  }
+
+  /// Like [leave], but the app gets no time to draw another frame.
+  void switchOff() {
     _binding
       ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
       ..handleAppLifecycleStateChanged(AppLifecycleState.hidden)
       ..handleAppLifecycleStateChanged(AppLifecycleState.paused);
     host.onActivityStopped();
-    await finishWork();
   }
+
+  /// The device sleeps for [time]: the clock goes on, but no timer runs and
+  /// nothing is drawn, as if Android had suspended the processor.
+  void suspendDevice(Duration time) => _clock.suspended += time;
 
   /// The user comes back to the app.
   Future<void> comeBack() async {
@@ -331,6 +336,19 @@ final class E2eApp {
   /// What a screen reader reads out as the value of [label].
   String spokenValue(String label) =>
       tester.getSemantics(find.bySemanticsLabel(label)).value;
+
+  /// The separate lines the timeline draws right now.
+  int get timelineLines {
+    final painter = tester
+        .widgetList<CustomPaint>(find.byType(CustomPaint))
+        .map((paint) => paint.painter)
+        .whereType<LevelTimelinePainter>()
+        .single;
+    final now = painter.now;
+    if (now == null) return 0;
+    final oldest = now - LevelHistory.defaultWindow;
+    return splitTimelinePoints(painter.points, oldest: oldest).length;
+  }
 
   /// Expects a running measurement on the screen and in Android.
   void seesMeasuring() {

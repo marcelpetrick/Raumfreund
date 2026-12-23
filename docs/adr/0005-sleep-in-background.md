@@ -84,6 +84,11 @@ privacy promise is "the microphone is only used while the app is visible".
 - A measurement resumes without a tap after the app comes back, with a gap
   of the time away plus the restart (permission check and `AudioRecord`
   start, typically well under a second).
+- The gap must be right even if the phone was suspended meanwhile. The
+  monotonic clock therefore counts suspended time (`BootTimeClock`), and the
+  timeline recalculates "now" when the app returns, because timers stand still
+  during that time. The long gap restarts alarm phase, zone and star interval;
+  the no-reading watchdog is a timer and cannot expire while suspended.
 - A phone call or another app that holds the microphone makes the wake-up
   fail with the existing "Mikrofon belegt" error and its retry button.
 - Unit and widget tests cover the controller rules and the presentation

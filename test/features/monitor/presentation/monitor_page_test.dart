@@ -3,6 +3,7 @@
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:raumfreund/core/clock.dart';
 import 'package:raumfreund/features/monitor/domain/level_history_point.dart';
 import 'package:raumfreund/features/monitor/domain/thresholds.dart';
 import 'package:raumfreund/features/monitor/domain/zone.dart';
@@ -20,13 +21,19 @@ import 'package:raumfreund/features/shop/domain/pet_kind.dart';
 import 'package:raumfreund/features/shop/domain/seasonal_item.dart';
 import 'package:raumfreund/l10n/generated/app_localizations.dart';
 
+import '../../../fakes/pumped_clock.dart';
 import '../../../shared/widgets/test_app.dart';
 
-Future<void> _pumpPage(WidgetTester tester, MonitorViewData data) async {
+Future<void> _pumpPage(
+  WidgetTester tester,
+  MonitorViewData data, {
+  MonotonicClock? clock,
+}) async {
   await pumpTestApp(
     tester,
     MonitorPage(
       data: data,
+      clock: clock,
       onToggleMeasurement: () {},
       onRetry: () {},
       onOpenAndroidSettings: () {},
@@ -145,7 +152,8 @@ void _rotationTest() {
         .single
         .now;
     setScreenSize(tester, const Size(400, 900));
-    await _pumpPage(tester, data);
+    final clock = PumpedClock(tester, start: data.history.last.timestamp);
+    await _pumpPage(tester, data, clock: clock);
     final start = now()!;
     await tester.pump(const Duration(minutes: 5));
     expect(now(), start + const Duration(minutes: 5));

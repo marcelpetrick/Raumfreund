@@ -33,6 +33,8 @@ Notes:
   for later `permissionStatus` calls. The Dart side treats `denied` as
   retryable. Whether Android delivers empty results in every interruption is
   only verifiable on a device.
+- When `openAppSettings` fails, the app tells the user to open the Android
+  settings themselves and allow the microphone there.
 - `requestPermission` must not start recording; the Dart controller starts
   recording only after a grant **and** while the app is in the foreground.
   The activity's pause caused by the permission dialog is not a background

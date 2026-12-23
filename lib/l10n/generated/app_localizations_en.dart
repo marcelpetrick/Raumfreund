@@ -283,6 +283,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorOpenSettings => 'Open settings';
 
   @override
+  String get errorOpenSettingsFailed =>
+      'Android\'s settings could not be opened. Open them yourself, choose Raumfreund under “Apps” and allow the microphone.';
+
+  @override
   String get errorRetry => 'Try again';
 
   @override

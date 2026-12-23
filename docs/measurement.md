@@ -84,6 +84,13 @@ When no new point arrives because measuring stopped, paused or failed, the
 right edge ("now") keeps advancing by one bucket every 10 s, so old points
 slide out to the left, leave the screen-reader summary and are gone after ten
 minutes instead of being shown as current.
+
+All of these times include the time a locked phone sleeps: the app reads the
+Linux clock `CLOCK_BOOTTIME`, which goes on while the device is suspended and
+ignores changes of the date and time. Timers stand still meanwhile, so the
+timeline also moves on at once when the app comes back. If the clock cannot be
+read, a stopwatch bridges the time; it does not count sleep.
+
 A quiet star needs one star interval (60 s, or 5 s in the quick-star test
 mode) of confirmed green with the evidence the alarm needs: it is earned only
 on a reading backed by readings that cover at least half of the last three

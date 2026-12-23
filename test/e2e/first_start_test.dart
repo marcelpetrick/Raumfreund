@@ -141,4 +141,30 @@ void _permissionTests() {
     await app.tap('Erneut versuchen');
     app.seesMeasuring();
   });
+
+  for (final code in ['de', 'en', 'hr', 'zh']) {
+    e2eTest('settings that do not open are explained in $code', (app) async {
+      app.store.values['settings.language'] = code;
+      app
+        ..readIn(code)
+        ..host.granted = false
+        ..host.dialogAnswer = DialogAnswer.denyForever
+        ..host.settingsFail = true;
+      await app.start();
+      await app.startMeasuring();
+      app.seesNot(app.texts.errorOpenSettingsFailed);
+
+      await app.tap(app.texts.errorOpenSettings);
+      expect(app.host.calls.last, 'openAppSettings');
+      app.sees(app.texts.errorOpenSettingsFailed);
+
+      // Another tap replaces the notice; queued ones would take 8 seconds.
+      await app.tap(app.texts.errorOpenSettings);
+      app.sees(app.texts.errorOpenSettingsFailed);
+      for (var i = 0; i < 25; i++) {
+        await app.silence(const Duration(milliseconds: 200));
+      }
+      app.seesNot(app.texts.errorOpenSettingsFailed);
+    });
+  }
 }

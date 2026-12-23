@@ -74,6 +74,7 @@
   "errorNoReadingsTitle": "没有测量值",
   "errorNoReadingsBody": "麦克风目前没有传来数值，或只有完全静音，所以测量已停止。可能是 Android 快捷设置中的“麦克风使用权限”已关闭，或者麦克风没有反应。请检查后重新开始测量。",
   "errorOpenSettings": "打开设置",
+  "errorOpenSettingsFailed": "无法打开 Android 设置。请自行打开设置，在“应用”中选择 Raumfreund，然后允许使用麦克风。",
   "errorRetry": "重试",
   "settingsTitle": "设置",
   "settingsThresholdsHeading": "音量阈值",

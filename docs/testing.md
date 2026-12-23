@@ -57,11 +57,12 @@ Only the outer boundary is simulated, in `test/e2e/harness/`:
 - `e2e_app.dart`: the driver (start, restart, room level over time, taps,
   leaving and returning).
 
-Time and date are the one exception. The app measures with a `Stopwatch` and
-reads `DateTime.now()`, which ignore the fake time of widget tests. The harness
-therefore replaces both in the widget that `main()` hands to `runApp`; for this
-it composes the `MonitorController` itself, like `RaumfreundApp` does. One test
-runs `main()` without this change, so the production composition is covered too.
+Time and date are the one exception. The app measures with the boot-time clock
+of the system and reads `DateTime.now()`, which ignore the fake time of widget
+tests. The harness therefore replaces these two, and nothing else, in the
+widget that `main()` hands to `runApp` (`RaumfreundApp.withTime`). It can also
+let the device sleep: the clock goes on, but no timer runs. One test runs
+`main()` without this change, so the real clock is covered too.
 
 | File | Topic |
 | --- | --- |
@@ -73,6 +74,7 @@ runs `main()` without this change, so the production composition is covered too.
 | `stars_test.dart` | stars, levels, shop, reset, old wallets |
 | `winter_test.dart` | December, January, next December |
 | `lifecycle_test.dart` | background, navigation, double taps |
+| `suspend_test.dart` | locked phone that sleeps for minutes or hours |
 | `failure_test.dart` | recorder, storage and build-information errors |
 | `privacy_test.dart` | what a full session stores |
 
@@ -126,10 +128,10 @@ must all be in its report. Each step deletes its old report first. The Python
 step also keeps pytest's own combined `--cov-fail-under=99`. Reports go to
 `coverage/` and `reports/coverage/`.
 
-Measured on 2026-12-21 (Dart app: 4,925/4,927 lines, 1,563/1,569 branches;
-Python tooling: 477/477 lines, 122/122 branches; Dart checker: 148/148 lines,
-73/73 branches; Kotlin host, on
-2026-12-22: 468/468 lines, 236/237 branches). The branches still missing in the app are:
+Measured on 2026-12-21 (Python tooling: 477/477 lines, 122/122 branches; Dart
+checker: 148/148 lines, 73/73 branches), 2026-12-22 (Kotlin host: 468/468
+lines, 236/237 branches) and 2026-12-23 (Dart app: 4,993/4,995 lines,
+1,599/1,605 branches). The branches still missing in the app are:
 
 - in the settings repository, unreachable with the current rules:
   `save` cannot fail to open the store after its own `load()` succeeded (the
@@ -201,6 +203,11 @@ device checks are open for the owner:
 8. Turn the screen off and on without unlocking: some devices resume the
    app behind the lock screen for a moment. The measurement must not keep
    running there (no lasting microphone indicator).
+9. Measure for a minute, unplug and lock the phone for at least 15 minutes,
+   then unlock it: the old curve is gone. Repeat with a break of about five
+   minutes: the old curve has moved to the left and a gap follows. Neither
+   return brings an alarm, a star or "Keine Messwerte". Check one 32-bit
+   device (armeabi-v7a) too if available; the tests run only on 64 bits.
 
 ## Checking the languages on a device
 

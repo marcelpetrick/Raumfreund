@@ -127,6 +127,10 @@ final class MonitorController extends ChangeNotifier {
   /// Current immutable state.
   MonitorState get state => _state;
 
+  /// Clock behind the timestamps of [MonitorState.history], which tells how
+  /// old they are.
+  MonotonicClock get clock => _clock;
+
   /// Settings used for the next start.
   AppSettings get settings => _settings;
 

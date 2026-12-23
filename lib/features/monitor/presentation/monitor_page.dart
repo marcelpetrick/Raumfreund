@@ -5,6 +5,7 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/clock.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../shop/domain/pet_kind.dart';
 import '../domain/zone.dart';
@@ -32,11 +33,15 @@ class MonitorPage extends StatefulWidget {
     required this.onOpenShop,
     this.onRetry,
     this.onOpenAndroidSettings,
+    this.clock,
     super.key,
   });
 
   /// Current presentation snapshot.
   final MonitorViewData data;
+
+  /// See [LevelTimeline.clock].
+  final MonotonicClock? clock;
 
   /// Starts or stops measurement.
   final VoidCallback? onToggleMeasurement;
@@ -61,7 +66,7 @@ class MonitorPage extends StatefulWidget {
 }
 
 class _MonitorPageState extends State<MonitorPage> {
-  /// Carries the timeline's "now" over when rotation switches the layout.
+  /// Keeps the timeline and its timer when rotation switches the layout.
   final GlobalKey _timelineKey = GlobalKey();
 
   MonitorViewData get data => widget.data;
@@ -70,6 +75,7 @@ class _MonitorPageState extends State<MonitorPage> {
     key: _timelineKey,
     points: data.history,
     thresholds: data.thresholds,
+    clock: widget.clock,
   );
 
   @override

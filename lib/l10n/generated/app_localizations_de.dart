@@ -284,6 +284,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get errorOpenSettings => 'Einstellungen öffnen';
 
   @override
+  String get errorOpenSettingsFailed =>
+      'Die Android-Einstellungen ließen sich nicht öffnen. Öffne sie selbst, wähle unter „Apps“ Raumfreund aus und erlaube das Mikrofon.';
+
+  @override
   String get errorRetry => 'Erneut versuchen';
 
   @override

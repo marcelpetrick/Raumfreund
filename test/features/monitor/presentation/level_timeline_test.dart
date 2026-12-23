@@ -3,10 +3,12 @@
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:raumfreund/core/clock.dart';
 import 'package:raumfreund/features/monitor/domain/level_history_point.dart';
 import 'package:raumfreund/features/monitor/domain/thresholds.dart';
 import 'package:raumfreund/features/monitor/presentation/level_timeline.dart';
 
+import '../../../fakes/pumped_clock.dart';
 import '../../../shared/widgets/test_app.dart';
 
 LevelHistoryPoint _point(int seconds, [double level = 42]) => LevelHistoryPoint(
@@ -35,16 +37,28 @@ LevelTimelinePainter _painter(WidgetTester tester) => tester
 String? _summaryOf(WidgetTester tester) =>
     tester.getSemantics(find.byType(LevelTimeline)).value;
 
+/// Clock that starts at the newest of the [agingTests] points.
+PumpedClock _clock(WidgetTester tester) =>
+    PumpedClock(tester, start: const Duration(seconds: 320));
+
+/// Shows [points] on [clock], by default [_clock].
 Future<void> _pumpTimeline(
   WidgetTester tester,
-  List<LevelHistoryPoint> points,
-) => pumpTestApp(
+  List<LevelHistoryPoint> points, {
+  MonotonicClock? clock,
+}) => pumpTestApp(
   tester,
-  LevelTimeline(points: points, thresholds: Thresholds.defaults),
+  LevelTimeline(
+    points: points,
+    thresholds: Thresholds.defaults,
+    clock: clock ?? _clock(tester),
+  ),
 );
 
 void agingTests() {
   final points = [_point(0, 40), _point(300, 80), _point(320, 50)];
+
+  suspendTests(points);
 
   testWidgets('without new points "now" advances one bucket per 10 s', (
     tester,
@@ -91,16 +105,19 @@ void agingTests() {
     }
   });
 
-  testWidgets('the same list keeps the advance, a new list resets it', (
+  testWidgets('"now" follows the clock, never a list that arrives late', (
     tester,
   ) async {
     await _pumpTimeline(tester, points);
     await tester.pump(const Duration(seconds: 20));
     await _pumpTimeline(tester, points);
     expect(_painter(tester).now, const Duration(seconds: 340));
-    // A refreshed live point with an unchanged value is still new data.
+    // The last points before the screen went off, drawn only now: still old.
     await _pumpTimeline(tester, [...points]);
-    expect(_painter(tester).now, const Duration(seconds: 320));
+    expect(_painter(tester).now, const Duration(seconds: 340));
+    await _pumpTimeline(tester, [...points, _point(340)]);
+    expect(_painter(tester).now, const Duration(seconds: 340));
+    // Never before the newest point, whatever the clock says.
     await _pumpTimeline(tester, [...points, _point(400)]);
     expect(_painter(tester).now, const Duration(seconds: 400));
   });
@@ -110,6 +127,48 @@ void agingTests() {
     await tester.pump(const Duration(seconds: 30));
     expect(_painter(tester).now, isNull);
     expect(_summaryOf(tester), 'Noch keine Messwerte');
+  });
+}
+
+void suspendTests(List<LevelHistoryPoint> points) {
+  void setLifecycle(WidgetTester tester, List<AppLifecycleState> states) =>
+      states.forEach(tester.binding.handleAppLifecycleStateChanged);
+
+  testWidgets('back after a long sleep the chart ages without a timer', (
+    tester,
+  ) async {
+    final clock = _clock(tester);
+    await _pumpTimeline(tester, points, clock: clock);
+    setLifecycle(tester, [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.paused,
+    ]);
+    clock.suspended = const Duration(minutes: 5);
+    setLifecycle(tester, [
+      AppLifecycleState.hidden,
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ]);
+    await tester.pump();
+    expect(_painter(tester).now, const Duration(seconds: 620));
+
+    clock.suspended = const Duration(hours: 3);
+    setLifecycle(tester, [
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ]);
+    await tester.pump();
+    expect(_summaryOf(tester), 'Noch keine Messwerte');
+  });
+
+  testWidgets('a still picture without a clock does not age', (tester) async {
+    await pumpTestApp(
+      tester,
+      LevelTimeline(points: points, thresholds: Thresholds.defaults),
+    );
+    await tester.pump(const Duration(minutes: 20));
+    expect(_painter(tester).now, const Duration(seconds: 320));
   });
 }
 

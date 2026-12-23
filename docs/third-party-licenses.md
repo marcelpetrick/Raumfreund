@@ -74,6 +74,7 @@ Direct dependencies (`pubspec.yaml`):
 
 | Package | Version | License | Source | In Android build |
 | --- | --- | --- | --- | --- |
+| `ffi` | 2.2.0 | BSD-3-Clause | [pub.dev/packages/ffi](https://pub.dev/packages/ffi/versions/2.2.0) | compiled |
 | `flutter` | 0.0.0 | BSD-3-Clause | Flutter SDK (`sdk: flutter`) | compiled |
 | `flutter_localizations` | 0.0.0 | BSD-3-Clause | Flutter SDK (`sdk: flutter`) | compiled |
 | `intl` | 0.20.3 | BSD-3-Clause | [pub.dev/packages/intl](https://pub.dev/packages/intl/versions/0.20.3) | compiled |
@@ -107,7 +108,6 @@ Open Source Project it bundles (`third_party/jni.h`, Apache-2.0).
 | `collection` | 1.19.1 | BSD-3-Clause | [pub.dev/packages/collection](https://pub.dev/packages/collection/versions/1.19.1) | compiled |
 | `crypto` | 3.0.8 | BSD-3-Clause | [pub.dev/packages/crypto](https://pub.dev/packages/crypto/versions/3.0.8) | graph only (build hook) |
 | `cupertino_ui` | 1.1.8 | BSD-3-Clause | [pub.dev/packages/cupertino_ui](https://pub.dev/packages/cupertino_ui/versions/1.1.8) | compiled |
-| `ffi` | 2.2.0 | BSD-3-Clause | [pub.dev/packages/ffi](https://pub.dev/packages/ffi/versions/2.2.0) | compiled |
 | `file` | 7.0.1 | BSD-3-Clause | [pub.dev/packages/file](https://pub.dev/packages/file/versions/7.0.1) | graph only |
 | `flutter_web_plugins` | 0.0.0 | BSD-3-Clause | Flutter SDK (`sdk: flutter`) | graph only |
 | `hooks` | 2.2.0 | BSD-3-Clause | [pub.dev/packages/hooks](https://pub.dev/packages/hooks/versions/2.2.0) | graph only (build hook) |
@@ -329,7 +329,9 @@ header compiled into `libdartjni.so`, or the Material Icons font licence.
 (`assets/licenses/apache-2.0.txt`, satisfying section 4(a)) for those
 libraries, and the CC-BY-4.0 text the Flutter SDK ships for Material Icons
 (`assets/licenses/material-icons-cc-by-4.0.txt`). Its package list must change
-together with the Android table above.
+together with the Android table above;
+`test/app/native_licenses_inventory_test.dart` fails when an Apache-2.0
+library has no name in the list or a listed name has no table row.
 
 ## GPL compatibility
 

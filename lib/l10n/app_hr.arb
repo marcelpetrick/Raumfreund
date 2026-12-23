@@ -74,6 +74,7 @@
   "errorNoReadingsTitle": "Nema izmjerenih vrijednosti",
   "errorNoReadingsBody": "Mikrofon trenutačno ne daje vrijednosti ili daje samo potpunu tišinu, pa je mjerenje zaustavljeno. Možda je pristup mikrofonu isključen u Androidovim brzim postavkama ili mikrofon ne reagira. Provjeri to i ponovno pokreni mjerenje.",
   "errorOpenSettings": "Otvori postavke",
+  "errorOpenSettingsFailed": "Androidove postavke nisu se mogle otvoriti. Otvori ih ručno, pod „Aplikacije” odaberi Raumfreund i dopusti mikrofon.",
   "errorRetry": "Pokušaj ponovno",
   "settingsTitle": "Postavke",
   "settingsThresholdsHeading": "Granice",

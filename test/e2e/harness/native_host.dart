@@ -61,6 +61,9 @@ final class NativeHost {
   /// Whether the alarm output answers `unavailable`.
   bool alarmFails = false;
 
+  /// Whether the Android app settings cannot be opened.
+  bool settingsFail = false;
+
   /// Whether reading the package information fails.
   bool appInfoFails = false;
 
@@ -165,6 +168,7 @@ final class NativeHost {
         return _requestPermission();
       case 'openAppSettings':
         calls.add('openAppSettings');
+        if (settingsFail) throw PlatformException(code: 'unavailable');
         return null;
       case 'startLevels':
         await _startLevels(arguments['sessionId']! as int);

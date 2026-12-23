@@ -158,3 +158,4 @@ these lines (see docs/releasing.md).
 * v0.13.29 adds 88 end-to-end tests that drive the real app from its entry point against a simulated Android side
 * v0.13.30 updates Robolectric to 4.18.1 for the Android host tests
 * v0.13.31 names the calibration slider for screen readers, stops the SBOM on unknown bundled files, and corrects documents after the second review round
+* v0.13.32 drops the old curve after the phone has slept, explains how to allow the microphone when the Android settings do not open, and lets the end-to-end tests run the production composition

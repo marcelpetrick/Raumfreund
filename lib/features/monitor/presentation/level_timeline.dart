@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/glow.dart';
+import '../../../core/clock.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../shared/widgets/glow_panel.dart';
 import '../domain/level_history.dart';
@@ -21,19 +22,27 @@ import '../domain/thresholds.dart';
 /// bucket at the right edge ("now").
 ///
 /// Once no new point arrives (measuring stopped, paused or failed) the right
-/// edge keeps moving: every [advanceStep] without new points "now" advances
-/// by one bucket, so older points slide out to the left, drop out of the
-/// screen-reader summary and are gone after ten minutes. Old data is
-/// therefore never shown as current, and no extra label is needed. While
-/// measuring, points change at least once per second, so this never moves
-/// the live chart.
+/// edge keeps moving: "now" is the bucket the [clock] is in, so older points
+/// slide out to the left, drop out of the screen-reader summary and are gone
+/// after ten minutes. Old data is therefore never shown as current, and no
+/// extra label is needed. While measuring, the newest point is in the current
+/// bucket, so this never moves the live chart.
+///
+/// A timer only redraws the chart every [advanceStep]. Timers stand still
+/// while the device is suspended, so the chart also redraws when the app comes
+/// back.
 class LevelTimeline extends StatefulWidget {
   /// Creates the timeline.
   const LevelTimeline({
     required this.points,
     required this.thresholds,
+    this.clock,
     super.key,
   });
+
+  /// Clock of the timestamps in [points]; without one (a still picture) "now"
+  /// stays at the newest point.
+  final MonotonicClock? clock;
 
   /// Ordered level points from the application ring buffer.
   final List<LevelHistoryPoint> points;
@@ -41,21 +50,28 @@ class LevelTimeline extends StatefulWidget {
   /// Current zone boundaries.
   final Thresholds thresholds;
 
-  /// Time without new points after which "now" advances by one bucket.
+  /// Step by which "now" advances without new points: one bucket.
   static const Duration advanceStep = LevelHistory.bucket;
 
   @override
   State<LevelTimeline> createState() => _LevelTimelineState();
 }
 
-class _LevelTimelineState extends State<LevelTimeline> {
+class _LevelTimelineState extends State<LevelTimeline>
+    with WidgetsBindingObserver {
   Timer? _ticker;
-  int _steps = 0;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _restart();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // Builds nothing while the app is hidden, and at once when it is back.
+    setState(() {});
   }
 
   @override
@@ -63,33 +79,39 @@ class _LevelTimelineState extends State<LevelTimeline> {
     super.didUpdateWidget(oldWidget);
     // LevelHistory hands out a new list whenever its content changes (at
     // least every second while measuring) and the same instance otherwise,
-    // so rebuilds for other reasons (status, stars) keep the advance.
+    // so rebuilds for other reasons (status, stars) keep the timer.
     if (!identical(oldWidget.points, widget.points)) _restart();
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _ticker?.cancel();
     super.dispose();
   }
 
-  /// Right edge of the chart; null without points.
+  /// Right edge of the chart; null without points. Judged by the time of the
+  /// newest point, not by its arrival here: the last points before the screen
+  /// went off may be drawn for the first time hours later.
   Duration? get _now {
     final points = widget.points;
     if (points.isEmpty) return null;
-    return points.last.timestamp + LevelTimeline.advanceStep * _steps;
+    final newest = points.last.timestamp;
+    final age = (widget.clock?.now ?? newest) - newest;
+    if (age.isNegative) return newest;
+    const step = LevelTimeline.advanceStep;
+    return newest + step * (age.inMicroseconds ~/ step.inMicroseconds);
   }
 
   void _restart() {
     _ticker?.cancel();
     _ticker = null;
-    _steps = 0;
-    if (widget.points.isEmpty) return;
+    if (widget.points.isEmpty || widget.clock == null) return;
     _ticker = Timer.periodic(LevelTimeline.advanceStep, _advance);
   }
 
   void _advance(Timer timer) {
-    setState(() => _steps = timer.tick);
+    setState(() {});
     // Once the newest point has left the window nothing changes any more.
     final oldest = _now! - LevelHistory.defaultWindow;
     if (oldest > widget.points.last.timestamp) timer.cancel();

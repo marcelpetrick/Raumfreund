@@ -74,6 +74,7 @@
   "errorNoReadingsTitle": "No readings",
   "errorNoReadingsBody": "The microphone is delivering no values or only complete silence, so the measurement was stopped. Maybe microphone access is turned off in Android's quick settings or the microphone is not responding. Check this and start the measurement again.",
   "errorOpenSettings": "Open settings",
+  "errorOpenSettingsFailed": "Android's settings could not be opened. Open them yourself, choose Raumfreund under “Apps” and allow the microphone.",
   "errorRetry": "Try again",
   "settingsTitle": "Settings",
   "settingsThresholdsHeading": "Limits",

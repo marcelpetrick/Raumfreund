@@ -192,6 +192,8 @@
   "@errorNoReadingsBody": {"description": "Error body: the running recording delivered no levels, so the measurement was ended."},
   "errorOpenSettings": "Einstellungen öffnen",
   "@errorOpenSettings": {"description": "Opens the Android app settings."},
+  "errorOpenSettingsFailed": "Die Android-Einstellungen ließen sich nicht öffnen. Öffne sie selbst, wähle unter „Apps“ Raumfreund aus und erlaube das Mikrofon.",
+  "@errorOpenSettingsFailed": {"description": "Notice after errorOpenSettings failed: how to allow the microphone by hand."},
   "errorRetry": "Erneut versuchen",
   "@errorRetry": {"description": "Retries the measurement."},
 

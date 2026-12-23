@@ -531,6 +531,12 @@ abstract class AppLocalizations {
   /// **'Einstellungen öffnen'**
   String get errorOpenSettings;
 
+  /// Notice after errorOpenSettings failed: how to allow the microphone by hand.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Android-Einstellungen ließen sich nicht öffnen. Öffne sie selbst, wähle unter „Apps“ Raumfreund aus und erlaube das Mikrofon.'**
+  String get errorOpenSettingsFailed;
+
   /// Retries the measurement.
   ///
   /// In de, this message translates to:

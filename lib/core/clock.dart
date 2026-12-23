@@ -8,16 +8,6 @@
 /// and can be driven by a fake clock in tests.
 abstract interface class MonotonicClock {
   /// Time elapsed since an arbitrary but fixed origin. Never decreases.
+  /// Includes the time the device is suspended (see `BootTimeClock`).
   Duration get now;
-}
-
-/// [MonotonicClock] backed by a [Stopwatch] started on construction.
-final class StopwatchClock implements MonotonicClock {
-  /// Creates and starts the clock.
-  StopwatchClock() : _stopwatch = Stopwatch()..start();
-
-  final Stopwatch _stopwatch;
-
-  @override
-  Duration get now => _stopwatch.elapsed;
 }

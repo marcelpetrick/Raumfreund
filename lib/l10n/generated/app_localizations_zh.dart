@@ -268,6 +268,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get errorOpenSettings => '打开设置';
 
   @override
+  String get errorOpenSettingsFailed =>
+      '无法打开 Android 设置。请自行打开设置，在“应用”中选择 Raumfreund，然后允许使用麦克风。';
+
+  @override
   String get errorRetry => '重试';
 
   @override
