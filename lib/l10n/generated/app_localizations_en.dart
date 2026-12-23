@@ -322,6 +322,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Yellow always stays below red. If you move one limit past the other, the other one moves along automatically.';
 
   @override
+  String settingsLimitUnreachable(int highest) {
+    return 'With the current correction, Raumfreund shows at most $highest dB. A higher limit is never reached.';
+  }
+
+  @override
   String get settingsCalibrationHeading => 'Calibration';
 
   @override
@@ -381,7 +386,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsStarTestModeHint =>
-      'A star comes after 5 seconds in the green zone instead of after 60 seconds. These stars go to the star shop and raise the shared level too. Off by default; collected stars are kept.';
+      'A star comes after 5 seconds in a row in the green zone instead of after 60 seconds. These stars go to the star shop and raise the shared level too. Off by default; collected stars are kept.';
 
   @override
   String get settingsSave => 'Save';

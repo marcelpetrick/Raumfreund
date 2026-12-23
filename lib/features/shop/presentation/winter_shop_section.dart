@@ -131,6 +131,8 @@ class _WinterItemAction extends StatelessWidget {
 
   /// Why nothing can be done with the item right now, or null.
   String? _blocker(AppLocalizations l10n) {
+    // Balance and owned items are unknown until the wallet has loaded.
+    if (!controller.isReady) return l10n.shopBuy;
     final wallet = controller.wallet;
     final parent = item.parent;
     if (wallet.ownedSeasonal.contains(item)) {
@@ -142,8 +144,7 @@ class _WinterItemAction extends StatelessWidget {
       return l10n.winterNeedsTree;
     }
     final missing = item.price - wallet.balance;
-    if (missing > 0) return l10n.shopMissing(missing);
-    return controller.isReady ? null : l10n.shopBuy;
+    return missing > 0 ? l10n.shopMissing(missing) : null;
   }
 
   Future<void> _confirmAndBuy(BuildContext context) async {

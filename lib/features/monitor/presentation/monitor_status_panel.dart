@@ -307,7 +307,10 @@ class _QuietStarsState extends State<_QuietStars> {
             ],
           ),
           const SizedBox(height: 6),
-          LinearProgressIndicator(value: data.starProgress),
+          // The outer label already speaks the percentage.
+          ExcludeSemantics(
+            child: LinearProgressIndicator(value: data.starProgress),
+          ),
           const SizedBox(height: 4),
           Text(
             data.quickStarMode ? l10n.starsHintQuickTest : l10n.starsHint,
@@ -328,6 +331,7 @@ class _StatusHeadline extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final style = data.zone == null ? null : ZonePalette.of(data.zone!);
+    final isError = data.phase == MonitorPhase.error;
     return Row(
       children: [
         Icon(
@@ -337,23 +341,29 @@ class _StatusHeadline extends StatelessWidget {
         ),
         const SizedBox(width: 12),
         Expanded(
-          child: StableText(
-            text: _status(l10n),
-            variants: [
-              l10n.statusIdle,
-              l10n.statusStarting,
-              l10n.statusStopping,
-              for (final pet in PetKind.values) ...[
-                PetTexts(pet, l10n).statusSleeping,
-                PetTexts(pet, l10n).statusWaking,
+          // Announced only for an error: monitoring and the alarm have stopped.
+          // Announcing every zone change would talk into the lesson.
+          child: Semantics(
+            container: isError,
+            liveRegion: isError,
+            child: StableText(
+              text: _status(l10n),
+              variants: [
+                l10n.statusIdle,
+                l10n.statusStarting,
+                l10n.statusStopping,
+                for (final pet in PetKind.values) ...[
+                  PetTexts(pet, l10n).statusSleeping,
+                  PetTexts(pet, l10n).statusWaking,
+                ],
+                l10n.statusGreen,
+                l10n.statusYellow,
+                l10n.statusRed,
+                l10n.statusError,
+                ..._errorTitles(l10n),
               ],
-              l10n.statusGreen,
-              l10n.statusYellow,
-              l10n.statusRed,
-              l10n.statusError,
-              ..._errorTitles(l10n),
-            ],
-            style: Theme.of(context).textTheme.titleLarge,
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
           ),
         ),
       ],

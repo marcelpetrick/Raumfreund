@@ -244,7 +244,8 @@ teacher reset is passed to `SettingsPage` as a plain callback
 Save/Cancel draft, waits for the wallet save and reports storage failure. Until
 the wallet has loaded successfully, shop actions are disabled even if stars
 were earned in memory, so a button never offers an operation the controller
-must refuse.
+must refuse. The shop then also shows no balance, missing stars or locks,
+because they would come from the empty placeholder wallet.
 
 Five earned stars raise the shared level by one, starting at level 1;
 purchases never reduce the stored earned-star total. Wallets of schemas 1–4

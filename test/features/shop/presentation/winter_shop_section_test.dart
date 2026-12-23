@@ -147,6 +147,19 @@ void _seasonTests() {
     await _tap(tester, find.text(l10nDe.shopPetRudi));
     expect(shop.wallet.selectedPet, PetKind.mia);
   });
+
+  testWidgets('a failed load says nothing about stars or an owned tree', (
+    tester,
+  ) async {
+    final repository = InMemoryShopRepository(
+      StarWallet(balance: 40, ownedSeasonal: {SeasonalItem.tree}),
+    )..loadException = Exception('storage');
+    await _pump(tester, repository: repository);
+    for (final item in _fitting(PetKind.mia)) {
+      expect(_label(item, l10nDe.shopBuy), findsOneWidget, reason: item.name);
+      expect(_enabled(tester, item), isFalse, reason: item.name);
+    }
+  });
 }
 
 void _treeTests() {

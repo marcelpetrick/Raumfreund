@@ -58,6 +58,20 @@ void main() {
     }
   });
 
+  test('star hints say that the quiet time must be uninterrupted', () {
+    for (final MapEntry(key: code, value: words) in _uninterrupted.entries) {
+      final messages = _messages(code);
+      for (final key in const [
+        'starsHint',
+        'starsHintQuickTest',
+        'settingsStarTestModeHint',
+      ]) {
+        expect(messages[key], matches(words), reason: '$code.$key');
+      }
+    }
+    expect(_uninterrupted.keys, AppLanguage.values.map((value) => value.code));
+  });
+
   test('every template message is described for translators', () {
     final raw = _arb('de');
     for (final key in template.keys) {
@@ -114,6 +128,14 @@ const _pluralForms = <String, List<String>>{
   'en': ['other'],
   'hr': ['one', 'few', 'other'],
   'zh': ['other'],
+};
+
+/// How each language says that a pause starts the time again.
+final Map<String, RegExp> _uninterrupted = {
+  'de': RegExp('am Stück'),
+  'en': RegExp('in a row'),
+  'hr': RegExp('zaredom'),
+  'zh': RegExp('连续|保持'),
 };
 
 Map<String, dynamic> _arb(String code) =>

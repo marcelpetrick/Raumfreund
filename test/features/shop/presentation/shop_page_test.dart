@@ -170,12 +170,14 @@ void main() {
     await tester.pump();
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
     expect(find.byType(KittyCharacter), findsNothing);
+    _expectNoWalletClaims();
     repository.loadGate!.complete();
     await tester.pump();
     await tester.pump();
     expect(find.byType(CircularProgressIndicator), findsNothing);
     expect(find.byType(KittyCharacter), findsOneWidget);
   });
+  _failedLoadTests();
   _hintAndLayoutTests();
 }
 
@@ -342,13 +344,22 @@ void _levelTests() {
   });
 }
 
-void _hintAndLayoutTests() {
+/// Without a loaded wallet, nothing may be said about its stars.
+void _expectNoWalletClaims() {
+  for (var stars = 0; stars <= 41; stars++) {
+    expect(find.text(l10nDe.shopBalance(stars)), findsNothing);
+    expect(find.text(l10nDe.shopMissing(stars)), findsNothing);
+  }
+  expect(find.text(l10nDe.shopPetFlockeLocked), findsNothing);
+}
+
+void _failedLoadTests() {
   testWidgets('a failed load shows a non-blocking hint', (tester) async {
     final repository = InMemoryShopRepository()
       ..loadException = Exception('storage');
     await _pump(tester, repository: repository);
     expect(find.text(l10nDe.shopLoadFailed), findsOneWidget);
-    expect(find.text(l10nDe.shopBalance(0)), findsOneWidget);
+    _expectNoWalletClaims();
     expect(find.text(l10nDe.shopLevel(1)), findsNothing);
     expect(find.text(l10nDe.shopDance), findsNothing);
     expect(find.byType(KittyCharacter), findsOneWidget);
@@ -371,6 +382,59 @@ void _hintAndLayoutTests() {
     expect(find.byType(AlertDialog), findsNothing);
   });
 
+  testWidgets('a failed load says nothing about the stored stars', (
+    tester,
+  ) async {
+    final repository = InMemoryShopRepository(StarWallet(balance: 40))
+      ..loadException = Exception('storage');
+    final shop = await _pump(tester, repository: repository);
+    _expectNoWalletClaims();
+    shop.earn(1);
+    await tester.pump();
+    _expectNoWalletClaims();
+    final buttons = tester.widgetList<ButtonStyleButton>(
+      _button(l10nDe.shopBuy),
+    );
+    expect(buttons, hasLength(KittyAccessory.values.length));
+    expect(buttons.map((button) => button.onPressed), everyElement(isNull));
+  });
+
+  testWidgets('the balance stays hidden until a repeated load succeeds', (
+    tester,
+  ) async {
+    final repository = InMemoryShopRepository(StarWallet(balance: 40))
+      ..loadException = Exception('storage');
+    final shop = await _pump(tester, repository: repository);
+    repository
+      ..loadException = null
+      ..loadGate = Completer<void>();
+    final retry = shop.retryPending();
+    await tester.pump();
+    expect(find.text(l10nDe.shopLoadFailed), findsOneWidget);
+    _expectNoWalletClaims();
+    repository.loadGate!.complete();
+    await retry;
+    await tester.pump();
+    expect(find.text(l10nDe.shopLoadFailed), findsNothing);
+    expect(find.text(l10nDe.shopBalance(40)), findsOneWidget);
+    expect(_button(l10nDe.shopBuy), findsNWidgets(5));
+  });
+
+  testWidgets('the load hint is in view above everything else', (tester) async {
+    setScreenSize(tester, const Size(360, 640));
+    final repository = InMemoryShopRepository()
+      ..loadException = Exception('storage');
+    await _pump(tester, repository: repository);
+    final hint = tester.getRect(find.text(l10nDe.shopLoadFailed));
+    expect(hint.bottom, lessThan(640));
+    expect(
+      hint.bottom,
+      lessThan(tester.getRect(find.byType(KittyCharacter)).top),
+    );
+  });
+}
+
+void _hintAndLayoutTests() {
   testWidgets('a failed save shows a hint that can be dismissed', (
     tester,
   ) async {

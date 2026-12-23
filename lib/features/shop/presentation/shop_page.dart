@@ -29,6 +29,10 @@ import 'winter_shop_section.dart';
 /// It only renders [controller] and forwards taps; all rules (price, one-time
 /// purchase, equipped subset of owned) live in the wallet. Buying asks for a
 /// short confirmation so a stray tap never spends stars.
+///
+/// Until the stored wallet has loaded, the controller holds a placeholder.
+/// The page then shows no balance, missing stars or locks taken from it: they
+/// would look as if the stored stars were gone.
 class ShopPage extends StatelessWidget {
   /// Creates the shop page for [controller].
   const ShopPage({required this.controller, super.key});
@@ -89,15 +93,21 @@ class _ShopBody extends StatelessWidget {
   Widget _content(AppLocalizations l10n) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
+      // First, so it is in view on small phones: it explains what is missing.
+      if (controller.loadFailed) ...[
+        _Hint(text: l10n.shopLoadFailed),
+        const SizedBox(height: 12),
+      ],
       _Header(wallet: controller.wallet, isReady: controller.isReady),
       _PetSelector(controller: controller),
-      if (controller.loadFailed) _Hint(text: l10n.shopLoadFailed),
-      if (controller.saveFailed)
+      if (controller.saveFailed) ...[
+        const SizedBox(height: 12),
         _Hint(
           text: l10n.shopSaveFailed,
           actionLabel: l10n.shopDismiss,
           onAction: controller.clearSaveError,
         ),
+      ],
       if (controller.season.isWinter) WinterShopSection(controller: controller),
       const SizedBox(height: 16),
       // Only what the selected companion can wear is on offer.
@@ -138,9 +148,9 @@ class _PetSelector extends StatelessWidget {
           ),
           RadioListTile<PetKind>(
             title: Text(l10n.shopPetFlocke),
-            subtitle: wallet.isFlockeUnlocked
-                ? null
-                : Text(l10n.shopPetFlockeLocked),
+            subtitle: controller.isReady && !wallet.isFlockeUnlocked
+                ? Text(l10n.shopPetFlockeLocked)
+                : null,
             value: PetKind.flocke,
             enabled: controller.isReady && wallet.isFlockeUnlocked,
           ),
@@ -217,23 +227,23 @@ class _HeaderState extends State<_Header> with SingleTickerProviderStateMixin {
       color: AppColors.yellow,
       child: Column(
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const ExcludeSemantics(
-                child: Icon(Icons.star_rounded, color: AppColors.yellow),
-              ),
-              const SizedBox(width: 8),
-              Flexible(
-                child: Text(
-                  l10n.shopBalance(wallet.balance),
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.titleLarge,
-                ),
-              ),
-            ],
-          ),
           if (widget.isReady) ...[
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const ExcludeSemantics(
+                  child: Icon(Icons.star_rounded, color: AppColors.yellow),
+                ),
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Text(
+                    l10n.shopBalance(wallet.balance),
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
+                ),
+              ],
+            ),
             const SizedBox(height: 12),
             Text(
               texts.shopLevel(wallet.level),
@@ -338,34 +348,31 @@ class _Hint extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Semantics(
     liveRegion: true,
-    child: Padding(
-      padding: const EdgeInsets.only(top: 12),
-      child: GlowPanel(
-        color: AppColors.yellow,
-        glowStrength: 0,
-        padding: const EdgeInsets.all(12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Icon(Icons.info_outline_rounded),
-                const SizedBox(width: 10),
-                Expanded(child: Text(text)),
-              ],
-            ),
-            if (onAction != null)
-              Align(
-                alignment: Alignment.centerRight,
-                child: TextButton(
-                  onPressed: onAction,
-                  style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
-                  child: Text(actionLabel!),
-                ),
+    child: GlowPanel(
+      color: AppColors.yellow,
+      glowStrength: 0,
+      padding: const EdgeInsets.all(12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Icon(Icons.info_outline_rounded),
+              const SizedBox(width: 10),
+              Expanded(child: Text(text)),
+            ],
+          ),
+          if (onAction != null)
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextButton(
+                onPressed: onAction,
+                style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+                child: Text(actionLabel!),
               ),
-          ],
-        ),
+            ),
+        ],
       ),
     ),
   );
@@ -432,12 +439,14 @@ class _ItemAction extends StatelessWidget {
         child: Text(PetTexts(wallet.selectedPet, l10n).equip),
       );
     }
+    final ready = controller.isReady;
     final missing = item.price - wallet.balance;
-    final canBuy = controller.isReady && missing <= 0;
     return FilledButton(
       style: style,
-      onPressed: canBuy ? () => _confirmAndBuy(context) : null,
-      child: Text(missing > 0 ? l10n.shopMissing(missing) : l10n.shopBuy),
+      onPressed: ready && missing <= 0 ? () => _confirmAndBuy(context) : null,
+      child: Text(
+        ready && missing > 0 ? l10n.shopMissing(missing) : l10n.shopBuy,
+      ),
     );
   }
 

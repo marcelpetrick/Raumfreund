@@ -10,6 +10,7 @@ import '../../../l10n/generated/app_localizations.dart';
 import '../../../shared/notice.dart';
 import '../../../shared/widgets/glow_panel.dart';
 import '../../../shared/widgets/night_sky_background.dart';
+import '../../monitor/domain/calibration.dart';
 import '../../monitor/domain/thresholds.dart';
 import '../application/language_controller.dart';
 import '../domain/app_language.dart';
@@ -207,6 +208,29 @@ class _SettingsPageState extends State<SettingsPage> {
     ],
   );
 
+  /// Tells why a limit above the highest level never takes effect; null while
+  /// both can be reached. It only informs, so such limits can still be saved.
+  ///
+  /// It stands below every slider that can trigger it, so none of them moves
+  /// under the finger, and it is no live region: its number changes with each
+  /// step of the correction and would be spoken every time.
+  Widget? _unreachableHint(AppLocalizations l10n) {
+    final highest = Calibration(correctionDb: _draft.calibrationCorrectionDb)
+        .highestReachableDb;
+    // Red is always the higher of the two limits.
+    if (_draft.thresholds.redDb <= highest) return null;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Row(
+        children: [
+          const Icon(Icons.info_outline_rounded, color: AppColors.yellow),
+          const SizedBox(width: 8),
+          Expanded(child: Text(l10n.settingsLimitUnreachable(highest.round()))),
+        ],
+      ),
+    );
+  }
+
   Widget _calibrationSection(AppLocalizations l10n) {
     final value = _draft.calibrationCorrectionDb;
     return _SettingsSection(
@@ -221,6 +245,7 @@ class _SettingsPageState extends State<SettingsPage> {
           ],
         ),
         _calibrationSlider(l10n, value),
+        ?_unreachableHint(l10n),
         Text(l10n.settingsCalibrationExplanation),
       ],
     );

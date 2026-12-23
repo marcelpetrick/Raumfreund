@@ -41,6 +41,11 @@ final class Calibration {
   /// User correction in dB added after [baseOffsetDb].
   final int correctionDb;
 
+  /// Highest level this calibration can show: digital full scale (0 dBFS).
+  ///
+  /// A limit above it is never reached, however loud the room is.
+  double get highestReachableDb => estimate(0)!;
+
   /// Estimated level in dB for a dBFS value, clamped to [minDb]..[maxDb].
   ///
   /// Returns null for NaN, infinite or digital-silence input (at or below

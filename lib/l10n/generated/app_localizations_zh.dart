@@ -305,6 +305,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsThresholdsHint => '黄色总是低于红色。如果把一个界限移过另一个，另一个会自动跟着移动。';
 
   @override
+  String settingsLimitUnreachable(int highest) {
+    return '按当前的修正值，Raumfreund 最多显示 $highest dB。更高的界限永远不会达到。';
+  }
+
+  @override
   String get settingsCalibrationHeading => '校准';
 
   @override

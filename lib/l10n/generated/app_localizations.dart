@@ -591,6 +591,12 @@ abstract class AppLocalizations {
   /// **'Gelb liegt immer unter Rot. Schiebst du eine Grenze über die andere, rückt die andere automatisch mit.'**
   String get settingsThresholdsHint;
 
+  /// Shown below the calibration slider when a limit is above the highest level the calibration allows.
+  ///
+  /// In de, this message translates to:
+  /// **'Mit der eingestellten Korrektur zeigt Raumfreund höchstens {highest} dB an. Eine höhere Grenze wird nie erreicht.'**
+  String settingsLimitUnreachable(int highest);
+
   /// Section heading.
   ///
   /// In de, this message translates to:
@@ -690,7 +696,7 @@ abstract class AppLocalizations {
   /// Explains the quick star test mode and persistence.
   ///
   /// In de, this message translates to:
-  /// **'Nach 5 Sekunden im grünen Bereich gibt es einen Stern statt nach 60 Sekunden. Auch diese Sterne landen im Sternenladen und erhöhen das gemeinsame Level. Standardmäßig aus; gesammelte Sterne bleiben erhalten.'**
+  /// **'Nach 5 Sekunden am Stück im grünen Bereich gibt es einen Stern statt nach 60 Sekunden. Auch diese Sterne landen im Sternenladen und erhöhen das gemeinsame Level. Standardmäßig aus; gesammelte Sterne bleiben erhalten.'**
   String get settingsStarTestModeHint;
 
   /// Save button.

@@ -119,6 +119,10 @@ while the slider moves. To calibrate:
    meter 63 dB, Raumfreund 60 dB: new correction +8), save, and measure
    again to check.
 
+The loudest input a phone can deliver (0 dBFS) is shown as 90 dB plus the
+correction. A limit above that is never reached; Settings then names the
+highest reachable value but still saves the limit.
+
 The in-app explanation says the same in all four languages. The result stays
 an estimate: the phone's microphone, its automatic processing and the room
 still differ from a certified meter.

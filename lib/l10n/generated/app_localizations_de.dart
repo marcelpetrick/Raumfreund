@@ -322,6 +322,11 @@ class AppLocalizationsDe extends AppLocalizations {
       'Gelb liegt immer unter Rot. Schiebst du eine Grenze über die andere, rückt die andere automatisch mit.';
 
   @override
+  String settingsLimitUnreachable(int highest) {
+    return 'Mit der eingestellten Korrektur zeigt Raumfreund höchstens $highest dB an. Eine höhere Grenze wird nie erreicht.';
+  }
+
+  @override
   String get settingsCalibrationHeading => 'Kalibrierung';
 
   @override
@@ -381,7 +386,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingsStarTestModeHint =>
-      'Nach 5 Sekunden im grünen Bereich gibt es einen Stern statt nach 60 Sekunden. Auch diese Sterne landen im Sternenladen und erhöhen das gemeinsame Level. Standardmäßig aus; gesammelte Sterne bleiben erhalten.';
+      'Nach 5 Sekunden am Stück im grünen Bereich gibt es einen Stern statt nach 60 Sekunden. Auch diese Sterne landen im Sternenladen und erhöhen das gemeinsame Level. Standardmäßig aus; gesammelte Sterne bleiben erhalten.';
 
   @override
   String get settingsSave => 'Speichern';

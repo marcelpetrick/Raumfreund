@@ -387,13 +387,15 @@ class WinterStagePainter extends CustomPainter {
 
   void _paintFront(Canvas canvas) {
     if (!_has(SeasonalItem.candles)) return;
+    // Only the floor in front of the toys and the cushion is free at every
+    // stage width, because the tree and the nativity scene move with it.
     for (final (i, spec) in const [
-      (at: Offset(16, 232), height: 17.0),
-      (at: Offset(32, 236), height: 25.0),
-      (at: Offset(48, 233), height: 14.0),
+      (at: Offset(43, 257), height: 13.0),
+      (at: Offset(57, 259), height: 19.0),
+      (at: Offset(71, 258), height: 11.0),
     ].indexed) {
       _at(canvas, spec.at, () {
-        paintCandle(canvas, phase + i / 4, height: spec.height, width: 9);
+        paintCandle(canvas, phase + i / 4, height: spec.height, width: 7.5);
       });
     }
   }

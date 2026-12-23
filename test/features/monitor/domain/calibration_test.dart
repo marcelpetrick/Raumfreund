@@ -3,6 +3,8 @@
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:raumfreund/features/monitor/domain/calibration.dart';
+import 'package:raumfreund/features/monitor/domain/thresholds.dart';
+import 'package:raumfreund/features/monitor/domain/zone.dart';
 
 void main() {
   group('Calibration.estimate', () {
@@ -26,6 +28,16 @@ void main() {
       expect(const Calibration(correctionDb: 30).estimate(20), 130);
       expect(const Calibration().estimate(-90), 0);
       expect(const Calibration(correctionDb: 30).estimate(10), 130);
+    });
+
+    test('the highest reachable level is the one at full scale', () {
+      for (final (correction, highest) in [(0, 90), (-15, 75), (30, 120)]) {
+        final calibration = Calibration(correctionDb: correction);
+        expect(calibration.highestReachableDb, highest);
+        // Red starts exactly at its limit, so this one can still be reached.
+        final limits = Thresholds(yellowDb: 60, redDb: highest);
+        expect(limits.classify(calibration.highestReachableDb), Zone.red);
+      }
     });
 
     test('rejects NaN and infinity as invalid samples', () {

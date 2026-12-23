@@ -333,6 +333,11 @@ class AppLocalizationsHr extends AppLocalizations {
       'Žuto je uvijek ispod crvenog. Ako jednu granicu pomakneš preko druge, druga se automatski pomakne s njom.';
 
   @override
+  String settingsLimitUnreachable(int highest) {
+    return 'Uz trenutačnu korekciju Raumfreund prikazuje najviše $highest dB. Viša granica nikada se neće dosegnuti.';
+  }
+
+  @override
   String get settingsCalibrationHeading => 'Kalibracija';
 
   @override
@@ -397,7 +402,7 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get settingsStarTestModeHint =>
-      'Zvjezdica se dobiva nakon 5 sekundi u zelenom području umjesto nakon 60 sekundi. I te zvjezdice idu u trgovinu i povećavaju zajedničku razinu. Zadano je isključeno; skupljene zvjezdice ostaju sačuvane.';
+      'Zvjezdica se dobiva nakon 5 sekundi zaredom u zelenom području umjesto nakon 60 sekundi. I te zvjezdice idu u trgovinu i povećavaju zajedničku razinu. Zadano je isključeno; skupljene zvjezdice ostaju sačuvane.';
 
   @override
   String get settingsSave => 'Spremi';

@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Copyright (C) 2026 Marcel Petrick <mail@marcelpetrick.it>
 
+import 'dart:ui' show SemanticsRole;
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:raumfreund/features/monitor/domain/thresholds.dart';
@@ -166,8 +168,12 @@ void _starSemanticsTests() {
   ) async {
     final handle = tester.ensureSemantics();
     final progress = l10nDe.starsProgress(40);
-    String spoken() =>
-        tester.getSemantics(find.text(l10nDe.starsHint)).label.trim();
+    String spoken() {
+      final node = tester.getSemantics(find.text(l10nDe.starsHint));
+      // A value would be spoken after the label, as a bare number.
+      expect(node.value, isEmpty);
+      return node.label.trim();
+    }
 
     await _panelHeight(tester, _data(stars: 2, wallet: 7), 1);
     expect(
@@ -184,6 +190,26 @@ void _starSemanticsTests() {
 
     await _panelHeight(tester, _data(phase: MonitorPhase.idle), 1);
     expect(spoken(), '$progress\n${l10nDe.starsHint}');
+    handle.dispose();
+  });
+
+  testWidgets('the progress bar adds no second percentage', (tester) async {
+    final handle = tester.ensureSemantics();
+    for (final (phase, zone) in [
+      (MonitorPhase.measuring, Zone.green),
+      (MonitorPhase.measuring, Zone.red),
+      (MonitorPhase.idle, null),
+      (MonitorPhase.error, null),
+    ]) {
+      await _panelHeight(tester, _data(phase: phase, zone: zone), 1);
+      final node = tester.getSemantics(find.text(l10nDe.starsHint));
+      expect(node.label, contains(l10nDe.starsProgress(40)));
+      expect(
+        (node.value, node.role),
+        ('', SemanticsRole.none),
+        reason: '$phase $zone',
+      );
+    }
     handle.dispose();
   });
 
@@ -252,6 +278,38 @@ void _errorHeadlineTests() {
       expect(find.text(title), findsOneWidget, reason: '$error');
       expect(find.text(l10nDe.statusError), findsNothing);
     }
+  });
+
+  testWidgets('an error headline is announced, a zone change is not', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    for (final (zone, title) in [
+      (Zone.green, l10nDe.statusGreen),
+      (Zone.red, l10nDe.statusRed),
+    ]) {
+      await _panelHeight(tester, _data(zone: zone), 1);
+      expect(
+        tester.getSemantics(find.text(title)),
+        isSemantics(isLiveRegion: false),
+        reason: title,
+      );
+    }
+    await _panelHeight(
+      tester,
+      MonitorViewData(
+        phase: MonitorPhase.error,
+        thresholds: Thresholds.defaults,
+        error: MonitorErrorKind.noReadings,
+      ),
+      1,
+    );
+    // The label alone: a node of its own, without the text below it.
+    expect(
+      tester.getSemantics(find.text(l10nDe.errorNoReadingsTitle)),
+      isSemantics(label: l10nDe.errorNoReadingsTitle, isLiveRegion: true),
+    );
+    semantics.dispose();
   });
 }
 

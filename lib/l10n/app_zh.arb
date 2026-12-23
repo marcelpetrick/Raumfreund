@@ -84,6 +84,7 @@
   "settingsDecrease": "{name}：降低 1 dB",
   "settingsIncrease": "{name}：提高 1 dB",
   "settingsThresholdsHint": "黄色总是低于红色。如果把一个界限移过另一个，另一个会自动跟着移动。",
+  "settingsLimitUnreachable": "按当前的修正值，Raumfreund 最多显示 {highest} dB。更高的界限永远不会达到。",
   "settingsCalibrationHeading": "校准",
   "settingsCalibrationLabel": "修正值",
   "settingsCalibrationValue": "{value} dB",

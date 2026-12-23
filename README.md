@@ -49,8 +49,8 @@ living status and external blockers are in [`docs/plan.md`](docs/plan.md).
 The coverage badges show the enforced minimum of 99% line and 99% branch
 coverage for the first-party Dart code, the Kotlin host code, the Python
 tooling and the Dart function-length checker; `./localPipeline.sh` prints the
-measured values (Dart app 99.96% of lines and 99.62% of branches with 1130
-tests, 101 of them end to end; Kotlin host 100% and 99.58% with 116 tests,
+measured values (Dart app 99.96% of lines and 99.63% of branches with 1184
+tests, 104 of them end to end; Kotlin host 100% and 99.58% with 120 tests,
 measured 2026-12-23).
 Neither is a claim that every platform path or product requirement is already
 covered. Real microphone and lifecycle tests on two Android devices remain
@@ -169,7 +169,8 @@ scarf, party hat, cushion, toy mouse) with their prices. Buying asks for a
 short confirmation; with too few stars the button shows how many are missing.
 The shop lists only what the selected companion can wear, in December plus the
 shared decorations. Bought items can be put on and taken off at any time. If
-the stars cannot be stored, the shop says so and keeps working in memory.
+the stars cannot be stored, the shop says so and keeps working in memory. If
+they cannot be loaded, it says so at the top and shows no balance.
 Opening and closing the shop follows the same stop and no-auto-restart rule.
 
 Version 0.12.8 starts everyone afresh once: stars, levels, bought items and
