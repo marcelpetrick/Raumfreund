@@ -24,10 +24,11 @@ host against the real `main()` with a simulated Android channel.
 | Update Flutter, OSV-Scanner and the Docker inputs; check all GitHub Actions | Coordinator | done in 0.13.25; every action already is the newest release; full gate passed, published in `b214f2c` |
 | Review of the pipeline and GitHub Actions | One reviewer | 3 medium and 5 low findings; Docker publication, version tags, update proposals, download retries and build cache fixed in 0.13.26, step lists, linter pin and Gradle cache in 0.13.28 |
 | Review round 1: code, architecture, documents | Three reviewers | 1 medium and 13 low findings; app findings fixed in 0.13.27, tooling findings in 0.13.28 |
-| Review rounds 2 and 3 | Three reviewers each | open |
+| Review round 2 | Three reviewers | in work |
+| Review round 3 | Three reviewers | open |
 | End-to-end tests through the real entry point | Test package | done in 0.13.29: 88 tests in `test/e2e/`, see [`testing.md`](testing.md) |
 | SPDX SBOM, validated in the pipeline and attached to every release | Tooling package | done in 0.13.28: `tool/build_sbom.sh`, pipeline step `sbom`, attached by `release_debug.sh` |
-| Full gate, CI, Docker, debug release | Coordinator | 0.13.26 to 0.13.28: gate, CI and image publication green for the first two, `6719324` running; release open |
+| Full gate, CI, Docker, debug release | Coordinator | done for 0.13.29: published as `debug-v0.13.29-build153` on `b4b8642` with the SBOM attached, CI and image publication green; Robolectric 4.18.1 in 0.13.30; next release after the review rounds |
 
 ## Completed: Docker SDK pinning, documents, release (2026-12-22)
 

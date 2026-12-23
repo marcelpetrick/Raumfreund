@@ -243,7 +243,7 @@ standard library and everything else is pulled in transitively.
 | `androidx.asynclayoutinflater` | `asynclayoutinflater` | 1.0.0 | Apache-2.0 | Google Maven |
 
 The `android/` build files themselves declare only `junit:junit:4.13.2`
-(EPL-1.0) and `org.robolectric:robolectric:4.17` (MIT) for the JVM tests
+(EPL-1.0) and `org.robolectric:robolectric:4.18.1` (MIT) for the JVM tests
 (`testImplementation`, not shipped); their coverage is measured by JaCoCo
 (EPL-2.0), which the Android Gradle Plugin brings. The pinned plugin versions are Android
 Gradle Plugin 9.3.3 and Kotlin Gradle plugin 2.4.21 (`android/settings.gradle.kts`).
