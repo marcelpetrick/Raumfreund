@@ -2,8 +2,10 @@
 
 Contract between the Dart app (`lib/features/*/infrastructure/platform_*.dart`)
 and the Kotlin host (`android/app/src/main/kotlin/it/marcelpetrick/raumfreund/`).
-Both sides are tested against this document. Changing it requires changing
-both sides in the same commit.
+Each side has its own tests, and `ProtocolTest` reads the Dart adapters and
+compares the channel names, method names and level failure codes with
+`Protocol.kt`. No test reads this document. Changing it requires changing both
+sides in the same commit.
 
 ## Method channel `it.marcelpetrick.raumfreund/control`
 

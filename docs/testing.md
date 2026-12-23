@@ -28,8 +28,9 @@ phone/tablet widgets, Settings and About. For the four UI languages
 (ADR 0006) `test/l10n/arb_consistency_test.dart` compares every translation
 with the German template (keys, placeholders, plural forms, nothing left in
 German) and `test/l10n/localized_layout_test.dart` renders every page in
-every language on a 360 px phone at normal and doubled text size. There
-are no golden (image comparison) tests: `test/l10n/small_screen_large_text_test.dart`
+every language on a 360 px phone at normal and doubled text size.
+`test/l10n/about_label_layout_test.dart` checks with the real Roboto font that
+no label of the About page breaks inside a word. There are no golden (image comparison) tests: `test/l10n/small_screen_large_text_test.dart`
 and the layout tests check sizes and overflow instead, and the README
 screenshots are rendered on request with `tool/render_screenshots.sh`.
 
@@ -128,10 +129,10 @@ must all be in its report. Each step deletes its old report first. The Python
 step also keeps pytest's own combined `--cov-fail-under=99`. Reports go to
 `coverage/` and `reports/coverage/`.
 
-Measured on 2026-12-21 (Python tooling: 477/477 lines, 122/122 branches; Dart
-checker: 148/148 lines, 73/73 branches), 2026-12-22 (Kotlin host: 468/468
-lines, 236/237 branches) and 2026-12-23 (Dart app: 4,993/4,995 lines,
-1,599/1,605 branches). The branches still missing in the app are:
+Measured on 2026-12-21 (Dart checker: 148/148 lines, 73/73 branches) and
+2026-12-23 (Python tooling: 752/752 lines, 192/192 branches; Kotlin host:
+467/467 lines, 236/237 branches; Dart app: 4,992/4,994 lines,
+1,600/1,606 branches). The branches still missing in the app are:
 
 - in the settings repository, unreachable with the current rules:
   `save` cannot fail to open the store after its own `load()` succeeded (the
@@ -148,9 +149,10 @@ which simulates the Android 16 platform; the microphone is a scripted fake
 (`FakeAudioRecord.kt`), and code for older Android versions runs with a
 pretended API level. These tests prove the app's own logic, not the behaviour
 of a real microphone, speaker or permission dialog; those stay device checks.
-Two of them read constants from the Dart sources, so the two sides cannot
-drift apart: the alarm output timeout (`PoliciesTest`) and the level of digital
-silence (`RmsCalculatorTest`).
+Three tests read the Dart sources, so the two sides cannot drift apart: the
+alarm output timeout (`PoliciesTest`), the level of digital silence
+(`RmsCalculatorTest`), and the channel names, method names and level failure
+codes (`ProtocolTest`).
 The one missing Kotlin branch is a null check the compiler adds in
 `SessionTracker.isCurrent`: a running session always has a token. The first
 run downloads the simulated platform (about 200 MB) to `~/.m2`.

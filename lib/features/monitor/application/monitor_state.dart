@@ -133,8 +133,8 @@ final class MonitorState {
   final bool starJustEarned;
 
   /// Whether this session started automatically after a pause
-  /// ([MonitorStatus.sleeping]) and does not measure yet: Mia still sleeps
-  /// and wakes up once it measures.
+  /// ([MonitorStatus.sleeping]) and does not measure yet: the companion
+  /// still sleeps and wakes up once it measures.
   final bool waking;
 
   /// Whether a measurement is running or being set up/torn down.

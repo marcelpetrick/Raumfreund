@@ -32,11 +32,15 @@ const Duration _lesson = Duration(minutes: 10);
 /// Stars already in the wallet, so the shop has something to sell on cue.
 const int _seedStars = 10;
 
+/// Fixed date outside December, so the winter items never change the shop.
+final DateTime _demoDate = DateTime(2026, 6, 15);
+
 void main() {
   registerNativeLicenses();
   final clock = _OffsetClock(_lesson);
   runApp(
     RaumfreundApp(
+      clock: () => _demoDate,
       shopRepository: _MemoryShopRepository(StarWallet(balance: _seedStars)),
       monitorFactory: (onStarEarned) {
         final source = _ScriptedLevelSource(clock);

@@ -14,6 +14,7 @@ import '../kitty/kitty_effects.dart';
 import '../kitty/kitty_mood.dart';
 import '../kitty/kitty_painter.dart' show kKittyDesignSize, kKittyWakeLead;
 import '../kitty/kitty_pose.dart';
+import '../winter/pet_stage.dart';
 import '../winter/seasonal_item_names.dart';
 import '../winter/winter_wear.dart';
 import 'husky_shapes.dart';
@@ -60,23 +61,16 @@ class HuskyPainter extends CustomPainter {
   /// Optional 0..1 shop dance, ignored for sleeping, waking or moving away.
   final double? danceProgress;
 
-  static const double _padding = 40;
-
   /// Scale-independent displacement needed to leave a clipped scene.
   static double walkOffset(Size size, double walk) {
-    final scale = _scaleFor(size);
+    final scale = petStageScale(size);
     if (scale <= 0) return 0;
     return walk * (size.width / 2 / scale + kKittyDesignSize.width / 2 + 60);
   }
 
-  static double _scaleFor(Size size) => math.min(
-    size.width / (kKittyDesignSize.width + 2 * _padding),
-    size.height / (kKittyDesignSize.height + 2 * _padding),
-  );
-
   @override
   void paint(Canvas canvas, Size size) {
-    final scale = _scaleFor(size);
+    final scale = petStageScale(size);
     if (scale <= 0) return;
     final lead = wake != null && wake! < kKittyWakeLead;
     final drawn = lead ? KittyMood.sleeping : mood;
@@ -94,13 +88,8 @@ class HuskyPainter extends CustomPainter {
     final dance = _danceAmount(drawn);
     final pose = dance == null ? basePose : _dancingPose(basePose, dance);
     final dx = walkOffset(size, walk);
-    canvas
-      ..save()
-      ..translate(
-        (size.width - kKittyDesignSize.width * scale) / 2,
-        (size.height - kKittyDesignSize.height * scale) / 2,
-      )
-      ..scale(scale);
+    canvas.save();
+    enterPetStage(canvas, size, scale);
     paintStage(canvas, shown.glowColor);
     if (walk > 0) paintPawPrints(canvas, dx);
     if (accessories.contains(KittyAccessory.mouse)) paintMouse(canvas);

@@ -3,10 +3,10 @@
 
 import 'pet_kind.dart';
 
-/// Cosmetic items children can buy for Mia with quiet-minute stars.
+/// Cosmetic items children can buy for Mia and Flocke with quiet-minute stars.
 ///
 /// Shared contract between the shop (catalog, wallet, inventory) and the
-/// kitty renderer, which draws one painter layer per equipped item. The
+/// cat and husky renderers, which draw one layer per equipped item. The
 /// order is the catalog order; [price] grows so that later items need a few
 /// quiet sessions. Items are purely decorative: they never change zones,
 /// alarms or measurement.
@@ -20,10 +20,10 @@ enum KittyAccessory {
   /// A small party hat between the ears.
   hat(price: 8),
 
-  /// A soft cushion Mia sits on.
+  /// A soft cushion the companion sits on.
   cushion(price: 10),
 
-  /// A toy mouse next to her paws.
+  /// A toy mouse next to the companion's paws.
   mouse(price: 12);
 
   const KittyAccessory({required this.price});

@@ -6,7 +6,8 @@ import 'dart:ui';
 
 import '../kitty/kitty_painter.dart' show kKittyDesignSize;
 
-// Same margin as the companions' painters, so scenery and animal line up.
+// Room around the design box for the hat, animated effects and blurred stage.
+// All companions and the winter scene use it, so animal and scenery line up.
 const double _padding = 40;
 
 /// Scale from design units to a canvas of [size].

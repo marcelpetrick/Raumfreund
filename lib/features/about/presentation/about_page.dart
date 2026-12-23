@@ -17,6 +17,9 @@ class AboutPage extends StatelessWidget {
   /// Information of the running Android package.
   final AppInfo info;
 
+  /// Largest text scale at which every label fits beside its value.
+  static const double _maxScaleBeside = 1.3;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -70,15 +73,16 @@ class AboutPage extends StatelessWidget {
         const SizedBox(height: 4),
         Text(l10n.aboutTagline),
         const SizedBox(height: 16),
-        _row(l10n.aboutVersion, info.versionName),
+        _row(context, l10n.aboutVersion, info.versionName),
         _row(
+          context,
           l10n.aboutBuild,
           l10n.aboutBuildValue(info.buildNumber, info.gitCommit),
         ),
-        _row(l10n.aboutAuthor, 'Marcel Petrick'),
-        _row(l10n.aboutEmail, 'mail@marcelpetrick.it'),
-        _row(l10n.aboutProject, 'github.com/marcelpetrick/Raumfreund'),
-        _row(l10n.aboutLicense, l10n.aboutLicenseValue),
+        _row(context, l10n.aboutAuthor, 'Marcel Petrick'),
+        _row(context, l10n.aboutEmail, 'mail@marcelpetrick.it'),
+        _row(context, l10n.aboutProject, 'github.com/marcelpetrick/Raumfreund'),
+        _row(context, l10n.aboutLicense, l10n.aboutLicenseValue),
       ],
     ),
   );
@@ -105,14 +109,25 @@ class AboutPage extends StatelessWidget {
     ),
   );
 
-  Widget _row(String label, String value) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 4),
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SizedBox(width: 88, child: Text(label)),
-        Expanded(child: SelectableText(value)),
-      ],
-    ),
-  );
+  /// A label beside its value, or above it at large text sizes: there the
+  /// label column would be too narrow and break words apart.
+  Widget _row(BuildContext context, String label, String value) {
+    const fontSize = 14.0;
+    final scaled = MediaQuery.textScalerOf(context).scale(fontSize);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: scaled > fontSize * _maxScaleBeside
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [Text(label), SelectableText(value)],
+            )
+          : Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SizedBox(width: 88, child: Text(label)),
+                Expanded(child: SelectableText(value)),
+              ],
+            ),
+    );
+  }
 }

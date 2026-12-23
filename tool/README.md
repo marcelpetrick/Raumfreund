@@ -31,7 +31,7 @@ platform for downloads: **Linux x86_64** only.
 | `license_inventory/generate_sbom.py` | The generator behind `build_sbom.sh`: versions from the build, licences from `docs/third-party-licenses.md`; every difference or gap is an error, also an unknown asset or font in `pubspec.yaml`. Standard library only. | 0 written; 1 incomplete or contradictory inputs; 2 usage or unreadable input |
 | `license_inventory/check_jni_symbols.py` | Checks a release APK retains the classes and JNI method descriptors used by the preferences plugin; takes APK and pinned `dexdump` paths. Pipeline step `privacy`. | 0 present; 1 missing symbols; 2 invalid APK or tool failure |
 | `demo/demo_main.dart` | Demo entry point for screen recordings: the real app with scripted noise levels (no microphone, no sound, wallet in RAM, pre-filled 10-minute timeline). Never released; build with `tool/flutter.sh build apk --debug -t tool/demo/demo_main.dart`. | – |
-| `demo/record_demo.sh` | Drives the demo build on a booted emulator through the video storyboard while `screenrecord` captures it; writes `take.mp4` and `events.log`. Usage: `tool/demo/record_demo.sh <output-dir>`. | 0 recorded; 1 recording/pull failed; 2 usage |
+| `demo/record_demo.sh` | Drives the demo build on a booted emulator through the video storyboard while `screenrecord` captures it; writes `take.mp4` and `events.log`. Usage: `tool/demo/record_demo.sh <output-dir>`. | 0 recorded; 1 a label was not found, or recording/pull failed; 2 usage |
 | `demo/cut_demo_video.py` | Cuts the two 4:5 social-media candidates (1080x1350, 30 fps, at most 29.9 s) from a take, using offsets from its scene marks. Usage: `cut_demo_video.py <take.mp4> <events.log> <output-dir>`. | 0 written; 1 ffmpeg/ImageMagick failed; 2 usage or missing input |
 | `build_alarm_sound.sh` | Rebuilds the alarm sound from its two CC0 recordings (whistle and hush), whose checksums it verifies. Only needed to change the sound; needs `ffmpeg`. | 0 built; 1 wrong source or ffmpeg failure; 2 usage |
 | `build_apk.sh` | Builds named release-mode APK/AAB artifacts, checksums and version metadata in `dist/`; local builds without a production keystore are debug-signed and named `-debugsigned`. The embedded commit (`HEAD` or `--commit`) gets `-dirty` when the checkout has uncommitted or untracked changes. | 0 success; 1 build failure; 2 usage |
@@ -104,7 +104,8 @@ To update a tool: change version, URL and SHA-256 in the `tools` array of
   ```
 
 - `pyproject.toml` – ruff (curated rule set), mypy `--strict` and pytest
-  (line and branch coverage floor 99 % each) configuration.
+  configuration (combined coverage floor 99 %; `localPipeline.sh` gates lines
+  and branches separately with `coverage_gate.sh`).
 
 ```sh
 .toolchain/venv/bin/ruff check tool

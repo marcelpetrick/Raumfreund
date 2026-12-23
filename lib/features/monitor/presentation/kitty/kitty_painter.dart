@@ -1,13 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Copyright (C) 2026 Marcel Petrick <mail@marcelpetrick.it>
 
-import 'dart:math' as math;
-
 import 'package:flutter/foundation.dart' show setEquals;
 import 'package:flutter/rendering.dart';
 
 import '../../../shop/domain/kitty_accessory.dart';
 import '../../../shop/domain/seasonal_item.dart';
+import '../winter/pet_stage.dart';
 import '../winter/seasonal_item_names.dart';
 import '../winter/winter_wear.dart';
 import 'kitty_accessories.dart';
@@ -23,9 +22,6 @@ const double kKittyWakeLead = 0.25;
 
 /// Size of the design box Mia is drawn in (scaled to fit the canvas).
 const Size kKittyDesignSize = Size(240, 224);
-
-// The hat, animated effects and blurred stage extend beyond the design box.
-const double _scenePadding = 40;
 
 /// Vector painter of Mia the chibi kitty on her little glowing stage.
 ///
@@ -92,18 +88,13 @@ class KittyPainter extends CustomPainter {
 
   /// Horizontal walk offset in design units for a canvas of [size].
   static double walkOffset(Size size, double walk) {
-    final scale = _scaleFor(size);
+    final scale = petStageScale(size);
     return walk * (size.width / 2 / scale + kKittyDesignSize.width / 2 + 60);
   }
 
-  static double _scaleFor(Size size) => math.min(
-    size.width / (kKittyDesignSize.width + 2 * _scenePadding),
-    size.height / (kKittyDesignSize.height + 2 * _scenePadding),
-  );
-
   @override
   void paint(Canvas canvas, Size size) {
-    final scale = _scaleFor(size);
+    final scale = petStageScale(size);
     if (scale <= 0) return;
     final pose = KittyPose.of(
       _drawn,
@@ -113,13 +104,8 @@ class KittyPainter extends CustomPainter {
       wake: _poseWake,
     );
     final walkDx = walkOffset(size, walk);
-    canvas
-      ..save()
-      ..translate(
-        (size.width - kKittyDesignSize.width * scale) / 2,
-        (size.height - kKittyDesignSize.height * scale) / 2,
-      )
-      ..scale(scale);
+    canvas.save();
+    enterPetStage(canvas, size, scale);
     paintStage(canvas, _shown.glowColor);
     if (walk > 0) paintPawPrints(canvas, walkDx);
     if (accessories.contains(KittyAccessory.mouse)) paintMouse(canvas);

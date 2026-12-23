@@ -25,10 +25,10 @@ host against the real `main()` with a simulated Android channel.
 | Review of the pipeline and GitHub Actions | One reviewer | 3 medium and 5 low findings; Docker publication, version tags, update proposals, download retries and build cache fixed in 0.13.26, step lists, linter pin and Gradle cache in 0.13.28 |
 | Review round 1: code, architecture, documents | Three reviewers | 1 medium and 13 low findings; app findings fixed in 0.13.27, tooling findings in 0.13.28 |
 | Review round 2 | Three reviewers | 2 medium and 10 low findings; documents, calibration slider and SBOM check fixed in 0.13.31, app findings (time during device sleep, test composition, licence names, settings button) in 0.13.32; the sleep needs a check on a real phone ([`testing.md`](testing.md), check 9) |
-| Review round 3 | Three reviewers | in work |
+| Review round 3 | Three reviewers | 7 low findings, all fixed in 0.13.33: About labels, channel names compared on both sides, shared stage geometry, demo recording (not yet recorded on an emulator), coverage numbers, comments, this plan |
 | End-to-end tests through the real entry point | Test package | done in 0.13.29, 98 tests since 0.13.32 in `test/e2e/`, see [`testing.md`](testing.md) |
 | SPDX SBOM, validated in the pipeline and attached to every release | Tooling package | done in 0.13.28: `tool/build_sbom.sh`, pipeline step `sbom`, attached by `release_debug.sh` |
-| Full gate, CI, Docker, debug release | Coordinator | done for 0.13.29: published as `debug-v0.13.29-build153` on `b4b8642` with the SBOM attached, CI and image publication green; Robolectric 4.18.1 in 0.13.30; next release after the review rounds |
+| Full gate, CI, Docker, debug release | Coordinator | done for 0.13.29: published as `debug-v0.13.29-build153` on `b4b8642` with the SBOM attached, CI and image publication green; Robolectric 4.18.1 in 0.13.30; next release: 0.13.33 after the review rounds |
 
 ## Completed: Docker SDK pinning, documents, release (2026-12-22)
 
@@ -59,7 +59,7 @@ reset, the shop filter or the recorder.
 | Finding | Status |
 | --- | --- |
 | Going back from Settings dropped edits silently, for example a lowered red limit; a likely cause of #21 | fixed in 0.13.9: a question offers to save or discard; #21 stays open until the owner confirms |
-| At doubled text size on a small phone the reset warning, a purchase button and the About headings were cut off | fixed in 0.13.9 and 0.13.10, tested in all four languages |
+| At doubled text size on a small phone the reset warning, a purchase button and the About headings were cut off | fixed in 0.13.9 and 0.13.10, tested in all four languages; the About labels still broke inside words, fixed in 0.13.33 |
 | "Neuer Stern!" was shown for one reading (0.1 s) | fixed in 0.13.11: four seconds, announced to screen readers |
 | Chinese texts used two names for Mia | fixed in 0.13.12 |
 | `release_debug.sh` tagged whatever was checked out after the build, not what was built (medium) | fixed in 0.13.13; no published release was affected |
@@ -71,7 +71,7 @@ reset, the shop filter or the recorder.
 | Review of these fixes in a fresh context (`d3ba467` to `fc9fe53`): mergeable; screen readers could repeat the star message, and one alarm test missed the order of vibration and preparation | fixed in 0.13.19 |
 | All documents compared with the code in a fresh context: 2 medium and 14 low mismatches (golden tests claimed but absent, stale plan rows, missing relations in the C4 diagrams, tool tables, linter commands, wrapping) | fixed in 0.13.16, 0.13.17 and 0.13.20; all six diagrams render |
 
-## Active: maintenance continuation and open work (2026-12-21)
+## Completed: maintenance continuation and open work (2026-12-21)
 
 Owner instruction, final order of 2026-12-21: the winter edition comes first,
 starting with its design. Everything else is secondary. Skip mutation testing
@@ -629,7 +629,7 @@ Open for the owner:
   7 im Sternenladen") and otherwise shows only the Sternenladen total, so a
   reset (Settings stops the measurement) can no longer disagree with it.
 
-## Open: automated quality evidence
+## Completed: automated quality evidence
 
 Work packages for the current acceptance pass (re-planned 2026-10-06 after a
 session restart; the earlier A1/N1/I1 agents had stopped):
@@ -692,7 +692,10 @@ These cannot be truthfully completed by repository automation alone:
 - creation and backup of the production keystore and GitHub signing secrets
   (debug releases do not need them);
 - Play Console app, developer verification, questionnaires, content rating,
-  public privacy-policy URL and the decision to publish through Play.
+  public privacy-policy URL and the decision to publish through Play;
+- confirmation on a device that the alarm vibration is noticeable (VB1) and
+  that the old curve is gone after the phone slept ([`testing.md`](testing.md),
+  check 9).
 
 GitHub branch protection and the `release` environment are configured since
 2026-10-08 (see `docs/releasing.md`).

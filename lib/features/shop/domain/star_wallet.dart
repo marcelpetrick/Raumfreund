@@ -156,7 +156,8 @@ final class StarWallet {
   /// Bought items.
   final Set<KittyAccessory> owned;
 
-  /// Items Mia currently wears; always a subset of [owned].
+  /// Regular items switched on for Mia and Flocke alike; always a subset of
+  /// [owned]. The reindeer does not wear them.
   final Set<KittyAccessory> equipped;
 
   /// Stars earned since the last reset, including those spent on items.

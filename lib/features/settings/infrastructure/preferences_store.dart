@@ -3,9 +3,10 @@
 
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Minimal key-value storage used by the settings repository.
+/// Minimal key-value storage used by the settings, language and shop
+/// repositories.
 ///
-/// Kept this narrow so the repository's validation, migration and error
+/// Kept this narrow so the repositories' validation, migration and error
 /// handling can be tested against a fake (including writes that report
 /// failure), independent of the shared_preferences plugin.
 abstract interface class PreferencesStore {

@@ -22,7 +22,8 @@ import '../domain/star_wallet.dart';
 import 'shop_item_parts.dart';
 import 'winter_shop_section.dart';
 
-/// The star shop: children spend quiet-minute stars on items for Mia.
+/// The star shop: children spend quiet-minute stars on items for the
+/// selected companion.
 ///
 /// It only renders [controller] and forwards taps; all rules (price, one-time
 /// purchase, equipped subset of owned) live in the wallet. Buying asks for a

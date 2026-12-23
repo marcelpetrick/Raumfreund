@@ -125,7 +125,8 @@ final class MonitorViewData {
   /// Whether the companion completed their walk out of the scene.
   final bool kittyWalkedAway;
 
-  /// Shop items Mia currently wears.
+  /// Regular shop items switched on; Mia and Flocke wear them, the reindeer
+  /// does not.
   final Set<KittyAccessory> kittyAccessories;
 
   /// Active winter items that fit the companion and the scene.
@@ -156,7 +157,7 @@ final class MonitorViewData {
   final bool quickStarMode;
 
   /// Whether a paused measurement is restarting after the app came back:
-  /// Mia still sleeps and wakes up once the measurement runs.
+  /// the companion still sleeps and wakes up once the measurement runs.
   final bool waking;
 
   /// Error detail when [phase] is [MonitorPhase.error].
@@ -179,7 +180,7 @@ final class MonitorViewData {
     MonitorPhase.idle || MonitorPhase.stopping || MonitorPhase.error => false,
   };
 
-  /// Whether Mia sleeps: paused, or a paused measurement is restarting.
+  /// Whether the companion sleeps: paused, or restarting after a pause.
   bool get kittySleeps =>
       phase == MonitorPhase.sleeping ||
       (waking && phase == MonitorPhase.starting);

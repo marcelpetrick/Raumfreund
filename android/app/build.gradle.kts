@@ -63,6 +63,9 @@ android {
             // Read by PoliciesTest and RmsCalculatorTest, so a change there must run the tests again.
             it.inputs.file(rootProject.file("../lib/features/monitor/application/monitor_controller.dart"))
             it.inputs.file(rootProject.file("../lib/features/monitor/domain/calibration.dart"))
+            // Read by ProtocolTest.
+            it.inputs.file(rootProject.file("../lib/features/monitor/infrastructure/platform_monitor_ports.dart"))
+            it.inputs.file(rootProject.file("../lib/features/about/infrastructure/platform_app_info.dart"))
             // Robolectric fills the file descriptors of the simulated platform.
             it.jvmArgs("--add-exports=java.base/jdk.internal.access=ALL-UNNAMED")
             it.extensions.configure<JacocoTaskExtension> {
