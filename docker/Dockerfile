@@ -18,7 +18,7 @@
 # "keystore" (see "Signed build with Docker" in docs/releasing.md); without it
 # the APK is debug-signed and named *-debugsigned.apk.
 
-FROM eclipse-temurin:21-jdk-noble@sha256:94b1944cddd1829ecf6adec6f7b0dd9eb8727320d91309cf053ee9429baf5630 AS toolchain
+FROM eclipse-temurin:24-jdk-noble@sha256:dacac8e9a0df0d2bd24e702b4431132875c249930b70555ebd7ca285b5bee684 AS toolchain
 
 ARG ANDROID_CMDLINE_TOOLS_BUILD=17093898
 ARG ANDROID_CMDLINE_TOOLS_SHA256=c71a5ad028f8cd0ed744b0876beb0007f93d082a7ba3e215685bb2b6420da9d3
