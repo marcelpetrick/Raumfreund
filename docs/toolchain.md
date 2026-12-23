@@ -65,8 +65,13 @@ change the expected revision in `docker/Dockerfile`.
 
 ## Published image
 
-The Docker workflow pushes the version and commit tags first, attests their
-digest and only then moves `latest`. `latest` is the newest verified build of
+The Docker workflow builds and checks the image, then waits until the CI
+workflow has succeeded for the same commit (`tool/wait_for_ci.sh`). If CI fails
+or is missing, nothing is published. This also holds for a version tag, whose
+commit is on `main`; its image does not depend on the signed release.
+
+The workflow then pushes the version and commit tags, attests their
+digest and only after that moves `latest`. `latest` is the newest verified build of
 `main`: a re-run for an older commit leaves it alone, and a version tag never
 moves it, because a tag on an older commit would turn it back. Use the version
 tag to get a certain release. A version tag must match `pubspec.yaml` and

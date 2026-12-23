@@ -21,7 +21,7 @@ architecture: 1 medium and 11 low findings.
 
 | Finding | Status |
 | --- | --- |
-| The Docker image was published even when CI failed for the same commit (medium) | open, next commit |
+| The Docker image was published even when CI failed for the same commit (medium) | fixed in 0.13.35: the Docker workflow waits for CI (`tool/wait_for_ci.sh`) |
 | "Neuer Stern!" got lost when several readings arrived before one frame, and star and level messages when the phone was turned | fixed in 0.13.34 |
 | Notices queued up and followed the user to other pages | fixed in 0.13.34: a new notice replaces every earlier one |
 | After a failed load the star reset claimed that the stars were still loading | fixed in 0.13.34: it loads again first, and says so if that fails |
@@ -30,8 +30,8 @@ architecture: 1 medium and 11 low findings.
 | The English star hints did not say that the quiet time must be uninterrupted | fixed in 0.13.34 |
 | The repaint test of the timeline skipped thresholds and time | fixed in 0.13.34 |
 | Settings code that only tests used | removed in 0.13.34 |
-| The privacy gate missed usual Kotlin ways to write a file | open, next commit |
-| Markdown files below `.github/` were never linted | open, next commit |
+| The privacy gate missed usual Kotlin ways to write a file | fixed in 0.13.35; the sources contain none |
+| Markdown files below `.github/` were never linted | fixed in 0.13.35 |
 
 ## Completed: reviews, end-to-end tests, SBOM, updates, release (2026-12-22)
 

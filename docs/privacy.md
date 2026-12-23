@@ -38,7 +38,7 @@ and the CI Android job on every commit) checks:
   or location features fail the build. The debug APK is not checked because
   Flutter's debug manifest adds `INTERNET` for hot reload;
 - **Kotlin and Dart sources** for audio-persisting or network APIs
-  (`MediaRecorder` instances, `MediaMuxer`, file output streams, `java.net`,
+  (`MediaRecorder` instances, `MediaMuxer`, Kotlin file writes, `java.net`,
   sockets, OkHttp, `HttpClient`, `package:http`, file writes). There is no
   allowlist: the single legitimate hit class, `MediaRecorder.AudioSource`
   constants for `AudioRecord`, is excluded by a narrow pattern;

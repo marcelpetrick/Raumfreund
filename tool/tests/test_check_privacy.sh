@@ -9,7 +9,8 @@
 # Exit codes: 0 all tests passed, 1 at least one failure.
 set -uo pipefail
 
-script="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/check_privacy.sh"
+root_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+script="${root_dir}/tool/check_privacy.sh"
 failures=0
 work="$(mktemp -d)"
 trap 'rm -rf "${work}"' EXIT
@@ -79,6 +80,53 @@ test_source_apis() {
 	bad_source "Dart WebSocket" lib/a.dart 'WebSocket.connect(u);'
 }
 
+# Every usual Kotlin way to write a file, including calls without "File(" and
+# without a dot in front.
+test_kotlin_file_writes() {
+	local line
+	while IFS= read -r line; do
+		bad_source "Kotlin ${line}" android/app/src/main/kotlin/A.kt "${line}"
+	done <<'EOF'
+val dump = File(dir, "room.pcm")
+target.writeBytes(pcm)
+target.appendBytes(pcm)
+target.writeText(line)
+target.appendText(line)
+target.writeLines(lines)
+target.appendLines(lines)
+target.outputStream().use { it.write(pcm) }
+target.bufferedWriter().use { it.write(line) }
+target.printWriter().use { it.println(line) }
+target.writer().use { it.write(line) }
+val out = FileWriter(path)
+val out = PrintWriter(path)
+val file = createTempFile("room", ".pcm")
+Files.write(path, pcm)
+Files.newOutputStream(path)
+val channel = FileChannel.open(path, WRITE)
+resolver.openOutputStream(uri)
+resolver.openFileDescriptor(uri, "w")
+val file = RandomAccessFile(path, "rw")
+with(target) { writeBytes(pcm) }
+chunks.forEach(target::appendBytes)
+EOF
+}
+
+test_allowed_kotlin() {
+	reset_tree
+	cat >"${kotlin_dir}/Allowed.kt" <<'EOF'
+val profile = AudioProfile(rate)
+val count = record.read(buffer, 0, buffer.size)
+player.setDataSource(asset.fileDescriptor, asset.startOffset, asset.length)
+EOF
+	expect "similar names that write nothing pass" 0 "ok" --source-only
+}
+
+test_present_sources() {
+	local work="${root_dir}"
+	expect "the sources of this repository pass" 0 "ok" --source-only
+}
+
 test_source_dependencies() {
 	reset_tree firebase_core
 	expect "firebase dependency" 1 "firebase_core" --source-only
@@ -118,6 +166,9 @@ test_apk_inputs() {
 }
 
 test_source_apis
+test_kotlin_file_writes
+test_allowed_kotlin
+test_present_sources
 test_source_dependencies
 test_apk_permissions
 test_apk_inputs

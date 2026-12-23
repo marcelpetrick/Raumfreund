@@ -161,8 +161,8 @@ test_usage() {
 	ok "usage errors and unusable tag lists are rejected before any push"
 }
 
-# The order of the workflow steps is what keeps an unchecked tag or an
-# unattested image away from the registry.
+# The order of the workflow steps is what keeps an unchecked tag, a commit with
+# failed CI or an unattested image away from the registry.
 test_workflow() {
 	[[ -x "${python}" ]] || fail "project venv missing (run tool/install_tools.sh)"
 	"${python}" -I - "${root_dir}/.github/workflows/docker.yml" <<'EOF' || fail "docker.yml"
@@ -171,7 +171,9 @@ import sys
 import yaml
 
 with open(sys.argv[1], encoding="utf-8") as handle:
-    steps = yaml.safe_load(handle)["jobs"]["image"]["steps"]
+    jobs = yaml.safe_load(handle)["jobs"]
+assert list(jobs) == ["image"], "another job could publish without the wait"
+steps = jobs["image"]["steps"]
 
 
 def find(text):
@@ -185,16 +187,23 @@ order = [
     find("target: toolchain"),
     find("load: true"),
     find("tool/docker_check.sh"),
+    find("tool/wait_for_ci.sh"),
+    find("docker/login-action"),
     find("tool/publish_image.sh versioned"),
     find("actions/attest-build-provenance"),
     find("tool/publish_image.sh latest"),
 ]
 assert order == sorted(order), f"wrong step order: {order}"
 assert find("cache-to") == find("target: toolchain"), "only the toolchain step exports the cache"
+for step in steps[find("tool/wait_for_ci.sh") :]:
+    condition = step.get("if")
+    assert condition == "github.event_name != 'pull_request'", f"condition of {step}"
+permissions = jobs["image"]["permissions"]
+assert permissions.get("actions") == "read", "the wait cannot read the CI runs"
 metadata = steps[find("docker/metadata-action")]["with"]
 assert metadata["flavor"].split() == ["latest=false"], "version tags must not move latest"
 EOF
-	ok "the workflow checks, builds, verifies, pushes, attests, then moves latest"
+	ok "the workflow checks, builds, verifies, waits for CI, pushes, attests, then moves latest"
 }
 
 write_shims

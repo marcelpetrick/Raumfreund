@@ -9,8 +9,9 @@
 # Source check (no build needed):
 #   * Kotlin below android/app/src/main/kotlin: MediaRecorder instances or
 #     constants other than MediaRecorder.AudioSource (a plain source id for
-#     AudioRecord), MediaMuxer, FileOutputStream, RandomAccessFile,
-#     openFileOutput, java.net.*, HttpURLConnection, Socket, okhttp.
+#     AudioRecord), MediaMuxer, every usual way to write a file (File(...),
+#     Files, streams, writers, writeBytes and its relatives, content
+#     resolver output), java.net.*, HttpURLConnection, Socket, okhttp.
 #   * Dart below lib/: HttpClient, Socket/WebSocket/RawSocket/ServerSocket,
 #     package:http, package:dio, File(...) construction, writeAsBytes,
 #     writeAsString, openWrite.
@@ -44,7 +45,7 @@ apk="${root_dir}/build/app/outputs/flutter-apk/app-release.apk"
 kotlin_rules=(
 	"audio recording via MediaRecorder::MediaRecorder\\(|MediaRecorder\\.(OutputFormat|AudioEncoder|OnInfoListener)|setOutputFile"
 	"media muxing (audio could be persisted)::MediaMuxer"
-	"file writing::FileOutputStream|RandomAccessFile|openFileOutput"
+	"file writing::\\bFile\\(|\\bFiles\\.|FileOutputStream|RandomAccessFile|FileChannel|FileWriter|PrintWriter|createTemp(File|Dir)|openFileOutput|openOutputStream|openFileDescriptor|\\b(write|append)(Bytes|Text|Lines)\\b|\\b(outputStream|writer|bufferedWriter|printWriter)\\("
 	"network access::java\\.net\\.|HttpURLConnection|Socket|okhttp"
 )
 dart_rules=(
@@ -66,7 +67,7 @@ fail() {
 }
 
 usage() {
-	sed -n '5,27p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+	sed -n '5,28p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
 }
 
 parse_args() {

@@ -6,8 +6,9 @@
 # with fixed --only lists, so a new step would otherwise be skipped there
 # without a message. Exception: "docker", which docker.yml covers with
 # tool/docker_check.sh. Also checks that the header of localPipeline.sh lists
-# the steps in the order in which they run, and that a malformed step list is
-# refused instead of skipping steps.
+# the steps in the order in which they run, that a malformed step list is
+# refused instead of skipping steps, and that the docs step names every dot
+# folder with Markdown files.
 #
 # Usage: tool/tests/test_pipeline_steps.sh
 # Exit codes: 0 passed; 1 assertion failure.
@@ -64,3 +65,12 @@ documented="$(sed -n '/^# Steps (in order/,/^# Usage:/s/^#   \([a-z]\{1,\}\) .*/
 [[ "${documented}" == "$("${pipeline}" --list)" ]] ||
 	fail "the header of localPipeline.sh does not list the steps in running order"
 ok "the documented step order is the running order"
+
+# markdownlint skips a folder that starts with a dot unless a pattern names it.
+dot_folders="$(git -C "${root_dir}" ls-files '*.md' | sed -n 's|^\(\.[^/]*\)/.*|\1|p' | sort -u)"
+[[ -n "${dot_folders}" ]] || fail "no dot folder with Markdown files found"
+while IFS= read -r folder; do
+	grep -qF "'${folder}/**/*.md'" "${pipeline}" ||
+		fail "the docs step does not lint the Markdown files below ${folder}/"
+done <<<"${dot_folders}"
+ok "the docs step covers the Markdown files in dot folders"

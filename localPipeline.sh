@@ -22,7 +22,7 @@
 #               coverage gates (>= 99 % each) for the Python tooling
 #   tooltests   tests of the repository scripts, and the Dart checker's tests
 #               with line and branch coverage gates (>= 99 % each)
-#   docs        markdownlint for all Markdown files
+#   docs        markdownlint for all Markdown files, also below .github/
 #   licenses    license inventory matches pubspec.lock and .flutter-version
 #   yaml        yamllint (strict) + actionlint for GitHub workflows
 #   secrets     gitleaks secret scan of the git history and working tree
@@ -131,7 +131,7 @@ step_python() {
 step_docs() {
 	run_logged docs "${ROOT_DIR}/tool/node/node_modules/.bin/markdownlint" \
 		--config "${ROOT_DIR}/config/markdownlint.jsonc" \
-		--ignore-path "${ROOT_DIR}/config/markdownlintignore" '**/*.md'
+		--ignore-path "${ROOT_DIR}/config/markdownlintignore" '**/*.md' '.github/**/*.md'
 }
 
 # The inventory checker uses only the standard library, so it runs with the

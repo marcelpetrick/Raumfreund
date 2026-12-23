@@ -1,4 +1,5 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- markdownlint-disable-file MD041 -->
 
 ## Summary
 

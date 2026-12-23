@@ -3,7 +3,11 @@
 #
 # Builds the Docker image (which itself runs the Dart gates and builds the
 # APK), verifies it with tool/docker_check.sh (same as the local pipeline's
-# "docker" step) and publishes it to GHCR for pushes to main and version tags.
+# "docker" step) and publishes it to GHCR for pushes to main and version tags,
+# but only after the CI workflow has succeeded for the same commit: it holds the
+# checks this build does not run (privacy, JNI symbols, Kotlin, vulnerabilities).
+# Without a CI run on main, for example for a manual run on another branch, the
+# job fails and publishes nothing.
 # A version tag must first pass the consistency check of the release workflow.
 name: Docker
 
@@ -32,9 +36,11 @@ jobs:
   image:
     name: Build, verify and publish image
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    # Includes the wait for CI (tool/wait_for_ci.sh).
+    timeout-minutes: 120
     permissions:
       contents: read
+      actions: read # the wait reads the CI runs
       packages: write
       id-token: write
       attestations: write
@@ -66,13 +72,6 @@ jobs:
             type=raw,value=latest,enable={{is_default_branch}}
             type=sha,format=short
             type=semver,pattern={{version}}
-      - name: Log in to GHCR
-        if: github.event_name != 'pull_request'
-        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
       # Only this stage survives a commit: the version in pubspec.yaml changes
       # every time and invalidates all later layers, so caching them is useless.
       - name: Build and cache the toolchain stage
@@ -98,6 +97,19 @@ jobs:
           cache-from: type=gha
       - name: Verify image (same check as localPipeline.sh docker step)
         run: tool/docker_check.sh --no-build --image raumfreund:local
+      - name: Wait until CI has succeeded for this commit
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: tool/wait_for_ci.sh "${GITHUB_SHA}"
+      - name: Log in to GHCR
+        if: github.event_name != 'pull_request'
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
       - name: Publish the verified image
         id: push
         if: github.event_name != 'pull_request'

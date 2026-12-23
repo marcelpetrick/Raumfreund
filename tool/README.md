@@ -42,6 +42,7 @@ platform for downloads: **Linux x86_64** only.
 | `check_release_version.sh` | Checks tag, pubspec, changelog and monotonic build consistency; only `vX.Y.Z` tags, prerelease tags are rejected. | 0 valid; 1 inconsistent; 2 usage |
 | `write_release_notes.sh` | Renders concise notes for a verified artifact directory. | 0 success; 1 missing artifacts; 2 usage |
 | `publish_release.sh` | Creates one GitHub Release from verified notes and artifacts; only `vX.Y.Z` tags, prerelease tags (`vX.Y.Z-rc.1`) are rejected before `gh` runs. | `gh` status; 1 missing files; 2 usage/invalid tag/tool missing |
+| `wait_for_ci.sh` | Waits until the CI workflow has succeeded on `main` for one commit: `wait_for_ci.sh <full commit SHA>`. Asks GitHub every 30 s for at most 60 minutes; needs `gh` with `GH_TOKEN`. Used by the Docker workflow before it publishes. | 0 CI succeeded; 1 CI failed, is missing, took too long or cannot be read; 2 usage |
 | `publish_image.sh` | Pushes the verified Docker image, three attempts per request. `versioned <image>` pushes every tag except `latest` and prints the digest to attest; `latest <image> <commit>` then moves `latest` if the commit is still the head of `main`. Tags come from standard input. Used by the Docker workflow. | 0 published, or `latest` left alone on purpose; 1 request failed or digest unknown; 2 usage or unusable tags |
 | `docker_check.sh` | Builds/starts the APK server and verifies health, version, download, checksum and APK structure. | 0 success; 1 failed check; 2 usage/Docker missing |
 
@@ -123,7 +124,7 @@ To update a tool: change version, URL and SHA-256 in the `tools` array of
 
 ```sh
 tool/node/node_modules/.bin/markdownlint --config config/markdownlint.jsonc \
-  --ignore-path config/markdownlintignore "**/*.md"
+  --ignore-path config/markdownlintignore "**/*.md" ".github/**/*.md"
 .toolchain/venv/bin/yamllint --strict -c config/yamllint.yaml .
 ```
 

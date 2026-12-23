@@ -231,7 +231,8 @@ flowchart LR
    `reports/pipeline/`.
 2. GitHub CI splits selected steps from that same script into static, test and
    Android jobs. The Docker workflow separately builds and verifies the image;
-   on eligible non-pull-request runs it publishes the verified image to GHCR.
+   except for pull requests it publishes the verified image to GHCR once CI has
+   succeeded for the same commit.
    A version tag must first pass the release version check; `latest` follows
    the head of `main` only.
    Docker's build stage runs Dart checks and builds an APK; its final nginx
