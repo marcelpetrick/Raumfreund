@@ -157,6 +157,22 @@ void alarmFailureTests() {
       expect(h.state.alarmOutputFailed, isFalse);
     });
 
+    test(
+      'a late failure of an ended session is no news for the next',
+      () async {
+        final h = MonitorHarness();
+        await h.controller.start();
+        h.readings(redDbfs, 101);
+        await h.controller.stop();
+        await h.controller.start();
+        h.alarm.fail();
+        await settle();
+        expect(h.state.status, MonitorStatus.measuring);
+        expect(h.state.alarmPlaying, isFalse);
+        expect(h.state.alarmOutputFailed, isFalse);
+      },
+    );
+
     test('a later alarm that plays clears the failure', () async {
       final h = MonitorHarness();
       await h.controller.start();

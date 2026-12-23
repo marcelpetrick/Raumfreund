@@ -49,7 +49,7 @@ living status and external blockers are in [`docs/plan.md`](docs/plan.md).
 The coverage badges show the enforced minimum of 99% line and 99% branch
 coverage for the first-party Dart code, the Kotlin host code, the Python
 tooling and the Dart function-length checker; `./localPipeline.sh` prints the
-measured values (Dart app 99.96% of lines and 99.62% of branches with 1129
+measured values (Dart app 99.96% of lines and 99.62% of branches with 1130
 tests, 101 of them end to end; Kotlin host 100% and 99.58% with 116 tests,
 measured 2026-12-23).
 Neither is a claim that every platform path or product requirement is already

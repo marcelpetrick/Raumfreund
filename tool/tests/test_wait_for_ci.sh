@@ -27,8 +27,9 @@ fail() {
 }
 ok() { echo "ok   - $*"; }
 
-# The n-th gh call prints the file ANSWERS/n, or the last one there is. An
-# answer "error" fails the request.
+# The n-th gh call answers with the runs in the file ANSWERS/n, or the last one
+# there is, through the --jq filter of the request (its last argument), so the
+# filter is tested too. An answer "error" fails the request.
 write_shims() {
 	mkdir -p "${work}/shims"
 	cat >"${work}/shims/gh" <<'EOF'
@@ -40,7 +41,7 @@ if [[ "$(cat "${answer}")" == error ]]; then
 	echo "HTTP 502" >&2
 	exit 1
 fi
-cat "${answer}"
+jq -rs "{workflow_runs: .} | ${*: -1}" "${answer}"
 EOF
 	cat >"${work}/shims/sleep" <<'EOF'
 #!/usr/bin/env bash
@@ -49,9 +50,16 @@ EOF
 	chmod +x "${work}"/shims/*
 }
 
-# ci_run <status> <conclusion> [start] [id] [event] [branch]: one listed run.
+# ci_run <status> <conclusion|none> [start] [id] [event] [branch]: one run as
+# GitHub reports it. Every run was created at the same time, so only the start
+# tells a re-run from an older one.
 ci_run() {
-	echo "${3:-${early}} ${4:-1} ${5:-push} ${6:-main} $1 $2 https://example.org/${4:-1}"
+	local conclusion="\"$2\""
+	[[ "$2" != none ]] || conclusion=null
+	printf '{"id": %s, "event": "%s", "head_branch": "%s", "status": "%s", "conclusion": %s, ' \
+		"${4:-1}" "${5:-push}" "${6:-main}" "$1" "${conclusion}"
+	printf '"created_at": "%s", "run_started_at": "%s", "html_url": "https://example.org/%s"}\n' \
+		"${early}" "${3:-${early}}" "${4:-1}"
 }
 
 # run <expected exit> <sleeps> <message> <answer>...: one argument per answer.

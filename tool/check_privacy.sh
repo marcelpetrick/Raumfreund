@@ -9,7 +9,7 @@
 # Source check (no build needed):
 #   * Kotlin below android/app/src/main/kotlin: MediaRecorder instances or
 #     constants other than MediaRecorder.AudioSource (a plain source id for
-#     AudioRecord), MediaMuxer, every usual way to write a file (File(...),
+#     AudioRecord), MediaMuxer, the usual ways to write a file (File(...),
 #     Files, streams, writers, writeBytes and its relatives, content
 #     resolver output), java.net.*, HttpURLConnection, Socket, okhttp.
 #   * Dart below lib/: HttpClient, Socket/WebSocket/RawSocket/ServerSocket,
@@ -45,7 +45,7 @@ apk="${root_dir}/build/app/outputs/flutter-apk/app-release.apk"
 kotlin_rules=(
 	"audio recording via MediaRecorder::MediaRecorder\\(|MediaRecorder\\.(OutputFormat|AudioEncoder|OnInfoListener)|setOutputFile"
 	"media muxing (audio could be persisted)::MediaMuxer"
-	"file writing::\\bFile\\(|\\bFiles\\.|FileOutputStream|RandomAccessFile|FileChannel|FileWriter|PrintWriter|createTemp(File|Dir)|openFileOutput|openOutputStream|openFileDescriptor|\\b(write|append)(Bytes|Text|Lines)\\b|\\b(outputStream|writer|bufferedWriter|printWriter)\\("
+	"file writing::\\bFile\\(|\\bFiles\\.|FileOutputStream|RandomAccessFile|FileChannel|FileWriter|PrintWriter|PrintStream|AtomicFile|ParcelFileDescriptor|openAssetFileDescriptor|createTemp(File|Dir)|openFileOutput|openOutputStream|openFileDescriptor|\\b(write|append)(Bytes|Text|Lines)\\b|\\b(outputStream|writer|bufferedWriter|printWriter)\\("
 	"network access::java\\.net\\.|HttpURLConnection|Socket|okhttp"
 )
 dart_rules=(

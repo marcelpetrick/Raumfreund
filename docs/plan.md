@@ -10,7 +10,7 @@ is [`vision.md`](vision.md); the binding workflow is
 [`AGENTS.md`](../AGENTS.md). Every package lands as an atomic Conventional Commit,
 versioned with `tool/bump_version.sh`, after a green `./localPipeline.sh`.
 
-## Active: fourth review of code and architecture (2026-12-23)
+## Completed: fourth review of code and architecture (2026-12-23)
 
 Owner request of 2026-12-23: check for leftover tasks, then review code and
 architecture again and fix all findings. The leftover check found only the open
@@ -32,6 +32,10 @@ architecture: 1 medium and 11 low findings.
 | Settings code that only tests used | removed in 0.13.34 |
 | The privacy gate missed usual Kotlin ways to write a file | fixed in 0.13.35; the sources contain none |
 | Markdown files below `.github/` were never linted | fixed in 0.13.35 |
+| Review of these fixes in a fresh context (`823a20e` to `8962f5d`): no regression; four low findings: missing file APIs in the privacy gate, two rules without a test, outdated numbers | fixed in 0.13.36 |
+
+Checks of `8962f5d`: CI green; the image was published after the wait for CI,
+which had already finished, so real waiting has not been seen yet.
 
 ## Completed: reviews, end-to-end tests, SBOM, updates, release (2026-12-22)
 

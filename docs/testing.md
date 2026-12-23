@@ -131,8 +131,8 @@ step also keeps pytest's own combined `--cov-fail-under=99`. Reports go to
 
 Measured on 2026-12-21 (Dart checker: 148/148 lines, 73/73 branches) and
 2026-12-23 (Python tooling: 752/752 lines, 192/192 branches; Kotlin host:
-467/467 lines, 236/237 branches; Dart app: 4,992/4,994 lines,
-1,600/1,606 branches). The branches still missing in the app are:
+467/467 lines, 236/237 branches; Dart app: 4,970/4,972 lines,
+1,593/1,599 branches). The branches still missing in the app are:
 
 - in the settings repository, unreachable with the current rules:
   `save` cannot fail to open the store after its own `load()` succeeded (the

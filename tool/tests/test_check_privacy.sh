@@ -80,7 +80,7 @@ test_source_apis() {
 	bad_source "Dart WebSocket" lib/a.dart 'WebSocket.connect(u);'
 }
 
-# Every usual Kotlin way to write a file, including calls without "File(" and
+# The usual Kotlin ways to write a file, including calls without "File(" and
 # without a dot in front.
 test_kotlin_file_writes() {
 	local line
@@ -107,6 +107,10 @@ val channel = FileChannel.open(path, WRITE)
 resolver.openOutputStream(uri)
 resolver.openFileDescriptor(uri, "w")
 val file = RandomAccessFile(path, "rw")
+val out = PrintStream(path)
+val file = AtomicFile(path)
+val file = ParcelFileDescriptor.open(path, mode)
+resolver.openAssetFileDescriptor(uri, "w")
 with(target) { writeBytes(pcm) }
 chunks.forEach(target::appendBytes)
 EOF
