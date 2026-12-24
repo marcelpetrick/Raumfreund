@@ -10,6 +10,21 @@ is [`vision.md`](vision.md); the binding workflow is
 [`AGENTS.md`](../AGENTS.md). Every package lands as an atomic Conventional Commit,
 versioned with `tool/bump_version.sh`, after a green `./localPipeline.sh`.
 
+## In progress: remaining work without owner input (2026-12-24)
+
+Owner request of 2026-12-24: get everything done that is left and integrate
+it. Four packages run in isolated worktrees with separate file scopes; the
+coordinator integrates, runs the full gate and pushes. Out of scope: device
+checks, production signing, mutation testing (owner) and #25/#26 (Flutter).
+
+| Work | Owner | Status |
+| --- | --- | --- |
+| Remove the AGP opt-outs, or record what blocks it (MR-2026-12-09-01) | Android package | running |
+| Reproduce #21 again and check that the fix covers it | Settings package | a second cause found and fixed in 0.13.40: scrolling to Save with a finger on a slider changed the limit (79 became 113 in the test); a tap on the track no longer sets a value; #21 stays open until the owner confirms |
+| Line coverage of the shell scripts (part of MR-2026-12-09-02) | Tooling package | running |
+| Check the four languages and the screen reader labels | Language package | running |
+| Review in a fresh context, full gate, push, CI | Coordinator | next |
+
 ## Completed: release and maintenance (2026-12-24)
 
 - `93ac2f2` (0.13.38): CI and Docker workflow green; published on the owner's

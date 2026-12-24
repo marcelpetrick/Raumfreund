@@ -28,6 +28,11 @@ enum StarResetResult {
   saveFailed,
 }
 
+/// Sliders move only by dragging. By default a slider jumps to the finger as
+/// soon as it is touched, even if the touch then scrolls the page; scrolling
+/// down to Save would silently change a limit again (issue #21).
+const SliderInteraction _sliderInteraction = SliderInteraction.slideOnly;
+
 /// Editable settings page.
 ///
 /// Save awaits application-layer persistence and closes only after success.
@@ -260,6 +265,7 @@ class _SettingsPageState extends State<SettingsPage> {
         min: AppSettings.minCalibrationDb.toDouble(),
         max: AppSettings.maxCalibrationDb.toDouble(),
         divisions: AppSettings.maxCalibrationDb - AppSettings.minCalibrationDb,
+        allowedInteraction: _sliderInteraction,
         label: _signedDb(l10n, value),
         semanticFormatterCallback: (next) => _signedDb(l10n, next.round()),
         onChanged: (next) =>
@@ -678,6 +684,7 @@ class _ThresholdControl extends StatelessWidget {
         max: max.toDouble(),
         divisions: max - min,
         activeColor: color,
+        allowedInteraction: _sliderInteraction,
         label: l10n.settingsDbValue(value),
         semanticFormatterCallback: (next) => l10n.settingsDbValue(next.round()),
         onChanged: (next) => onChanged(next.round()),
@@ -750,6 +757,7 @@ class _AlarmDelayControl extends StatelessWidget {
         divisions:
             AppSettings.maxAlarmDelaySeconds - AppSettings.minAlarmDelaySeconds,
         activeColor: AppColors.green,
+        allowedInteraction: _sliderInteraction,
         label: valueText,
         semanticFormatterCallback: (next) =>
             l10n.settingsSecondsValue(next.round()),
