@@ -133,6 +133,34 @@ void _seasonTests() {
     }
   });
 
+  testWidgets('the winter title alone is a heading', (tester) async {
+    final handle = tester.ensureSemantics();
+    setScreenSize(tester, const Size(400, 6000));
+    await _pump(tester);
+    expect(
+      tester.getSemantics(find.text(l10nDe.winterShopTitle)),
+      isSemantics(label: l10nDe.winterShopTitle, isHeader: true),
+    );
+    expect(
+      tester.getSemantics(find.text(l10nDe.winterShopHint)),
+      isSemantics(label: l10nDe.winterShopHint, isHeader: false),
+    );
+    expect(
+      tester.semantics.simulatedAccessibilityTraversal().map(
+        (node) => node.getSemanticsData().label,
+      ),
+      containsAllInOrder([
+        l10nDe.shopPetHeading,
+        startsWith(l10nDe.shopPetRudi),
+        l10nDe.winterShopTitle,
+        l10nDe.winterShopHint,
+        startsWith(l10nDe.winterSantaHat),
+        startsWith(l10nDe.accessoryBow),
+      ]),
+    );
+    handle.dispose();
+  });
+
   testWidgets('nothing can be bought while the wallet failed to load', (
     tester,
   ) async {

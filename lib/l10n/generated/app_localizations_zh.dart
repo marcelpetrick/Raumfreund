@@ -627,7 +627,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get flockeStatusSleeping => 'Flocke 睡着了——测量已暂停';
 
   @override
-  String get flockeStatusWaking => 'Flocke 正在醒来……';
+  String get flockeStatusWaking => 'Flocke 正在醒来…';
 
   @override
   String get flockeSleepingHint => 'Raumfreund 在后台不会听声音。你回来后，Flocke 会醒来并继续测量。';
@@ -643,7 +643,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get flockeDance => 'Flocke 跳舞！';
+  String get flockeDance => 'Flocke，跳个舞！';
 
   @override
   String get flockeDanceLocked => '达到 2 级后，Flocke 会为你跳舞。';
@@ -696,7 +696,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get rudiStatusSleeping => 'Rudi 睡着了——测量已暂停';
 
   @override
-  String get rudiStatusWaking => 'Rudi 正在醒来……';
+  String get rudiStatusWaking => 'Rudi 正在醒来…';
 
   @override
   String get rudiSleepingHint => 'Raumfreund 在后台不会听声音。你回来后，Rudi 会醒来并继续测量。';
@@ -712,7 +712,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get rudiDance => 'Rudi 跳舞！';
+  String get rudiDance => 'Rudi，跳个舞！';
 
   @override
   String get rudiDanceLocked => '达到 2 级后，Rudi 会为你跳舞。';

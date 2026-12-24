@@ -103,6 +103,8 @@ Open device acceptance work:
   start once with the device date in January (Rudi and the scene are gone, the
   earlier companion is back) and once in the next December (items still owned,
   nothing switched on);
+- TalkBack on the About page and in the star shop: headings come before their
+  text, and a save error is announced alone;
 - the four languages on a device (see below), and a read-through of the
   English, Croatian and Chinese texts by native speakers.
 

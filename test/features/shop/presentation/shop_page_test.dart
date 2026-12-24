@@ -178,6 +178,7 @@ void main() {
     expect(find.byType(KittyCharacter), findsOneWidget);
   });
   _failedLoadTests();
+  _announcementTests();
   _hintAndLayoutTests();
 }
 
@@ -431,6 +432,61 @@ void _failedLoadTests() {
       hint.bottom,
       lessThan(tester.getRect(find.byType(KittyCharacter)).top),
     );
+  });
+}
+
+void _announcementTests() {
+  testWidgets('only the hint is announced, not the texts around it', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    setScreenSize(tester, const Size(400, 4000));
+    final repository = InMemoryShopRepository(
+      StarWallet(balance: 4, owned: {KittyAccessory.bow}),
+    )..saveException = Exception('disk full');
+    final shop = await _pump(tester, repository: repository);
+    shop.toggleEquipped(KittyAccessory.bow);
+    await tester.pump();
+    await shop.flush();
+    await tester.pump();
+    expect(
+      tester.getSemantics(find.text(l10nDe.shopSaveFailed)),
+      isSemantics(label: l10nDe.shopSaveFailed, isLiveRegion: true),
+    );
+    // The bow's three stars count as earned: seven in all.
+    for (final text in [
+      l10nDe.shopBalance(4),
+      l10nDe.shopLevel(2),
+      l10nDe.shopLevelProgress(2, 5),
+    ]) {
+      expect(
+        tester.getSemantics(find.text(text)),
+        isSemantics(label: text, isLiveRegion: false, isHeader: false),
+        reason: text,
+      );
+    }
+    expect(
+      tester.semantics.simulatedAccessibilityTraversal().map(
+        (node) => node.getSemanticsData().label,
+      ),
+      containsAllInOrder([
+        l10nDe.shopTitle,
+        l10nDe.shopBalance(4),
+        l10nDe.shopLevel(2),
+        l10nDe.shopLevelProgress(2, 5),
+        startsWith(l10nDe.kittyIdle),
+        l10nDe.shopDance,
+        l10nDe.shopPetHeading,
+        startsWith(l10nDe.shopPetMia),
+        startsWith(l10nDe.shopPetFlocke),
+        l10nDe.shopSaveFailed,
+        l10nDe.shopDismiss,
+        startsWith(l10nDe.accessoryBow),
+        l10nDe.shopUnequip,
+        startsWith(l10nDe.accessoryScarf),
+      ]),
+    );
+    handle.dispose();
   });
 }
 

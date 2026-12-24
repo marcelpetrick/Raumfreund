@@ -3,9 +3,11 @@
 
 import 'dart:convert';
 import 'dart:io';
+import 'dart:ui' show Locale;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:raumfreund/features/settings/domain/app_language.dart';
+import 'package:raumfreund/l10n/generated/app_localizations.dart';
 
 /// Checks every translation against the German template, so a missing,
 /// half-translated or broken string fails the pipeline instead of showing
@@ -70,6 +72,18 @@ void main() {
       }
     }
     expect(_uninterrupted.keys, AppLanguage.values.map((value) => value.code));
+  });
+
+  test('Croatian seconds fit after "Alarm nakon"', () {
+    // "nakon" takes the genitive: "nakon 21 sekunde", not "21 sekunda".
+    final hr = lookupAppLocalizations(const Locale('hr'));
+    expect(
+      [
+        for (final value in const [3, 5, 21, 60])
+          hr.settingsSecondsValue(value),
+      ],
+      ['3 sekunde', '5 sekundi', '21 sekunde', '60 sekundi'],
+    );
   });
 
   test('every template message is described for translators', () {

@@ -36,6 +36,8 @@ void main() {
     expect(find.text(l10nDe.aboutMeasurementBody), findsOneWidget);
   });
 
+  _screenReaderTests();
+
   testWidgets('opens the Flutter licence page', (tester) async {
     await pumpTestApp(
       tester,
@@ -56,5 +58,70 @@ void main() {
     expect(find.byType(LicensePage), findsOneWidget);
     expect(find.text('Raumfreund'), findsWidgets);
     expect(find.text('1.0.0'), findsOneWidget);
+  });
+}
+
+void _screenReaderTests() {
+  testWidgets('screen readers get headings and named values', (tester) async {
+    final handle = tester.ensureSemantics();
+    for (final scale in [1.0, 2.0]) {
+      setScreenSize(tester, const Size(400, 4000));
+      await tester.pumpWidget(
+        testApp(
+          const AboutPage(
+            info: AppInfo(
+              versionName: '1.2.3',
+              buildNumber: 42,
+              gitCommit: 'a',
+            ),
+          ),
+          scaffold: false,
+          textScale: scale,
+        ),
+      );
+      await tester.pump();
+      for (final (label, value) in [
+        (l10nDe.aboutVersion, '1.2.3'),
+        (l10nDe.aboutAuthor, 'Marcel Petrick'),
+        (l10nDe.aboutLicense, l10nDe.aboutLicenseValue),
+      ]) {
+        expect(
+          tester.getSemantics(find.text(label)),
+          isSemantics(label: label, value: value),
+          reason: '$label at $scale',
+        );
+      }
+      for (final heading in [
+        l10nDe.aboutPrivacyHeading,
+        l10nDe.aboutMeasurementHeading,
+      ]) {
+        expect(
+          tester.getSemantics(find.text(heading)),
+          isSemantics(label: heading, isHeader: true),
+        );
+      }
+      expect(
+        tester.getSemantics(find.text(l10nDe.aboutPrivacyBody)),
+        isSemantics(label: l10nDe.aboutPrivacyBody, isHeader: false),
+      );
+      expect(
+        tester.semantics.simulatedAccessibilityTraversal().map(
+          (node) => node.getSemanticsData().label,
+        ),
+        containsAllInOrder([
+          l10nDe.appTitle,
+          l10nDe.aboutTagline,
+          l10nDe.aboutVersion,
+          l10nDe.aboutLicense,
+          l10nDe.aboutPrivacyHeading,
+          l10nDe.aboutPrivacyBody,
+          l10nDe.aboutMeasurementHeading,
+          l10nDe.aboutMeasurementBody,
+          l10nDe.aboutLicensesButton,
+        ]),
+        reason: 'reading order at $scale',
+      );
+    }
+    handle.dispose();
   });
 }

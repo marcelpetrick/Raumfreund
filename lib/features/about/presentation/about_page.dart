@@ -29,6 +29,9 @@ class AboutPage extends StatelessWidget {
         body: SafeArea(
           top: false,
           child: ListView(
+            // An index would join the plain texts of a section into its node,
+            // which a screen reader reads before the heading inside.
+            addSemanticIndexes: false,
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
             children: [
               _identity(context, l10n),
@@ -100,7 +103,7 @@ class AboutPage extends StatelessWidget {
           children: [
             Icon(icon),
             const SizedBox(width: 10),
-            Expanded(child: Text(title)),
+            Expanded(child: Semantics(header: true, child: Text(title))),
           ],
         ),
         const SizedBox(height: 10),
@@ -111,23 +114,27 @@ class AboutPage extends StatelessWidget {
 
   /// A label beside its value, or above it at large text sizes: there the
   /// label column would be too narrow and break words apart.
+  ///
+  /// Merged, so a screen reader reads each value together with its name.
   Widget _row(BuildContext context, String label, String value) {
     const fontSize = 14.0;
     final scaled = MediaQuery.textScalerOf(context).scale(fontSize);
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: scaled > fontSize * _maxScaleBeside
-          ? Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [Text(label), SelectableText(value)],
-            )
-          : Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                SizedBox(width: 88, child: Text(label)),
-                Expanded(child: SelectableText(value)),
-              ],
-            ),
+    return MergeSemantics(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: scaled > fontSize * _maxScaleBeside
+            ? Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [Text(label), SelectableText(value)],
+              )
+            : Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SizedBox(width: 88, child: Text(label)),
+                  Expanded(child: SelectableText(value)),
+                ],
+              ),
+      ),
     );
   }
 }

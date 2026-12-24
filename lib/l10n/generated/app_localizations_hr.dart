@@ -365,7 +365,7 @@ class AppLocalizationsHr extends AppLocalizations {
       locale: localeName,
       other: '$value sekundi',
       few: '$value sekunde',
-      one: '$value sekunda',
+      one: '$value sekunde',
     );
     return '$_temp0';
   }
@@ -386,7 +386,7 @@ class AppLocalizationsHr extends AppLocalizations {
   String get settingsAlarmSound => 'Zvuk alarma';
 
   @override
-  String get settingsAlarmSoundHint => 'Kratak zvižduk i „š-š-ššš“';
+  String get settingsAlarmSoundHint => 'Kratak zvižduk i „š-š-ššš”';
 
   @override
   String get settingsVibration => 'Vibracija';
@@ -699,7 +699,7 @@ class AppLocalizationsHr extends AppLocalizations {
   }
 
   @override
-  String get flockeDance => 'Flocke pleše!';
+  String get flockeDance => 'Flocke, zapleši!';
 
   @override
   String get flockeDanceLocked => 'Od razine 2 Flocke pleše za tebe.';
@@ -769,7 +769,7 @@ class AppLocalizationsHr extends AppLocalizations {
   }
 
   @override
-  String get rudiDance => 'Rudi pleše!';
+  String get rudiDance => 'Rudi, zapleši!';
 
   @override
   String get rudiDanceLocked => 'Od razine 2 Rudi pleše za tebe.';

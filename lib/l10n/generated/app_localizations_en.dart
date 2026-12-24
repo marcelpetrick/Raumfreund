@@ -369,7 +369,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsAlarmSound => 'Alarm sound';
 
   @override
-  String get settingsAlarmSoundHint => 'A short whistle and a hush';
+  String get settingsAlarmSoundHint => 'A short whistle and a “shh-shh-shhh”';
 
   @override
   String get settingsVibration => 'Vibration';
@@ -679,7 +679,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get flockeDance => 'Flocke dances!';
+  String get flockeDance => 'Flocke, dance!';
 
   @override
   String get flockeDanceLocked => 'Flocke dances for you from level 2.';
@@ -749,7 +749,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get rudiDance => 'Rudi dances!';
+  String get rudiDance => 'Rudi, dance!';
 
   @override
   String get rudiDanceLocked => 'Rudi dances for you from level 2.';

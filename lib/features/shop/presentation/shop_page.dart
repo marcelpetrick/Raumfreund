@@ -78,6 +78,9 @@ class _ShopBody extends StatelessWidget {
       );
     }
     return ListView(
+      // The index of the only child would join all its plain texts into one
+      // spoken node, which a hint then turns into one long live region.
+      addSemanticIndexes: false,
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
       children: [
         Center(
