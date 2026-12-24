@@ -46,4 +46,35 @@ echo "ok   - prerelease tag is rejected before gh"
 publish 1.2.3 2
 [[ ! -s "${calls}" ]] || fail "invalid tag reached gh"
 echo "ok   - invalid tag is rejected before gh"
+# refuse <name> <expected exit> <message> <arguments...>: gh must not run.
+refuse() {
+	local name="$1" want="$2" message="$3" status=0 out
+	shift 3
+	: >"${calls}"
+	out="$(PATH="${work}/shims:${PATH}" "${script}" "$@" 2>&1)" || status=$?
+	[[ "${status}" -eq "${want}" ]] || fail "${name}: expected exit ${want}, got ${status}: ${out}"
+	grep -qF -- "${message}" <<<"${out}" || fail "${name}: no '${message}' in: ${out}"
+	[[ ! -s "${calls}" ]] || fail "${name}: gh was called: $(cat "${calls}")"
+	echo "ok   - ${name}"
+}
+
+: >"${work}/empty.md"
+mkdir -p "${work}/no-files/subdirectory"
+refuse "a missing argument is a usage error" 2 "usage:" v1.2.3 "${work}/notes.md"
+refuse "a missing notes file is refused" 1 "notes or dist directory missing" \
+	v1.2.3 "${work}/absent.md" "${work}/dist"
+refuse "empty notes are refused" 1 "notes or dist directory missing" \
+	v1.2.3 "${work}/empty.md" "${work}/dist"
+refuse "a missing dist directory is refused" 1 "notes or dist directory missing" \
+	v1.2.3 "${work}/notes.md" "${work}/absent"
+refuse "a dist directory without files is refused" 1 "no release artifacts" \
+	v1.2.3 "${work}/notes.md" "${work}/no-files"
+
+echo sums >"${work}/dist/SHA256SUMS"
+publish v1.2.3 0
+for file in SHA256SUMS raumfreund-1.2.3.apk; do
+	grep -qF -- " ${work}/dist/${file} " "${calls}" ||
+		fail "${file} is not attached: $(cat "${calls}")"
+done
+echo "ok   - every file of dist is attached"
 echo "all publish_release tests passed"

@@ -159,8 +159,15 @@ run downloads the simulated platform (about 200 MB) to `~/.m2`.
 
 Not gated: the one-line entry point
 `tool/function_length/dart/bin/check.dart` (exercised by a test, but
-`dart test` reports only `lib/`), and the shell scripts, for which no tool
-measures branches reliably.
+`dart test` reports only `lib/`), and the shell scripts. They have behaviour
+tests in `tool/tests/`, but no line or branch coverage figure: no evaluated
+tool measures their branches reliably, and line coverage from bash's trace
+needs a mapping that has not been built (see
+[`maintenance-deferrals.md`](maintenance-deferrals.md), MR-2026-12-09-02).
+No shell test runs `build_alarm_sound.sh`, `check_function_length.sh`,
+`docker_check.sh`, `generate_coverage_imports.sh`, `kotlin_lint.sh`,
+`render_screenshots.sh` or `demo/record_demo.sh` (the last one has a pytest
+test).
 
 ## Checking the alarm sound and vibration on a device
 

@@ -75,6 +75,41 @@ grep -q '^keyAlias=raumfreund$' "${RAUMFREUND_SIGNING_DIR}/key.properties" ||
 	fail "properties missing"
 ok "keystore with the pinned certificate and properties written"
 
+# A line break in a value would add a line to key.properties.
+for variable in ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD; do
+	for break_char in $'\n' $'\r'; do
+		rm -rf "${RAUMFREUND_SIGNING_DIR}"
+		status=0
+		out="$(env ANDROID_KEYSTORE_BASE64="${encoded}" ANDROID_KEYSTORE_PASSWORD=changeit \
+			ANDROID_KEY_ALIAS=raumfreund ANDROID_KEY_PASSWORD=changeit \
+			"${variable}=a${break_char}b" "${script}" 2>&1)" || status=$?
+		[[ ${status} -eq 1 ]] || fail "${variable} with a line break: exit ${status}"
+		grep -qF "${variable} contains a line break" <<<"${out}" || fail "wrong message: ${out}"
+		[[ ! -e "${RAUMFREUND_SIGNING_DIR}/key.properties" ]] || fail "properties written"
+	done
+done
+ok "line breaks in passwords and alias are refused"
+
+# Gradle reads key.properties as a Java properties file: special characters
+# must be escaped. The keystore password has to stay correct for keytool.
+rm -rf "${RAUMFREUND_SIGNING_DIR}"
+ANDROID_KEYSTORE_BASE64="${encoded}" ANDROID_KEYSTORE_PASSWORD=changeit \
+	ANDROID_KEY_ALIAS=raumfreund ANDROID_KEY_PASSWORD='a b:c=d\e' "${script}" >/dev/null
+grep -qxF 'keyPassword=a\ b\:c\=d\\e' "${RAUMFREUND_SIGNING_DIR}/key.properties" ||
+	fail "password not escaped: $(cat "${RAUMFREUND_SIGNING_DIR}/key.properties")"
+[[ "$(stat -c %a "${RAUMFREUND_SIGNING_DIR}/key.properties")" == 600 ]] ||
+	fail "properties readable by others"
+ok "special characters are escaped and the file is private"
+
+for arguments in "--bogus" "--remove extra"; do
+	status=0
+	# shellcheck disable=SC2086 # split into the separate arguments on purpose
+	"${script}" ${arguments} >/dev/null 2>&1 || status=$?
+	[[ ${status} -eq 2 ]] || fail "'${arguments}': want exit 2, got ${status}"
+	[[ -e "${RAUMFREUND_SIGNING_DIR}/key.properties" ]] || fail "'${arguments}' removed files"
+done
+ok "unknown arguments are a usage error and remove nothing"
+
 "${script}" --remove
 [[ ! -e "${RAUMFREUND_SIGNING_DIR}/key.properties" ]] || fail "remove failed"
 ok "signing files removed"

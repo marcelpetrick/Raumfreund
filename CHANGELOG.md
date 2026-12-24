@@ -168,3 +168,4 @@ these lines (see docs/releasing.md).
 * v0.13.39 updates four packages of the lint tools (pygments, markdown-it, minimatch, re2js)
 * v0.13.40 fixes limits that changed without notice when the Settings page was scrolled with a finger on a slider; sliders now move only when dragged (#21)
 * v0.13.41 builds with built-in Kotlin and the new Android Gradle DSL, so the deprecated opt-outs and their warnings are gone
+* v0.13.42 adds tests for what the release, signing, build and download scripts must refuse, and records why shell coverage is not measured

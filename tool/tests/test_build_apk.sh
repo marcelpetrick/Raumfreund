@@ -2,10 +2,12 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # Copyright (C) 2026 Marcel Petrick <mail@marcelpetrick.it>
 #
-# test_build_apk.sh – tests the commit identity that tool/build_apk.sh embeds,
-# using a throw-away git repository with stub flutter and version tools: a
-# clean tree embeds the commit, uncommitted or untracked changes add "-dirty",
-# and an enclosing repository never marks a nested checkout dirty.
+# test_build_apk.sh – tests tool/build_apk.sh using a throw-away git repository
+# with stub flutter and version tools. Commit identity: a clean tree embeds the
+# commit, uncommitted or untracked changes add "-dirty", and an enclosing
+# repository never marks a nested checkout dirty. Also the artifact names
+# (debug-signed or not, --aab), their checksums and VERSION, that a failed build
+# leaves no earlier artifacts, and that an unknown argument builds nothing.
 #
 # Usage:   tool/tests/test_build_apk.sh
 # Exit codes: 0 all tests passed, 1 first failure.
@@ -30,7 +32,12 @@ write_stubs() {
 	cat >"$1/tool/flutter.sh" <<'EOF'
 #!/usr/bin/env bash
 echo "flutter $*" >>"${CALLS}"
-mkdir -p build/app/outputs/flutter-apk && echo apk >build/app/outputs/flutter-apk/app-release.apk
+[[ "${FAKE_BUILD_FAILS:-}" != 1 ]] || exit 1
+if [[ "$2" == appbundle ]]; then
+	mkdir -p build/app/outputs/bundle/release && echo aab >build/app/outputs/bundle/release/app-release.aab
+else
+	mkdir -p build/app/outputs/flutter-apk && echo apk >build/app/outputs/flutter-apk/app-release.apk
+fi
 EOF
 	chmod +x "$1/tool/bump_version.sh" "$1/tool/flutter.sh"
 	printf '/build/\n/dist/\n*.log\n' >"$1/.gitignore"
@@ -86,4 +93,36 @@ git -C "${outer}/nested" init -q && git -C "${outer}/nested" add -A
 git -C "${outer}/nested" -c user.email=t@t -c user.name=t commit -qm nested
 expect_commit "outer repository does not mark a nested clean repository dirty" \
 	"${outer}/nested" "$(git -C "${outer}/nested" rev-parse --short=12 HEAD)"
+# expect_dist <name> <expected files, sorted> [build_apk arguments...]: dist
+# holds exactly these, and SHA256SUMS covers the artifacts.
+expect_dist() {
+	local name="$1" want="$2" got
+	shift 2
+	CALLS="${calls}" RAUMFREUND_ROOT="${repo}" "${script}" "$@" >/dev/null 2>&1 ||
+		fail "${name}: build_apk.sh failed"
+	got="$(cd "${repo}/dist" && LC_ALL=C && printf '%s ' *)"
+	[[ "${got% }" == "${want}" ]] || fail "${name}: dist holds '${got% }'"
+	(cd "${repo}/dist" && sha256sum -c --strict --quiet SHA256SUMS) || fail "${name}: bad checksums"
+	[[ "$(cat "${repo}/dist/VERSION")" == 1.2.3+45 ]] || fail "${name}: VERSION"
+	echo "ok   - ${name}"
+}
+
+expect_dist "without a signing key the APK is named debug-signed" \
+	"SHA256SUMS VERSION raumfreund-1.2.3-debugsigned.apk"
+mkdir -p "${repo}/android" && : >"${repo}/android/key.properties"
+expect_dist "with a signing key, --aab adds the app bundle" \
+	"SHA256SUMS VERSION raumfreund-1.2.3.aab raumfreund-1.2.3.apk" --aab
+grep -q 'raumfreund-1.2.3.aab$' "${repo}/dist/SHA256SUMS" || fail "bundle not in SHA256SUMS"
+
+status=0
+CALLS="${calls}" RAUMFREUND_ROOT="${repo}" FAKE_BUILD_FAILS=1 "${script}" >/dev/null 2>&1 || status=$?
+[[ ${status} -eq 1 ]] || fail "failed build: want exit 1, got ${status}"
+[[ -z "$(ls -A "${repo}/dist")" ]] || fail "a failed build left artifacts in dist"
+echo "ok   - a failed build leaves no earlier artifacts behind"
+
+: >"${calls}"
+status=0
+CALLS="${calls}" RAUMFREUND_ROOT="${repo}" "${script}" --bogus >/dev/null 2>&1 || status=$?
+[[ ${status} -eq 2 && ! -s "${calls}" ]] || fail "unknown argument: exit ${status}"
+echo "ok   - an unknown argument is a usage error and builds nothing"
 echo "all build_apk tests passed"

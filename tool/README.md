@@ -62,8 +62,8 @@ fingerprints in `config/` for the debug and the production signature checks.
 `check_release_version.sh` and `publish_release.sh`. `lib/build_provenance.sh`
 appends `-dirty` to a build commit for `build_apk.sh`, `build_sbom.sh` and
 `docker_check.sh`.
-The tests in `tests/` use fake `git`, `gh`, `flutter` and SDK commands or
-temporary repositories; they never publish or push.
+The tests in `tests/` use fake `git`, `gh`, `flutter`, `curl` and SDK commands
+or temporary repositories; they never publish, push, download or install.
 
 ## Pinned binary tools
 

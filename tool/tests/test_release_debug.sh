@@ -55,6 +55,8 @@ echo build_apk >>"${CALLS}"
 mkdir -p "$(dirname "$0")/../dist" && cd "$(dirname "$0")/../dist"
 echo apk >raumfreund-1.2.3-debugsigned.apk && echo 1.2.3+45 >VERSION
 sha256sum raumfreund-1.2.3-debugsigned.apk >SHA256SUMS
+[[ "${FAKE_APK_CHANGED:-}" != 1 ]] || echo changed >>raumfreund-1.2.3-debugsigned.apk
+[[ "${FAKE_NO_APK:-}" != 1 ]] || rm raumfreund-1.2.3-debugsigned.apk
 EOF
 	write_stub "${fake}/tool/build_sbom.sh" <<'EOF'
 echo "build_sbom $*" >>"${CALLS}"
@@ -146,8 +148,10 @@ EOF
 
 setup_sdk_stubs() {
 	write_stub "${sdk}/aapt2" <<'EOF'
+echo "package: name='${FAKE_PACKAGE:-it.marcelpetrick.raumfreund}'" \
+	"versionCode='${FAKE_CODE:-45}' versionName='${FAKE_NAME:-1.2.3}'"
+[[ -z "${FAKE_PERMISSION:-}" ]] || echo "uses-permission: name='${FAKE_PERMISSION}'"
 cat <<'OUT'
-package: name='it.marcelpetrick.raumfreund' versionCode='45' versionName='1.2.3'
 minSdkVersion:'24'
 targetSdkVersion:'36'
 uses-permission: name='android.permission.RECORD_AUDIO'
@@ -157,7 +161,8 @@ OUT
 EOF
 	write_stub "${sdk}/apksigner" <<'EOF'
 echo apksigner >>"${CALLS}"
-echo "Signer #1 certificate DN: CN=Android Debug, O=Android, C=US"
+[[ "${FAKE_APKSIGNER_FAILS:-}" != 1 ]] || exit 1
+echo "Signer #1 certificate DN: ${FAKE_DN:-CN=Android Debug, O=Android, C=US}"
 echo "Signer #1 certificate SHA-256 digest: ${FAKE_CERT:-0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef}"
 [[ -z "${FAKE_SECOND_SIGNER:-}" ]] || echo "Signer #2 certificate SHA-256 digest: ${FAKE_SECOND_SIGNER}"
 EOF
@@ -286,6 +291,30 @@ test_certificate_pin() {
 	write_pin '01:23:45:67:89:AB:CD:EF:01:23:45:67:89:AB:CD:EF:01:23:45:67:89:AB:CD:EF:01:23:45:67:89:AB:CD:EF'
 }
 
+# Whatever the build left in dist/ is published only if it is the expected,
+# unchanged, offline, debug-signed APK; else nothing is tagged or pushed.
+test_artifact_checks() {
+	local case_env
+	for case_env in "FAKE_NO_APK=1|was not built" \
+		"FAKE_APK_CHANGED=1|SHA256SUMS check failed" \
+		"FAKE_PACKAGE=com.example.other|unexpected package com.example.other" \
+		"FAKE_CODE=44|versionCode 44 != 45" \
+		"FAKE_NAME=1.2.2|versionName mismatch" \
+		"FAKE_PERMISSION=android.permission.INTERNET|APK requests android.permission.INTERNET" \
+		"FAKE_APKSIGNER_FAILS=1|apksigner verify failed" \
+		"FAKE_DN=CN=Somebody Else|not signed with the Android debug certificate"; do
+		run_release 1 "${case_env#*|}" "${env_base[@]}" "${case_env%%|*}" "${script}"
+		expect_call '^build_apk$'
+		expect_no_call '^build_sbom --output|git .*(tag -a|push)|gh release create'
+	done
+	run_release 0 'android.permission.CAMERA, microphone, vibration; no Internet' \
+		"${env_base[@]}" FAKE_PERMISSION=android.permission.CAMERA "${script}" --dry-run
+	chmod -x "${sdk}/aapt2"
+	run_release 2 'aapt2/apksigner missing' "${env_base[@]}" "${script}"
+	expect_no_call '^build_apk$'
+	chmod +x "${sdk}/aapt2"
+}
+
 # Every release carries a validated SBOM of exactly its APK; without one
 # nothing is tagged, pushed or published.
 test_sbom() {
@@ -310,6 +339,12 @@ test_repository_binding() {
 	run_release 0 "published ${tag}" "${env_base[@]}" \
 		FAKE_ORIGIN_URL=git@github.com:marcelpetrick/Raumfreund.git "${script}"
 	expect_call 'gh release create .*--repo marcelpetrick/Raumfreund'
+	run_release 0 "published ${tag}" "${env_base[@]}" \
+		FAKE_ORIGIN_URL=ssh://git@github.com/marcelpetrick/Raumfreund "${script}"
+	expect_call 'gh release create .*--repo marcelpetrick/Raumfreund'
+	run_release 1 'cannot derive the GitHub repository' "${env_base[@]}" \
+		FAKE_ORIGIN_URL=https://github.com/a/b/c.git "${script}"
+	expect_no_call '^build_apk$|gh release create'
 }
 
 # The build takes minutes; what changes meanwhile is never tagged.
@@ -390,6 +425,7 @@ test_changelog_failures
 test_dry_run
 test_changelog_range
 test_certificate_pin
+test_artifact_checks
 test_sbom
 test_repository_binding
 test_changes_during_build

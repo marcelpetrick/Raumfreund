@@ -47,6 +47,18 @@
   an open feature. The evaluated shell mutation runner gives a kill for any
   nonzero test-command exit, including a failed harness. Individual tests
   detecting deliberate regressions do not establish an aggregate score.
+- **Shell line coverage, 2026-12-24** No collector or figure: bash 5.3.20
+  xtrace `LINENO` is not line-exact. Multi-line assignments, arrays and `[[ ]]`
+  report their last line, heredoc substitutions and `EXIT` trap strings report
+  other lines, and multi-line `$( )` and `< <( )` report later ones, which can
+  mark unrun lines as run. Continuation lines, case labels, array elements,
+  heredoc bodies and embedded awk never appear; `render_index.sh` (`sh`) left
+  no trace. A later collector must take command spans from a bash parser for
+  hits and line totals, match traced commands against them, leave the
+  unattributable unmeasured (awk is not covered by a shell figure), map tested
+  script copies (`check_secrets.sh`, `flutter.sh`, `install_tools.sh`) by
+  content, and pass known-outcome fixtures (not yet written) on the bash
+  versions of the developer machine and CI.
 - **Next review** Validate coverage and mutation collectors using fixtures
   with independently known outcomes. Include shell and all app/tool
   targets, then enforce the aggregate 99% line, 99% branch and 80% mutation
