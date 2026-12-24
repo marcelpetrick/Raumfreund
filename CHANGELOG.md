@@ -165,3 +165,4 @@ these lines (see docs/releasing.md).
 * v0.13.36 adds tests for the wait for CI and for a late alarm failure, and more file APIs to the privacy check
 * v0.13.37 keeps the alarm shown on devices without a vibrator when only vibration is switched on, and completes the list of tools the local pipeline needs
 * v0.13.38 announces failed measurements to screen readers, names limits the correction makes unreachable, hides an unknown star balance in the shop and moves the winter candles off the toys
+* v0.13.39 updates four packages of the lint tools (pygments, markdown-it, minimatch, re2js)

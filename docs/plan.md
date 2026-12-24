@@ -10,6 +10,18 @@ is [`vision.md`](vision.md); the binding workflow is
 [`AGENTS.md`](../AGENTS.md). Every package lands as an atomic Conventional Commit,
 versioned with `tool/bump_version.sh`, after a green `./localPipeline.sh`.
 
+## Completed: release and maintenance (2026-12-24)
+
+- `93ac2f2` (0.13.38): CI and Docker workflow green; published on the owner's
+  request as `debug-v0.13.38-build162`, with checksums and SBOM verified.
+- Every pinned version was compared with its registry on 2026-12-24. Only four
+  packages of the lint tools were outdated: pygments 2.21.1, markdown-it
+  15.2.1, minimatch 11.0.22 and re2js 2.13.0, updated in 0.13.39.
+- Unchanged and still deferred: AGP 9.5.3 (#25), Kotlin 2.5.0 (#26) and ktlint
+  2.0.0, see [`toolchain.md`](toolchain.md); mutation testing (owner).
+- No open security alert. The app is the same as in 0.13.38, so there is no
+  new APK release.
+
 ## Completed: fifth review of code and documents (2026-12-23)
 
 Owner request of 2026-12-23: finish what is left, review again and fix all
