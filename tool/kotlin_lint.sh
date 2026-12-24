@@ -12,8 +12,8 @@
 # RAUMFREUND_TOOLS_BIN to use another directory with the same tools.
 #
 # CLIs instead of Gradle plugins: detekt 1.23.8 is built against Kotlin
-# 2.0.21 and its Gradle plugin hooks into the legacy AGP variant API (it ran
-# here only because the Flutter template still sets android.newDsl=false).
+# 2.0.21 and its Gradle plugin hooks into the legacy AGP variant API, which
+# is not available here because gradle.properties sets android.newDsl=true.
 # The CLIs run on their own classpath, independent of the Kotlin 2.4/AGP 9.3
 # build, are pinned by version and need no network access at build time.
 # detekt uses config/detekt.yml on top of its defaults.

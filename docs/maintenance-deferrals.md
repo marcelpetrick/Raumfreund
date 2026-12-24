@@ -2,24 +2,32 @@
 
 ## MR-2026-12-09-01 Android build diagnostics
 
-- **Status** Open, no exception approved.
-- **Scope** Flutter 3.47.9 and 3.50.2 to 3.50.4, Android Gradle Plugin 9.1.0 and 9.3.3,
-  and Android preference plugin 2.5.4 and 2.5.5.
-- **Observed** Fresh native builds report that `android.builtInKotlin=false`
-  and `android.newDsl=false` are deprecated. AGP 9.3.3 also reports obsolete
-  variant APIs. The 3.50.2 project template still sets both opt-outs and the
-  preference plugin still uses the legacy Gradle DSL.
-- **Attempt** Updated the isolated candidate to the Flutter 3.50.2 template
-  line and ran native tests and Android lint. Those checks passed, and the
-  new template still emitted the diagnostics. Flutter's own Gradle plugin
-  also emitted Kotlin deprecation warnings. Checked again on 2026-12-22 with
-  Flutter 3.50.3 and 3.50.4 and AGP 9.3.3: the build passes with the same
-  diagnostics.
-- **Impact** AGP 10 is expected to remove the opt-outs. A production
-  release remains blocked under the warning policy.
-- **Next review** Evaluate the next stable Flutter template and plugin
-  release. Try the built-in Kotlin and new DSL migration in an isolated
-  candidate, and verify the preference JNI contract in the minified APK.
+- **Status** Open for third-party warnings, no exception approved. The
+  opt-outs `android.builtInKotlin=false` and `android.newDsl=false` were
+  removed on 2026-12-24; both flags are now `true`.
+- **Scope** Flutter 3.50.4, Android Gradle Plugin (AGP) 9.3.3, Kotlin 2.4.21,
+  Gradle 9.9.4 and `shared_preferences_android` 2.5.5.
+- **Evidence** With both flags `true`, the pipeline steps `native`, `apk` and
+  `privacy` pass, including the JNI check of the minified APK. The opt-out
+  and obsolete variant API warnings are gone. `android.newDsl=true` alone
+  fails, because Flutter then applies `org.jetbrains.kotlin.android`, which
+  is "not compatible with AGP's 9.0 new DSL".
+- **Remaining** A full debug build with `--warning-mode all --rerun-tasks`
+  still reports these warnings. None comes from this repository's build files
+  or from a plugin package:
+  - Flutter's Gradle plugin, compiler warnings: annotation targets in
+    `Deeplink.kt`, the deprecated `Project.properties` in `FlutterPlugin.kt`
+    and `VersionFetcher.kt`, a condition that is always true in
+    `FlutterPluginUtils.kt`.
+  - Flutter's Gradle plugin, Gradle 10 errors: `Project` objects as
+    dependencies (`PluginHandler.kt`) and `Task.project` at execution time
+    (`compileFlutterBuildDebug`).
+  - AGP: `Configuration.setVisible`, to be removed in Gradle 11.
+- **Impact** The build works with Gradle 9.9.4, but Gradle 10 needs a fixed
+  Flutter release. A production release remains blocked under the warning
+  policy.
+- **Next review** With the next stable Flutter or AGP release, repeat the
+  build above and compare `build/reports/problems/problems-report.html`.
 
 ## MR-2026-12-09-02 Repository-wide quality measurement
 

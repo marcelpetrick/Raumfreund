@@ -19,7 +19,7 @@ checks, production signing, mutation testing (owner) and #25/#26 (Flutter).
 
 | Work | Owner | Status |
 | --- | --- | --- |
-| Remove the AGP opt-outs, or record what blocks it (MR-2026-12-09-01) | Android package | running |
+| Remove the AGP opt-outs, or record what blocks it (MR-2026-12-09-01) | Android package | done in 0.13.41: both flags are `true`; the warnings that are left come from Flutter and AGP |
 | Reproduce #21 again and check that the fix covers it | Settings package | a second cause found and fixed in 0.13.40: scrolling to Save with a finger on a slider changed the limit (79 became 113 in the test); a tap on the track no longer sets a value; #21 stays open until the owner confirms |
 | Line coverage of the shell scripts (part of MR-2026-12-09-02) | Tooling package | running |
 | Check the four languages and the screen reader labels | Language package | running |

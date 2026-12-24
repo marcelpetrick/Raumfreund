@@ -28,6 +28,10 @@ Flutter 3.50.4 generates, because that is the combination the Flutter team
 tests; a newer minor or major release of AGP or Kotlin is not adopted ahead of
 Flutter. Bug-fix releases within the template's line are adopted once the full
 pipeline is green: Kotlin 2.4.21 is a patch release of the template's 2.4.20.
+`android/gradle.properties` deviates from the template in one point: it sets
+`android.builtInKotlin` and `android.newDsl` to `true` instead of `false`,
+because the opt-outs are deprecated and AGP 10 removes them. The lines must
+stay, because `flutter build` adds a missing flag again as `false`.
 Gradle follows the newest release of the major version the pinned AGP
 supports (9.x for AGP 9.3.3), again only after a green pipeline.
 For this reason the proposals for AGP 9.5.3 and Kotlin 2.5.0 (pull
