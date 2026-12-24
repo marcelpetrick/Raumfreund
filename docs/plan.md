@@ -20,10 +20,10 @@ checks, production signing, mutation testing (owner) and #25/#26 (Flutter).
 | Work | Owner | Status |
 | --- | --- | --- |
 | Remove the AGP opt-outs, or record what blocks it (MR-2026-12-09-01) | Android package | done in 0.13.41: both flags are `true`; the warnings that are left come from Flutter and AGP |
-| Reproduce #21 again and check that the fix covers it | Settings package | a second cause found and fixed in 0.13.40: scrolling to Save with a finger on a slider changed the limit (79 became 113 in the test); a tap on the track no longer sets a value; #21 stays open until the owner confirms |
+| Reproduce #21 again and check that the fix covers it | Settings package | a second cause found and fixed in 0.13.40: scrolling to Save with a finger on a slider changed the limit (79 became 113 in the test); a tap on the track no longer sets a value; the correction got minus and plus buttons in 0.13.44; #21 stays open until the owner confirms |
 | Line coverage of the shell scripts (part of MR-2026-12-09-02) | Tooling package | not measurable reliably with a bash trace, reason recorded; 0.13.42 adds tests for the refusals of the release, signing, build and download scripts |
 | Check the four languages and the screen reader labels | Language package | done in 0.13.43: eleven texts corrected; shop and About are read in order, with headings and named values; native speakers and TalkBack stay open for the owner |
-| Review in a fresh context, full gate, push, CI | Coordinator | next |
+| Review in a fresh context, full gate, push, CI | Coordinator | one medium and four low findings, all fixed before the commits; the full local gate passed for every commit. CI for `168f06a` stopped at the JDK setup, because Adoptium had taken its download API offline while it investigates a security incident; repeat CI once it is back, then publish the debug release of 0.13.44 |
 
 ## Completed: release and maintenance (2026-12-24)
 

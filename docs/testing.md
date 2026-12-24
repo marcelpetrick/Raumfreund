@@ -88,6 +88,8 @@ Open device acceptance work:
 
 - microphone permission and settings redirection on two manufacturers;
 - occupied/interrupted microphone behavior;
+- lower the red limit, scroll down to **Speichern** with a finger on a slider,
+  save and reopen Settings: the limit is unchanged (issue #21);
 - vibration availability and alarm audibility;
 - background/foreground behavior and a 30-minute thermal soak, including
   the sleep and wake-up of ADR 0005 (see below);

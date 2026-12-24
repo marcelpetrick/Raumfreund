@@ -3,7 +3,7 @@
 
 // Issue #21 ("max threshold can't be lowered"): Save is below the fold on a
 // phone, so after lowering red the user scrolls down, often with the finger
-// on one of the wide sliders. That scroll must not move a limit.
+// on one of the wide sliders. That scroll must not change any setting.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -14,23 +14,38 @@ import 'package:raumfreund/features/settings/presentation/settings_page.dart';
 import '../../../shared/widgets/test_app.dart';
 
 void main() {
-  for (final (index, name) in [(0, 'yellow'), (1, 'red')]) {
-    testWidgets('scrolling with a finger on the $name slider keeps a lowered '
-        'red limit', (tester) async {
+  const straight = Offset(0, -15);
+  const slanted = Offset(4, -15);
+  for (final (index, name, step) in const [
+    (0, 'yellow', straight),
+    (1, 'red', straight),
+    (1, 'red', slanted),
+    (2, 'correction', straight),
+    (3, 'alarm delay', straight),
+  ]) {
+    final kind = step == slanted ? 'slanted' : 'straight';
+    testWidgets('a $kind scroll from the $name slider changes nothing', (
+      tester,
+    ) async {
       final saves = await _open(tester);
       await tester.tap(
         find.byTooltip(l10nDe.settingsDecrease(l10nDe.settingsRedLabel)),
       );
       await tester.pumpAndSettle();
 
-      await _scrollFrom(tester, find.byType(Slider).at(index));
+      await _scrollFrom(tester, find.byType(Slider).at(index), step);
 
       final save = find.text(l10nDe.settingsSave);
       await tester.ensureVisible(save);
       await tester.pumpAndSettle();
       await tester.tap(save);
       await tester.pumpAndSettle();
-      expect(saves.single.thresholds, Thresholds(yellowDb: 60, redDb: 79));
+      expect(
+        saves.single,
+        AppSettings.defaults.copyWith(
+          thresholds: Thresholds(yellowDb: 60, redDb: 79),
+        ),
+      );
     });
   }
 
@@ -58,19 +73,14 @@ void main() {
   });
 }
 
-/// Rests a finger on [slider], right of both limits, and then swipes up.
-Future<void> _scrollFrom(WidgetTester tester, Finder slider) async {
-  final rect = tester.getRect(slider);
-  final gesture = await tester.startGesture(
-    Offset(rect.right - 60, rect.center.dy),
-  );
-  // A slider hears of a touch after 100 ms, even if the page then scrolls.
-  await tester.pump(const Duration(milliseconds: 150));
-  for (var step = 0; step < 10; step++) {
-    await gesture.moveBy(const Offset(0, -15));
-    await tester.pump(const Duration(milliseconds: 16));
-  }
-  await gesture.up();
+/// Rests a finger on [slider], right of its thumb, and then swipes up in ten
+/// moves of [step].
+Future<void> _scrollFrom(
+  WidgetTester tester,
+  Finder slider,
+  Offset step,
+) async {
+  await tester.ensureVisible(slider);
   await tester.pumpAndSettle();
   final page = tester.state<ScrollableState>(
     find.descendant(
@@ -78,7 +88,20 @@ Future<void> _scrollFrom(WidgetTester tester, Finder slider) async {
       matching: find.byType(Scrollable),
     ),
   );
-  expect(page.position.pixels, greaterThan(0), reason: 'the page scrolled');
+  final before = page.position.pixels;
+  final rect = tester.getRect(slider);
+  final gesture = await tester.startGesture(
+    Offset(rect.right - 60, rect.center.dy),
+  );
+  // A slider hears of a touch after 100 ms, even if the page then scrolls.
+  await tester.pump(const Duration(milliseconds: 150));
+  for (var move = 0; move < 10; move++) {
+    await gesture.moveBy(step);
+    await tester.pump(const Duration(milliseconds: 16));
+  }
+  await gesture.up();
+  await tester.pumpAndSettle();
+  expect(page.position.pixels, greaterThan(before), reason: 'page scrolled');
 }
 
 /// Opens Settings with the default limits (60 / 80 dB) on a phone; returns

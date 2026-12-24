@@ -243,10 +243,24 @@ class _SettingsPageState extends State<SettingsPage> {
       icon: Icons.tune_rounded,
       color: AppColors.lavender,
       children: [
-        Row(
+        // Wraps at large text, where the name does not fit beside the buttons.
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            Expanded(child: Text(l10n.settingsCalibrationLabel)),
-            Text(_signedDb(l10n, value)),
+            Text(
+              l10n.settingsCalibrationLabel,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            _StepButtons(
+              name: l10n.settingsCalibrationLabel,
+              value: value,
+              valueText: _signedDb(l10n, value),
+              min: AppSettings.minCalibrationDb,
+              max: AppSettings.maxCalibrationDb,
+              color: AppColors.lavender,
+              onChanged: _setCalibration,
+            ),
           ],
         ),
         _calibrationSlider(l10n, value),
@@ -268,8 +282,7 @@ class _SettingsPageState extends State<SettingsPage> {
         allowedInteraction: _sliderInteraction,
         label: _signedDb(l10n, value),
         semanticFormatterCallback: (next) => _signedDb(l10n, next.round()),
-        onChanged: (next) =>
-            _update(_draft.copyWith(calibrationCorrectionDb: next.round())),
+        onChanged: (next) => _setCalibration(next.round()),
       ),
     ),
   );
@@ -393,6 +406,9 @@ class _SettingsPageState extends State<SettingsPage> {
       ),
     );
   }
+
+  void _setCalibration(int value) =>
+      _update(_draft.copyWith(calibrationCorrectionDb: value));
 
   void _restoreDefaults() {
     setState(() {
@@ -647,24 +663,14 @@ class _ThresholdControl extends StatelessWidget {
             Expanded(
               child: Text(name, style: Theme.of(context).textTheme.titleMedium),
             ),
-            IconButton(
-              onPressed: value <= min ? null : () => onChanged(value - 1),
-              tooltip: l10n.settingsDecrease(name),
-              icon: const Icon(Icons.remove_rounded),
-            ),
-            SizedBox(
-              width: 72,
-              child: Text(
-                l10n.settingsDbValue(value),
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.titleMedium
-                    ?.copyWith(color: color),
-              ),
-            ),
-            IconButton(
-              onPressed: value >= max ? null : () => onChanged(value + 1),
-              tooltip: l10n.settingsIncrease(name),
-              icon: const Icon(Icons.add_rounded),
+            _StepButtons(
+              name: name,
+              value: value,
+              valueText: l10n.settingsDbValue(value),
+              min: min,
+              max: max,
+              color: color,
+              onChanged: onChanged,
             ),
           ],
         ),
@@ -691,6 +697,56 @@ class _ThresholdControl extends StatelessWidget {
       ),
     ),
   );
+}
+
+/// Minus and plus buttons around a dB value, disabled at [min] and [max].
+class _StepButtons extends StatelessWidget {
+  const _StepButtons({
+    required this.name,
+    required this.value,
+    required this.valueText,
+    required this.min,
+    required this.max,
+    required this.color,
+    required this.onChanged,
+  });
+
+  final String name;
+  final int value;
+  final String valueText;
+  final int min;
+  final int max;
+  final Color color;
+  final ValueChanged<int> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        IconButton(
+          onPressed: value <= min ? null : () => onChanged(value - 1),
+          tooltip: l10n.settingsDecrease(name),
+          icon: const Icon(Icons.remove_rounded),
+        ),
+        SizedBox(
+          width: 72,
+          child: Text(
+            valueText,
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.titleMedium
+                ?.copyWith(color: color),
+          ),
+        ),
+        IconButton(
+          onPressed: value >= max ? null : () => onChanged(value + 1),
+          tooltip: l10n.settingsIncrease(name),
+          icon: const Icon(Icons.add_rounded),
+        ),
+      ],
+    );
+  }
 }
 
 /// Alarm delay stepper: minus/plus buttons around a 1 s slider.
