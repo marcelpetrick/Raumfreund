@@ -25,7 +25,10 @@ select = [
 ]
 
 [tool.ruff.lint.isort]
-known-first-party = ["check_license_inventory", "fixtures", "fnlen", "generate_sbom"]
+known-first-party = [
+  "check_license_inventory", "cyclonedx_document", "fixtures", "fnlen", "generate_sbom",
+  "validate_cyclonedx",
+]
 
 [tool.ruff.lint.per-file-ignores]
 # pytest's idiom is the bare assert statement (bandit S101 targets

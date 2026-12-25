@@ -212,22 +212,23 @@ shop](architecture.md#star-shop).
 flowchart LR
     Source[Source and pinned toolchain] --> Local[localPipeline.sh]
     Local --> Checks[Format, analysis, tests, coverage, security and Android checks]
-    Checks --> Sbom[Generate and validate the SPDX SBOM]
+    Checks --> Sbom[Generate and validate the SPDX and CycloneDX SBOMs]
     Checks --> Docker[Build and verify Docker download image]
     Source --> CI[GitHub CI: selected local gate steps]
     Source --> DCI[GitHub Docker workflow: build and verify image]
     Checks --> Debug[Local debug release script]
-    Debug --> DebugRelease[Debug tag, APK, checksums and SBOM]
+    Debug --> DebugRelease[Debug tag, APK, checksums and SBOMs]
     Source --> Prod[Production tag vX.Y.Z]
     Prod --> Release[Release workflow: full gate and signed artifacts]
-    Release --> ProdRelease[APK, AAB, checksums, SBOM and provenance]
+    Release --> ProdRelease[APK, AAB, checksums, SBOMs and provenance]
 ```
 
 1. On a supported Linux host, `./localPipeline.sh` checks the pinned Flutter
    SDK and tools, resolves locked dependencies, runs formatting and static
    analysis, function-length and tooling checks, tests and the 99% line and branch
    coverage gate. It also runs Android checks, builds APKs, checks privacy and
-   licenses, writes and validates the SPDX SBOM of the release APK, and builds and verifies the Docker image. Logs are written under
+   licenses, writes and validates the SPDX and CycloneDX SBOMs of the release
+   APK, and builds and verifies the Docker image. Logs are written under
    `reports/pipeline/`.
 2. GitHub CI splits selected steps from that same script into static, test and
    Android jobs. The Docker workflow separately builds and verifies the image;
@@ -241,13 +242,14 @@ flowchart LR
 3. For a **debug release**, after a clean pushed commit and green checks,
    `tool/release_debug.sh --dry-run` builds and verifies locally. The normal
    invocation rebuilds, verifies and publishes a `debug-vX.Y.Z-buildN` tag and
-   APK with checksums and its SBOM. It uses the machine's Android debug certificate so updates can install
-   over previous debug releases signed with the same key. It is not a Play or
-   production-signed build.
+   APK with checksums and its SBOMs. It uses the machine's Android debug
+   certificate so updates can install over previous debug releases signed with
+   the same key. It is not a Play or production-signed build.
 4. A **production release** uses a matching `vX.Y.Z` tag. The release workflow
    checks version consistency, runs the full gate on that commit, uses the
    protected release environment's signing secrets, and produces a signed APK
-   and AAB, checksums, an SPDX SBOM (same generator as in the pipeline) and
+   and AAB, checksums, SPDX and CycloneDX SBOMs (same generator as in the
+   pipeline) and
    provenance before publishing. Missing signing secrets or a certificate other
    than the pinned one fail the workflow; real-device acceptance remains a separate
    requirement.

@@ -35,9 +35,9 @@
 #   apk         flutter build apk --debug
 #   privacy     privacy gate: source scan + release APK permissions (tool/check_privacy.sh),
 #               JNI symbol verification, then the Android license inventory
-#   sbom        SPDX SBOM of that release APK, checked with the official SPDX
-#               validator (tool/build_sbom.sh), into reports/sbom/; needs the
-#               output of the tools, deps and privacy steps
+#   sbom        SPDX and CycloneDX SBOMs of that release APK, checked with the
+#               official validators (tool/build_sbom.sh), into reports/sbom/;
+#               needs the output of the tools, deps and privacy steps
 #   docker      build the Docker image and verify it (tool/docker_check.sh)
 #
 # Usage:

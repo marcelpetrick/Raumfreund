@@ -79,6 +79,11 @@ expect_order() {
 expect_order '^tool/build_apk\.sh --aab' '^tool/verify_upload_signature\.sh dist/' \
 	'tool/build_sbom\.sh .*\.apk.*\.aab' 'sha256sum' 'attest-build-provenance'
 ok "signer and SBOM are checked before checksums and attestation"
+# build_sbom.sh writes NAME.cdx.json beside NAME.spdx.json, so both must land in
+# dist/, where the checksums and the publish job take every file.
+grep -qF -- 'tool/build_sbom.sh --output "dist/' <<<"$(build_steps)" ||
+	fail "the SBOMs are not written to dist/"
+ok "both SBOMs are written to dist/"
 [[ "$(build_steps)" != *sbom-action* ]] || fail "a second SBOM source is back"
 ok "the repository's generator is the only SBOM source"
 

@@ -23,7 +23,7 @@ testing.
    commit. Create and push the matching signed tag `vX.Y.Z` on that commit.
 4. The Release workflow checks tag/version/changelog consistency, reruns the
    gate, materializes signing data, builds APK/AAB, checks the signing
-   certificate, writes the validated [SPDX SBOM](#software-bill-of-materials)
+   certificate, writes the validated [SBOMs](#software-bill-of-materials)
    and checksums, attests artifacts and publishes through the `release`
    environment.
 
@@ -137,28 +137,55 @@ production builds only through the Release workflow.
 ## Software bill of materials
 
 Every production and debug release contains `raumfreund-X.Y.Z.spdx.json`, an
-SPDX 2.3 document that lists what the app ships: the app, the Dart runtime
+SPDX 2.3 document, and `raumfreund-X.Y.Z.cdx.json`, a CycloneDX 1.6 document
+with the same content. Both list what the app ships: the app, the Dart runtime
 packages, Flutter framework, engine and Dart runtime, the Android libraries,
 and the bundled font, shaders and alarm sound, each with version (or
-checksum) and licence. It names the published APK (and AAB) with SHA-1 and
-SHA-256. Build tools and test packages are not in it.
+checksum) and licence. They name the published APK (and AAB) with SHA-1 and
+SHA-256. Build tools and test packages are not in them.
 
 `tool/build_sbom.sh` is the only source. It takes versions from the build and
 licences from [`third-party-licenses.md`](third-party-licenses.md), fails when
 the two differ, a licence is missing or the app bundles an unknown asset, font
-or sound, and validates the result with the official SPDX validator
-(`spdx-tools`). The pipeline step `sbom` does the same for every commit
-(`reports/sbom/`, CI artifact `raumfreund-sbom`). To check a downloaded file
-yourself:
+or sound, and validates the results with the official SPDX validator
+(`spdx-tools`) and the strict validator of the official CycloneDX library
+(`cyclonedx-python-lib`). Either both files are written or neither. The pipeline
+step `sbom` does the same for every commit (`reports/sbom/`, CI artifact
+`raumfreund-sbom`). To check downloaded files yourself:
 
 ```sh
 .toolchain/venv/bin/python -m spdx_tools.spdx.clitools.pyspdxtools \
   --infile raumfreund-X.Y.Z.spdx.json
+.toolchain/venv/bin/python -I tool/license_inventory/validate_cyclonedx.py \
+  raumfreund-X.Y.Z.cdx.json
 ```
 
 No output and exit code 0 mean valid. The same commit and artifacts give the
 same bytes. The licences of the Android libraries are the documented ones, not
 re-read from their POM files (see the open points of the inventory).
+
+In the CycloneDX file the `bom-ref` of an element is its SPDX identifier. The
+SPDX relationships appear as follows; the generator fails on any other one and
+checks that every `bom-ref` is unique and every reference exists.
+
+| SPDX | CycloneDX |
+| --- | --- |
+| `DESCRIBES` | the app is `metadata.component`; APK and AAB are `file` components |
+| `DEPENDS_ON` | `dependencies` |
+| `CONTAINS` | property `raumfreund:sbom:contained-in` of the contained component: the `bom-ref` of its container (for example the engine for the Dart runtime, the app for the alarm sound) |
+| `GENERATED_FROM` | `pedigree.ancestors` (the recordings of the alarm sound, the app of an APK) |
+
+All components are at the top level, because scanners such as Trivy drop nested
+ones. A `dependencies` entry exists only where the dependencies are known (the
+app, the Flutter framework and the Dart packages); an empty list means none, a
+missing entry means unknown, as for the Android libraries. Maven components
+have `group` and `name`. The two sound recordings do not ship, so they appear
+only as ancestors of the alarm sound. The app as ancestor of an APK is a copy
+without `bom-ref`; its property `raumfreund:sbom:ref` names the original. The
+metadata property `raumfreund:sbom:commit` is the full commit, with `-dirty`
+for a build of a modified checkout.
+The explanation of a `LicenseRef-` licence is a property of the component that
+uses it, because a licence expression cannot carry a text.
 
 ## Debug APK release
 
@@ -179,7 +206,7 @@ tool/release_debug.sh             # same, then tags debug-vX.Y.Z-buildN and publ
    `origin` (an unreachable `origin` also stops it),
    `android/key.properties` is absent (that would be a production-signed
    build), `config/debug-release-certificate.sha256` holds one SHA-256
-   fingerprint and the SPDX validator is installed. A git query that fails
+   fingerprint and both SBOM validators are installed. A git query that fails
    (status, fetch, `HEAD`, `origin/main`, local or remote tag) stops it instead
    of counting as clean, equal or absent. It then collects the `CHANGELOG.md`
    entries since the previous debug release and stops if the current version
@@ -191,13 +218,13 @@ tool/release_debug.sh             # same, then tags debug-vX.Y.Z-buildN and publ
    certificate SHA-256 equals the pinned fingerprint (`apksigner`). The tools
    come from `$ANDROID_HOME`, `$ANDROID_SDK_ROOT` or
    `~/Android/Sdk/build-tools/36.0.0`. Then it writes and validates the
-   [SBOM](#software-bill-of-materials) of this APK and adds it to
-   `SHA256SUMS`; without a valid SBOM nothing is tagged.
+   [SBOMs](#software-bill-of-materials) of this APK and adds them to
+   `SHA256SUMS`; without valid SBOMs nothing is tagged.
 4. It renders release notes (debug warning, installation, commit, version,
    API levels, certificate and APK SHA-256, permissions, the collected
    `CHANGELOG.md` entries), creates and pushes the annotated tag and runs
    `gh release create --latest` with the APK, `SHA256SUMS`, `VERSION` and the
-   SBOM.
+   two SBOMs.
    Every `gh` call names `origin`'s repository with `--repo`, so the script
    may be started from any directory. The release is not a prerelease
    because the README download badge follows `/releases/latest`.

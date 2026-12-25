@@ -12,9 +12,9 @@
 # query that fails stops the run) -> collect the CHANGELOG entries since the
 # previous debug release (missing entry stops the run) -> tool/build_apk.sh ->
 # verify checksum, package, version, permissions and that the only signer is
-# the pinned debug certificate -> SPDX SBOM of this APK, validated and added to
-# SHA256SUMS (tool/build_sbom.sh) -> render release notes -> create and push
-# the annotated tag -> `gh release create --latest`.
+# the pinned debug certificate -> SPDX and CycloneDX SBOM of this APK,
+# validated and added to SHA256SUMS (tool/build_sbom.sh) -> render release
+# notes -> create and push the annotated tag -> `gh release create --latest`.
 # --dry-run does everything except tag, push and publish, and prints the notes.
 # Every gh call names origin's repository (--repo), independent of the
 # caller's directory.
@@ -212,17 +212,18 @@ verify_certificate() {
 		die "signing certificate ${digest} does not match the pinned debug certificate ${pin} (${cert_pin_file})"
 }
 
-# Prints the file name of the SBOM of a "X.Y.Z+N" version.
+# Prints the file names of the two SBOMs of a "X.Y.Z+N" version.
 sbom_name() { printf 'raumfreund-%s.spdx.json' "${1%+*}"; }
+cyclonedx_name() { printf 'raumfreund-%s.cdx.json' "${1%+*}"; }
 
-# Writes the validated SBOM of the verified APK and adds it to SHA256SUMS.
+# Writes the validated SBOMs of the verified APK and adds them to SHA256SUMS.
 add_sbom() {
 	local version="$1" name
 	name="$(sbom_name "${version}")"
 	"${root_dir}/tool/build_sbom.sh" --output "${dist}/${name}" \
 		--artifact "${dist}/raumfreund-${version%+*}-debugsigned.apk" ||
 		die "no valid SBOM; nothing tagged"
-	(cd "${dist}" && sha256sum -- "${name}" >>SHA256SUMS && sha256sum -c SHA256SUMS >/dev/null) ||
+	(cd "${dist}" && sha256sum -- "${name}" "$(cyclonedx_name "${version}")" >>SHA256SUMS && sha256sum -c SHA256SUMS >/dev/null) ||
 		die "SHA256SUMS check failed"
 }
 
@@ -279,6 +280,7 @@ certificate (see the certificate digest below).
 Use the attached \`SHA256SUMS\` file to verify the downloaded APK. The attached
 \`$(sbom_name "${version}")\` is an SPDX 2.3 software bill of materials: it lists
 every component of this APK with version and licence.
+\`$(cyclonedx_name "${version}")\` holds the same content as CycloneDX 1.6.
 NOTES
 }
 
@@ -377,7 +379,7 @@ publish() {
 	push_tag "${tag}"
 	gh_repo_call release create "${tag}" \
 		"${dist}/raumfreund-${version%+*}-debugsigned.apk" "${dist}/SHA256SUMS" "${dist}/VERSION" \
-		"${dist}/$(sbom_name "${version}")" \
+		"${dist}/$(sbom_name "${version}")" "${dist}/$(cyclonedx_name "${version}")" \
 		--title "Raumfreund ${version%+*}+${version#*+} – Debug APK" \
 		--notes-file "${notes}" --latest --verify-tag ||
 		recover_failed_release "${tag}"

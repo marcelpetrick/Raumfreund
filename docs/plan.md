@@ -10,6 +10,21 @@ is [`vision.md`](vision.md); the binding workflow is
 [`AGENTS.md`](../AGENTS.md). Every package lands as an atomic Conventional Commit,
 versioned with `tool/bump_version.sh`, after a green `./localPipeline.sh`.
 
+## In progress: SBOM formats of the releases (2026-12-25)
+
+Owner request of 2026-12-25: check that the release page has a proper SBOM, in
+SPDX and also in CycloneDX format. Finding: every release had a validated SPDX
+2.3 document that is covered by `SHA256SUMS`; CycloneDX was missing.
+
+| Work | Owner | Status |
+| --- | --- | --- |
+| Write and validate CycloneDX 1.6 from the same data, for debug and production releases | Tooling package | done in 0.13.45 |
+| Review in a fresh context | Review package | two medium and three low findings, all fixed: nested components that Trivy drops, unknown dependencies written as none, a modified checkout not visible, Maven group inside the name, sound recordings listed as shipped |
+| Full gate, push, CI, debug release of 0.13.45 with both files | Coordinator | next |
+
+Open: the file was not tried in Trivy, Grype or Dependency-Track. The
+dependencies between Android libraries are in neither document.
+
 ## In progress: remaining work without owner input (2026-12-24)
 
 Owner request of 2026-12-24: get everything done that is left and integrate
@@ -23,7 +38,7 @@ checks, production signing, mutation testing (owner) and #25/#26 (Flutter).
 | Reproduce #21 again and check that the fix covers it | Settings package | a second cause found and fixed in 0.13.40: scrolling to Save with a finger on a slider changed the limit (79 became 113 in the test); a tap on the track no longer sets a value; the correction got minus and plus buttons in 0.13.44; #21 stays open until the owner confirms |
 | Line coverage of the shell scripts (part of MR-2026-12-09-02) | Tooling package | not measurable reliably with a bash trace, reason recorded; 0.13.42 adds tests for the refusals of the release, signing, build and download scripts |
 | Check the four languages and the screen reader labels | Language package | done in 0.13.43: eleven texts corrected; shop and About are read in order, with headings and named values; native speakers and TalkBack stay open for the owner |
-| Review in a fresh context, full gate, push, CI | Coordinator | one medium and four low findings, all fixed before the commits; the full local gate passed for every commit. CI for `168f06a` stopped at the JDK setup, because Adoptium had taken its download API offline while it investigates a security incident; repeat CI once it is back, then publish the debug release of 0.13.44 |
+| Review in a fresh context, full gate, push, CI | Coordinator | one medium and four low findings, all fixed before the commits; the full local gate passed for every commit. CI for `168f06a` stopped at the JDK setup, because Adoptium had taken its download API offline while it investigated a security incident. It was back on 2026-12-25: CI and the Docker workflow for `3eca320` are green on the second attempt, the image is published. 0.13.44 is published as `debug-v0.13.44-build168` |
 
 ## Completed: release and maintenance (2026-12-24)
 

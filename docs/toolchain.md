@@ -46,9 +46,10 @@ app, so a Kotlin update changes a shipped library. The privacy step therefore
 fails until the Android rows of `docs/third-party-licenses.md` name the new
 `kotlin-stdlib` version; update the inventory in the same commit.
 
-The SPDX validator `spdx-tools` 0.8.5 is part of the hash-locked Python tools
-(`tool/requirements-dev.txt`). The SBOM generator itself needs only the system
-Python 3.11 or newer.
+The SPDX validator `spdx-tools` 0.8.5 and the CycloneDX validator
+`cyclonedx-python-lib[json-validation]` 11.14.0 are part of the hash-locked
+Python tools (`tool/requirements-dev.txt`). The SBOM generator itself needs only
+the system Python 3.11 or newer.
 
 The Gradle distribution has a pinned SHA-256 and CI validates the committed
 wrapper before executing it. Android release verification uses exactly

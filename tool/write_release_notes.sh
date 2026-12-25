@@ -26,4 +26,4 @@ printf 'Download the APK below and open it on an Android 7.0 or newer device. '
 printf 'Android may ask you to allow installation from this source.\n\n'
 printf 'Raumfreund works offline, stores no audio and is not a calibrated sound-level meter.\n\n'
 printf '## Verification\n\n'
-printf '%s\n' "Use \`SHA256SUMS\` to verify downloads. The release also contains an SPDX SBOM and licence notices."
+printf '%s\n' "Use \`SHA256SUMS\` to verify downloads. The release also contains an SBOM in SPDX 2.3 and CycloneDX 1.6 format, and licence notices."

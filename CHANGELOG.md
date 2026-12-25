@@ -171,3 +171,4 @@ these lines (see docs/releasing.md).
 * v0.13.42 adds tests for what the release, signing, build and download scripts must refuse, and records why shell coverage is not measured
 * v0.13.43 corrects eleven English, Croatian and Chinese texts and lets screen readers read the star shop and the About page in order, with headings and named values
 * v0.13.44 adds minus and plus buttons to the microphone correction, like those of the limits
+* v0.13.45 adds a CycloneDX 1.6 software bill of materials beside the SPDX one to every release, checked with the official validator

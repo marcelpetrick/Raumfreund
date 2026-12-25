@@ -37,7 +37,7 @@ How it was determined (so it can be reproduced and re-checked):
 
 The licence cells of shipped components are SPDX licence expressions:
 `tool/build_sbom.sh` copies them into the
-[SBOM](releasing.md#software-bill-of-materials) of every build and fails when
+[SBOMs](releasing.md#software-bill-of-materials) of every build and fails when
 one is missing or invalid. The pipeline step `sbom` also fails when the
 runtime packages below differ from the resolved ones.
 
@@ -289,6 +289,7 @@ strictly ships.
 | Docker base image `eclipse-temurin:21-jdk-noble` (build stage) | digest-pinned | OS packages under their own licenses (Ubuntu 24.04 base, JDK GPL-2.0 with Classpath Exception) | `docker/Dockerfile` |
 | Docker base image `nginxinc/nginx-unprivileged:1-alpine` (runtime stage that serves the APK download page, not part of the APK) | digest-pinned | BSD-2-Clause (nginx) plus Alpine packages | `docker/Dockerfile` |
 | SPDX validator (`spdx-tools`) | 0.8.5 | Apache-2.0 | `tool/requirements-dev.txt` |
+| CycloneDX validator (`cyclonedx-python-lib`) | 11.14.0 | Apache-2.0 | `tool/requirements-dev.txt` |
 | Lint, security and test tooling (ktlint, detekt, shellcheck, shfmt, markdownlint, yamllint, actionlint, gitleaks, osv-scanner, ruff, mypy, pytest) | see `tool/install_tools.sh`, `tool/requirements-dev.txt` | various OSS licenses | `tool/` |
 
 None of these are linked into or redistributed inside the APK. Their licenses

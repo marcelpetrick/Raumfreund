@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # Copyright (C) 2026 Marcel Petrick <mail@marcelpetrick.it>
-"""Tests for generate_sbom.py, with the official SPDX validator.
+"""Tests for generate_sbom.py and cyclonedx_document.py, with the official validators.
 
 The inputs are this repository's real lockfile, inventory and alarm sound. The
 two files that only a build writes (package graph, AGP report) are derived from
@@ -16,13 +16,18 @@ import runpy
 import shutil
 import subprocess
 import sys
+import uuid
 from pathlib import Path
-from typing import Any
+from typing import Any, NamedTuple
 
 import pytest
+from cyclonedx.exception import MissingOptionalDependencyException
+from cyclonedx.validation.json import JsonStrictValidator
 
 import check_license_inventory as inventory
+import cyclonedx_document
 import generate_sbom
+import validate_cyclonedx
 
 ROOT = Path(__file__).resolve().parents[3]
 DOC = ROOT / inventory.INVENTORY
@@ -346,3 +351,322 @@ def test_runs_as_a_script(
         runpy.run_path(generate_sbom.__file__, run_name="__main__")
     assert exit_info.value.code == 0
     assert "--sdk-dependencies" in capsys.readouterr().out
+
+
+def generate_both(repo: Path, *extra: str, commit: str = COMMIT) -> int:
+    """Run the generator for both formats; CycloneDX is ``repo/out.cdx.json``."""
+    return generate(repo, "--cyclonedx", str(repo / "out.cdx.json"), *extra, commit=commit)
+
+
+def load_cyclonedx(repo: Path) -> dict[str, Any]:
+    """The CycloneDX SBOM written by generate_both()."""
+    document: dict[str, Any] = json.loads((repo / "out.cdx.json").read_text(encoding="utf-8"))
+    return document
+
+
+def elements(document: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    """Every element with a bom-ref."""
+    top = [document["metadata"]["component"], *document["components"]]
+    return {c["bom-ref"]: c for c in cyclonedx_document.walk(top) if "bom-ref" in c}
+
+
+def values(element: dict[str, Any], name: str) -> list[str]:
+    """The values of an element's properties of that name."""
+    return [p["value"] for p in element.get("properties", []) if p["name"] == name]
+
+
+def edges(document: dict[str, Any], names: dict[str, str]) -> set[tuple[str, str, str]]:
+    """Read the relationships back from a CycloneDX document."""
+    found = {(cyclonedx_document.DOCUMENT, "DESCRIBES", "SPDXRef-App")}
+    for entry in document["dependencies"]:
+        found |= {(entry["ref"], "DEPENDS_ON", target) for target in entry["dependsOn"]}
+    for ref, component in elements(document).items():
+        if component["type"] == "file" and ref.startswith("SPDXRef-File-"):
+            found.add((cyclonedx_document.DOCUMENT, "DESCRIBES", ref))
+        containers = values(component, cyclonedx_document.CONTAINED_PROPERTY)
+        found |= {(container, "CONTAINS", ref) for container in containers}
+        for ancestor in component.get("pedigree", {}).get("ancestors", []):
+            (origin,) = values(ancestor, cyclonedx_document.REF_PROPERTY) or [
+                names[ancestor["name"]]
+            ]
+            found.add((ref, "GENERATED_FROM", origin))
+    return found
+
+
+def check_cyclonedx(repo: Path, document: dict[str, Any] | str) -> int:
+    """Run the official strict validator like tool/build_sbom.sh does."""
+    path = repo / "check.cdx.json"
+    text = document if isinstance(document, str) else json.dumps(document)
+    path.write_text(text, encoding="utf-8")
+    return validate_cyclonedx.main([str(path)])
+
+
+def test_strict_validator_accepts_the_cyclonedx_sbom_and_rejects_broken_ones(
+    repo: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    (repo / "app.apk").write_bytes(b"apk")
+    assert generate_both(repo, "--artifact", str(repo / "app.apk")) == 0
+    assert check_cyclonedx(repo, load_cyclonedx(repo)) == 0
+
+    missing_field = load_cyclonedx(repo)
+    del missing_field["components"][0]["name"]
+    unknown_field = load_cyclonedx(repo)
+    unknown_field["components"][0]["colour"] = "red"
+    unknown_license = load_cyclonedx(repo)
+    unknown_license["components"][0]["licenses"] = [{"license": {"id": "No-Such-License"}}]
+    bad_hash = load_cyclonedx(repo)
+    bad_hash["metadata"]["component"]["hashes"] = [{"alg": "SHA256", "content": "0" * 64}]
+    capsys.readouterr()
+    broken: tuple[dict[str, Any] | str, ...] = (
+        missing_field,
+        unknown_field,
+        unknown_license,
+        bad_hash,
+        "not JSON",
+    )
+    for document in broken:
+        assert check_cyclonedx(repo, document) == 1, document
+        assert "CycloneDX validator: " in capsys.readouterr().err
+
+
+def test_both_documents_hold_the_same_content(repo: Path) -> None:
+    (repo / "a.apk").write_bytes(b"apk")
+    assert generate_both(repo, "--artifact", str(repo / "a.apk")) == 0
+    spdx, cyclonedx = load(repo), load_cyclonedx(repo)
+    found = elements(cyclonedx)
+    packages = {package["SPDXID"]: package for package in spdx["packages"]}
+    # The recordings do not ship: they are only ancestors of the alarm sound.
+    sound = found["SPDXRef-Asset-alarm-too-loud.ogg"]
+    recordings = {a["name"]: a for a in sound["pedigree"]["ancestors"]}
+    names = {p["name"]: ref for ref, p in packages.items() if p["name"] in recordings}
+    assert set(recordings) == {"Plastic Whistle #1", "Hush, long man"} == set(names)
+    assert all("bom-ref" not in a and "properties" not in a for a in recordings.values())
+    assert set(found) == set(packages) - set(names.values()) | {"SPDXRef-File-a.apk"}
+    for ref, package in packages.items():
+        component = found.get(ref) or recordings[package["name"]]
+        full = ":".join(filter(None, (component.get("group"), component["name"])))
+        assert full == package["name"]
+        assert component["type"] == package["primaryPackagePurpose"].lower()
+        assert component.get("version") == package.get("versionInfo")
+        assert component.get("description") == package.get("comment")
+        assert component.get("purl") == next(
+            (r["referenceLocator"] for r in package.get("externalRefs", [])), None
+        )
+        (choice,) = component["licenses"]
+        assert (
+            choice.get("expression", choice.get("license", {}).get("id"))
+            == (package["licenseDeclared"])
+        )
+        assert [(h["alg"].replace("-", ""), h["content"]) for h in component.get("hashes", [])] == [
+            (c["algorithm"], c["checksumValue"]) for c in package.get("checksums", [])
+        ]
+        url = next((r["url"] for r in component.get("externalReferences", [])), "NOASSERTION")
+        assert url == package["downloadLocation"]
+    assert edges(cyclonedx, names) == {
+        (r["spdxElementId"], r["relationshipType"], r["relatedSpdxElement"])
+        for r in spdx["relationships"]
+    }
+    apk = found["SPDXRef-File-a.apk"]
+    assert (apk["type"], apk["name"]) == ("file", "a.apk")
+    assert apk["hashes"][1] == {"alg": "SHA-256", "content": hashlib.sha256(b"apk").hexdigest()}
+    (app,) = apk["pedigree"]["ancestors"]
+    assert values(app, cyclonedx_document.REF_PROPERTY) == ["SPDXRef-App"]
+
+
+def test_cyclonedx_has_no_nested_components_and_splits_maven_names(repo: Path) -> None:
+    assert generate_both(repo) == 0
+    document = load_cyclonedx(repo)
+    found = elements(document)
+    everything = cyclonedx_document.walk(
+        [document["metadata"]["component"], *document["components"]]
+    )
+    assert not [c for c in everything if "components" in c]
+    contained = cyclonedx_document.CONTAINED_PROPERTY
+    assert values(found["SPDXRef-Dart-runtime"], contained) == ["SPDXRef-Flutter-engine"]
+    core = found["SPDXRef-Maven-androidx.core-core"]
+    assert (core["group"], core["name"]) == ("androidx.core", "core")
+
+
+def test_cyclonedx_dependencies_are_listed_only_where_known(repo: Path) -> None:
+    assert generate_both(repo) == 0
+    graph = {e["ref"]: e["dependsOn"] for e in load_cyclonedx(repo)["dependencies"]}
+    dart = {f"SPDXRef-Dart-{name.replace('_', '-')}" for name, _ in inventory.dart_rows(shipped())}
+    assert set(graph) == dart | {"SPDXRef-App", "SPDXRef-Flutter-framework"}
+    assert graph["SPDXRef-Dart-characters"] == []
+    assert graph["SPDXRef-Dart-intl"] == ["SPDXRef-Dart-flutter"]
+
+
+@pytest.mark.parametrize("commit", [COMMIT, f"{COMMIT}-dirty"])
+def test_cyclonedx_names_the_commit(repo: Path, commit: str) -> None:
+    assert generate_both(repo, commit=commit) == 0
+    metadata = load_cyclonedx(repo)["metadata"]
+    assert values(metadata, cyclonedx_document.COMMIT_PROPERTY) == [commit]
+
+
+def test_cyclonedx_licences_supplier_and_notices(repo: Path) -> None:
+    assert generate_both(repo) == 0
+    document = load_cyclonedx(repo)
+    found = elements(document)
+    engine = found["SPDXRef-Flutter-engine"]
+    assert engine["licenses"] == [
+        {"expression": "BSD-3-Clause AND LicenseRef-Flutter-Engine-Notices"}
+    ]
+    (notice,) = engine["properties"]  # nothing contains the engine
+    assert notice["name"].endswith(":LicenseRef-Flutter-Engine-Notices")
+    assert notice["value"] == load(repo)["hasExtractedLicensingInfos"][0]["extractedText"]
+    assert found["SPDXRef-Dart-intl"]["licenses"] == [{"license": {"id": "BSD-3-Clause"}}]
+    assert found["SPDXRef-App"]["supplier"] == {"name": "Marcel Petrick"}
+    assert [ref for ref, c in found.items() if "supplier" in c] == ["SPDXRef-App"]
+    assert "@marcelpetrick.it" not in json.dumps(document)
+    assert cyclonedx_document.licenses_json("LicenseRef-x") == [{"expression": "LicenseRef-x"}]
+
+
+def test_cyclonedx_output_is_deterministic_and_identified_by_the_build(repo: Path) -> None:
+    assert generate_both(repo) == 0
+    first = (repo / "out.cdx.json").read_bytes()
+    assert generate_both(repo) == 0
+    assert (repo / "out.cdx.json").read_bytes() == first
+    document = load_cyclonedx(repo)
+    assert document["metadata"]["timestamp"] == "2026-12-22T19:54:25Z"
+    (tool,) = document["metadata"]["tools"]["components"]
+    assert tool["name"] == "raumfreund-generate-sbom"
+    namespace = load(repo)["documentNamespace"]
+    expected = uuid.uuid5(uuid.NAMESPACE_URL, namespace)
+    assert document["serialNumber"] == f"urn:uuid:{expected}"
+    assert generate_both(repo, commit=f"{COMMIT}-dirty") == 0
+    assert load_cyclonedx(repo)["serialNumber"] != document["serialNumber"]
+
+
+APP = {"SPDXID": "SPDXRef-App", "supplier": generate_sbom.OWNER}
+
+
+class Collected(NamedTuple):
+    """A small hand-made stand-in for generate_sbom.Sbom."""
+
+    components: list[generate_sbom.Component]
+    app: str
+    commit: str = COMMIT
+    resolved: frozenset[str] = frozenset()
+
+
+def convert(
+    *relationships: tuple[str, str, str],
+    app: str = "SPDXRef-App",
+    refs: tuple[str, ...] = ("App", "a", "b"),
+) -> dict[str, Any]:
+    """Convert a small hand-made SBOM."""
+    components = [
+        generate_sbom.Component(f"SPDXRef-{ref}", ref, "1", "MIT", purpose="LIBRARY")
+        for ref in refs
+    ]
+    spdx = {
+        "documentNamespace": "https://example.org/x",
+        "creationInfo": {"created": "2026-01-02T03:04:05Z"},
+        "hasExtractedLicensingInfos": [],
+        "packages": [APP],
+        "relationships": [
+            {"spdxElementId": source, "relationshipType": kind, "relatedSpdxElement": target}
+            for source, kind, target in relationships
+        ],
+    }
+    return cyclonedx_document.build_document(Collected(components, app), spdx, ("tool", "1"))
+
+
+DOC_REF, A, B = "SPDXRef-DOCUMENT", "SPDXRef-a", "SPDXRef-b"
+
+
+@pytest.mark.parametrize(
+    ("relationships", "message"),
+    [
+        (((A, "DEPENDS_ON", "SPDXRef-x"),), "unknown element"),
+        ((("SPDXRef-x", "DEPENDS_ON", A),), "unknown element"),
+        (((DOC_REF, "DEPENDS_ON", A),), "unknown element"),
+        (((DOC_REF, "DESCRIBES", A),), "neither app nor file"),
+        (((A, "DESCRIBES", B),), "unsupported relationship type DESCRIBES"),
+        (((A, "DYNAMIC_LINK", B),), "unsupported relationship type DYNAMIC_LINK"),
+        (((A, "CONTAINS", B), ("SPDXRef-App", "CONTAINS", B)), "cannot be contained"),
+        (((A, "CONTAINS", "SPDXRef-App"),), "cannot be contained"),
+    ],
+)
+def test_relationships_that_would_be_lost_are_refused(
+    relationships: tuple[tuple[str, str, str], ...], message: str
+) -> None:
+    with pytest.raises(cyclonedx_document.CycloneDxError, match=message):
+        convert(*relationships)
+
+
+def test_bad_components_are_refused() -> None:
+    with pytest.raises(cyclonedx_document.CycloneDxError, match="used twice"):
+        convert(refs=("App", "a", "a"))
+    with pytest.raises(cyclonedx_document.CycloneDxError, match="is not a component"):
+        convert(app="SPDXRef-x")
+    odd = generate_sbom.Component("SPDXRef-a", "a", "1", "MIT", purpose="DEVICE")
+    with pytest.raises(cyclonedx_document.CycloneDxError, match="unknown purpose"):
+        cyclonedx_document.component_json(odd, {})
+
+
+@pytest.mark.parametrize(
+    ("components", "dependencies", "message"),
+    [
+        (["a", "a"], [], "used twice"),
+        (["a"], [], "components missing"),
+        (["a", "b"], [{"ref": "x", "dependsOn": []}], "unknown elements"),
+        (["a", "b"], [{"ref": "a", "dependsOn": ["x"]}], "unknown elements"),
+        (["a", "b+x"], [], "unknown elements"),
+    ],
+)
+def test_reference_check(
+    components: list[str], dependencies: list[dict[str, Any]], message: str
+) -> None:
+    document = {
+        "metadata": {"component": {"bom-ref": "app"}},
+        # "b+x" is element b, contained in the unknown element x.
+        "components": [
+            {
+                "bom-ref": ref.partition("+")[0],
+                "properties": [
+                    {"name": cyclonedx_document.CONTAINED_PROPERTY, "value": value}
+                    for value in ref.partition("+")[2:]
+                    if value
+                ],
+            }
+            for ref in components
+        ],
+        "dependencies": dependencies,
+    }
+    with pytest.raises(cyclonedx_document.CycloneDxError, match=message):
+        cyclonedx_document.check_references(document, {"app", "a", "b"})
+
+
+def test_a_failed_conversion_writes_neither_file(
+    repo: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setattr(cyclonedx_document, "TYPES", {})
+    assert generate_both(repo) == 1
+    assert "unknown purpose" in capsys.readouterr().err
+    assert not (repo / "out.spdx.json").exists()
+    assert not (repo / "out.cdx.json").exists()
+
+
+def test_validator_exit_codes_for_problems_of_the_run(
+    repo: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    assert validate_cyclonedx.main(["--check"]) == 0
+    assert validate_cyclonedx.main([]) == 2
+    assert validate_cyclonedx.main([str(repo / "none.cdx.json")]) == 2
+
+    def no_extras(*_: object) -> None:
+        raise MissingOptionalDependencyException("no json-validation")
+
+    monkeypatch.setattr(JsonStrictValidator, "validate_str", no_extras)
+    assert validate_cyclonedx.main(["--check"]) == 2
+    monkeypatch.setitem(sys.modules, "cyclonedx.validation.json", None)
+    assert validate_cyclonedx.main(["--check"]) == 2
+    assert "no json-validation" in capsys.readouterr().err
+
+
+def test_validator_runs_as_a_script(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(sys, "argv", ["validate_cyclonedx.py", "--check"])
+    with pytest.raises(SystemExit) as exit_info:
+        runpy.run_path(validate_cyclonedx.__file__, run_name="__main__")
+    assert exit_info.value.code == 0

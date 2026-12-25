@@ -212,6 +212,7 @@ handle_venv() {
 record_python_pins() {
 	local name version found
 	while IFS='=' read -r name version; do
+		name="${name%%[*}" # extras are not part of the distribution name
 		found=""
 		if [[ -x "${venv_dir}/bin/python" ]]; then
 			found="$("${venv_dir}/bin/python" -c 'import importlib.metadata as m, sys
@@ -221,7 +222,7 @@ except m.PackageNotFoundError:
     pass' "${name}")"
 		fi
 		record "${name} (venv)" "${version#=}" "${found}"
-	done < <(grep -E '^[A-Za-z0-9_.-]+==' "${root_dir}/tool/requirements-dev.in")
+	done < <(grep -E '^[A-Za-z0-9_.-]+(\[[A-Za-z0-9_.,-]+\])?==' "${root_dir}/tool/requirements-dev.in")
 }
 
 handle_node() {

@@ -3,8 +3,11 @@
 # Copyright (C) 2026 Marcel Petrick <mail@marcelpetrick.it>
 """Write the SPDX 2.3 JSON SBOM of what the release APK ships.
 
+With --cyclonedx the same content is also written as CycloneDX 1.6 JSON
+(cyclonedx_document.py).
+
 Normally started by tool/build_sbom.sh, which adds commit, date and the check
-with the official SPDX validator. Standard library only.
+with the official validators. Standard library only.
 
 Contents: the app, the Dart runtime packages with their dependencies, the
 Flutter framework, engine and Dart runtime, the Android libraries, the bundled
@@ -21,7 +24,8 @@ of pubspec.yaml and assets/licenses/. Assets inside packages are not compared.
 The output depends only on the inputs: no clock, no host data, sorted lists.
 
 Usage: generate_sbom.py --sdk-dependencies FILE --commit SHA --commit-time EPOCH
-                        --output FILE [--artifact FILE]... [--root DIR]
+                        --output FILE [--cyclonedx FILE]
+                        [--artifact FILE]... [--root DIR]
 Exit codes: 0 written, 1 inputs incomplete or contradictory, 2 usage or
 unreadable input.
 """
@@ -41,6 +45,7 @@ from typing import Any
 from urllib.parse import quote
 
 import check_license_inventory as inventory
+import cyclonedx_document
 
 REPOSITORY = "https://github.com/marcelpetrick/Raumfreund"
 OWNER = "Person: Marcel Petrick"
@@ -104,6 +109,7 @@ class Component:
     checksums: tuple[tuple[str, str], ...] = ()
     comment: str = ""
     purpose: str = "LIBRARY"
+    group: str = ""  # Maven group, which SPDX has as part of the name
 
 
 Relationship = tuple[str, str, str]
@@ -163,6 +169,7 @@ class Sbom:
         self.android = inventory.parse_sdk_report(sdk_report.read_text(encoding="utf-8"))
         self.app = spdx_id("App")
         self.components: list[Component] = []
+        self.resolved: set[str] = set()  # dependencies completely known
         self.relationships: set[Relationship] = {("SPDXRef-DOCUMENT", "DESCRIBES", self.app)}
         self._add_app()
         self._add_flutter()
@@ -263,6 +270,7 @@ class Sbom:
             self._relate(self.app, "DEPENDS_ON", spdx_id("Dart", name))
         for name, dependencies in runtime.items():
             self._add(self._dart_component(name, locked[name], rows[name]))
+            self.resolved.add(spdx_id("Dart", name))
             for dependency in dependencies:
                 self._relate(spdx_id("Dart", name), "DEPENDS_ON", spdx_id("Dart", dependency))
             if locked[name].source == "sdk":
@@ -302,7 +310,7 @@ class Sbom:
             qualifier = f"?repository_url={quote(repository, safe='')}" if repository else ""
             purl = f"pkg:maven/{group}/{artifact}@{quote(version)}{qualifier}"
             identifier = spdx_id("Maven", group, artifact)
-            self._add(Component(identifier, name, version, row.license, purl=purl))
+            self._add(Component(identifier, name, version, row.license, purl=purl, group=group))
             self._relate(self.app, "DEPENDS_ON", identifier)
             if group == "io.flutter":
                 self._relate(spdx_id(ENGINE), "CONTAINS", identifier)
@@ -446,6 +454,7 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
     parser.add_argument("--commit-time", type=int, required=True, help="commit date, Unix time")
     parser.add_argument("--artifact", type=Path, action="append", default=[], help="APK or AAB")
     parser.add_argument("--output", type=Path, required=True, help="SPDX JSON file to write")
+    parser.add_argument("--cyclonedx", type=Path, help="CycloneDX JSON file to write")
     return parser.parse_args(argv)
 
 
@@ -456,9 +465,16 @@ def main(argv: list[str] | None = None) -> int:
     try:
         sbom = Sbom(args.root, args.sdk_dependencies, args.commit)
         document = build_document(sbom, created, args.artifact)
-        text = json.dumps(document, indent=2, ensure_ascii=False) + "\n"
-        args.output.write_text(text, encoding="utf-8")
-    except SbomError as error:
+        outputs = [(args.output, document)]
+        if args.cyclonedx:
+            tool = ("raumfreund-generate-sbom", sbom.version)
+            second = cyclonedx_document.build_document(sbom, document, tool)
+            outputs.append((args.cyclonedx, second))
+        # Both are built and checked before the first is written.
+        for path, content in outputs:
+            text = json.dumps(content, indent=2, ensure_ascii=False) + "\n"
+            path.write_text(text, encoding="utf-8")
+    except (SbomError, cyclonedx_document.CycloneDxError) as error:
         print(f"SBOM: {error}", file=sys.stderr)
         return 1
     except OSError as error:

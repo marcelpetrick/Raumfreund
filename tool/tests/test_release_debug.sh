@@ -63,7 +63,7 @@ echo "build_sbom $*" >>"${CALLS}"
 [[ "$1" != --check ]] || exit "${FAKE_SBOM_CHECK:-0}"
 [[ "${FAKE_SBOM_FAILS:-}" != 1 ]] || exit 1
 [[ "$1 $3" == "--output --artifact" && -f "$4" ]] || exit 2
-echo sbom >"$2"
+echo sbom >"$2" && echo cyclonedx >"${2%.spdx.json}.cdx.json"
 EOF
 	printf '%s\n' '# Changelog' '* v1.2.1 adds an old feature' \
 		'* v1.2.2 adds a middle feature' '* v1.2.3 adds a test feature' >"${fake}/CHANGELOG.md"
@@ -256,7 +256,8 @@ test_dry_run() {
 	for expected in '# Raumfreund 1.2.3+45 — public debug APK' 'adds a test feature' \
 		'Minimum Android: API 24' 'Target Android API: 36' 'microphone, vibration; no Internet' \
 		"Signing certificate SHA-256: \`${pin}\`" "Source commit: \`aaaaaaaaaaaaaaaa\`" \
-		"\`raumfreund-1.2.3.spdx.json\` is an SPDX 2.3"; do
+		"\`raumfreund-1.2.3.spdx.json\` is an SPDX 2.3" \
+		"\`raumfreund-1.2.3.cdx.json\` holds the same content as CycloneDX 1.6"; do
 		grep -qF -- "${expected}" <<<"${LAST_OUT}" || fail "notes lack '${expected}'"
 	done
 	expect_no_call 'git .*(tag -a|push)|gh release create'
@@ -327,9 +328,9 @@ test_sbom() {
 	expect_state local_tag absent
 	run_release 0 "published ${tag}" "${env_base[@]}" "${script}"
 	expect_call '^build_sbom .*/raumfreund-1.2.3.spdx.json --artifact .*/raumfreund-1.2.3-debugsigned.apk$'
-	expect_call 'gh release create .*/dist/raumfreund-1.2.3.spdx.json '
+	expect_call 'gh release create .*/dist/raumfreund-1.2.3.spdx.json .*/dist/raumfreund-1.2.3.cdx.json '
 	(cd "${fake}/dist" && sha256sum -c SHA256SUMS >/dev/null) || fail "SHA256SUMS is wrong"
-	[[ "$(wc -l <"${fake}/dist/SHA256SUMS")" -eq 2 ]] || fail "SHA256SUMS must list APK and SBOM"
+	[[ "$(wc -l <"${fake}/dist/SHA256SUMS")" -eq 3 ]] || fail "SHA256SUMS must list APK and both SBOMs"
 }
 
 # gh must target origin's repository whatever the caller's directory is.

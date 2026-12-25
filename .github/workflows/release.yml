@@ -78,7 +78,7 @@ jobs:
         run: tool/write_signing_config.sh --remove
       - name: Verify the signing certificate of the APK
         run: tool/verify_upload_signature.sh dist/*.apk
-      - name: Validated SPDX SBOM of the APK and AAB
+      - name: Validated SPDX and CycloneDX SBOMs of the APK and AAB
         run: |
           version="$(tool/bump_version.sh --current)"
           name="raumfreund-${version%+*}"
