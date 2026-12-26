@@ -10,7 +10,20 @@ is [`vision.md`](vision.md); the binding workflow is
 [`AGENTS.md`](../AGENTS.md). Every package lands as an atomic Conventional Commit,
 versioned with `tool/bump_version.sh`, after a green `./localPipeline.sh`.
 
-## In progress: SBOM formats of the releases (2026-12-25)
+## In progress: maintenance and faster pipelines (2026-12-26)
+
+Owner request of 2026-12-26: a maintenance cycle and faster pipelines. Mutation
+testing stays out of scope (owner decision). At the start CI, the Docker
+workflow and the latest release were green, and no security alert was open.
+
+| Work | Owner | Status |
+| --- | --- | --- |
+| Compare every pinned version with its registry | Coordinator | done in 0.13.46: katex 0.19.2, minimatch 11.0.27, re2js 2.13.1; all else current except the deferred AGP 9.5.3 (#25), Kotlin 2.5.0 (#26) and ktlint 2.0.0, see [`toolchain.md`](toolchain.md) |
+| Shorten the local pipeline and the workflows without losing a check | Pipeline package | in progress; the full local gate took about 35 minutes on 2026-12-25, one step after another |
+| Check links, diagrams and statements of all documents | Documentation package | in progress |
+| Review in a fresh context, full gate, push, CI | Coordinator | next |
+
+## Completed: SBOM formats of the releases (2026-12-25)
 
 Owner request of 2026-12-25: check that the release page has a proper SBOM, in
 SPDX and also in CycloneDX format. Finding: every release had a validated SPDX
@@ -20,7 +33,7 @@ SPDX and also in CycloneDX format. Finding: every release had a validated SPDX
 | --- | --- | --- |
 | Write and validate CycloneDX 1.6 from the same data, for debug and production releases | Tooling package | done in 0.13.45 |
 | Review in a fresh context | Review package | two medium and three low findings, all fixed: nested components that Trivy drops, unknown dependencies written as none, a modified checkout not visible, Maven group inside the name, sound recordings listed as shipped |
-| Full gate, push, CI, debug release of 0.13.45 with both files | Coordinator | next |
+| Full gate, push, CI, debug release of 0.13.45 with both files | Coordinator | done: CI and Docker workflow green for `bbaa516`, published as `debug-v0.13.45-build169`; the downloaded files match `SHA256SUMS` and pass both validators |
 
 Open: the file was not tried in Trivy, Grype or Dependency-Track. The
 dependencies between Android libraries are in neither document.

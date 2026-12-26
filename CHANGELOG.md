@@ -172,3 +172,4 @@ these lines (see docs/releasing.md).
 * v0.13.43 corrects eleven English, Croatian and Chinese texts and lets screen readers read the star shop and the About page in order, with headings and named values
 * v0.13.44 adds minus and plus buttons to the microphone correction, like those of the limits
 * v0.13.45 adds a CycloneDX 1.6 software bill of materials beside the SPDX one to every release, checked with the official validator
+* v0.13.46 updates three packages of the lint tools (katex, minimatch, re2js)
