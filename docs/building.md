@@ -7,8 +7,9 @@ Copyright (C) 2026 Marcel Petrick <mail@marcelpetrick.it>
 
 The full local pipeline supports Linux x86-64 and needs Bash, Git, curl, xz,
 unzip, jq, system Python 3.11 or newer, Node.js 24 with npm, JDK 21, Android
-SDK API 36 and a working Docker daemon. The repository downloads the pinned Flutter SDK and auxiliary
-tools into ignored `.toolchain/` directories.
+SDK API 36 with build-tools 36.0.0 and a working Docker daemon. The repository
+downloads the pinned Flutter SDK and auxiliary tools into ignored `.toolchain/`
+directories.
 
 ```sh
 ./localPipeline.sh

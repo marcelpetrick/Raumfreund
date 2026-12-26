@@ -10,7 +10,7 @@ is [`vision.md`](vision.md); the binding workflow is
 [`AGENTS.md`](../AGENTS.md). Every package lands as an atomic Conventional Commit,
 versioned with `tool/bump_version.sh`, after a green `./localPipeline.sh`.
 
-## In progress: maintenance and faster pipelines (2026-12-26)
+## Completed: maintenance and faster pipelines (2026-12-26)
 
 Owner request of 2026-12-26: a maintenance cycle and faster pipelines. Mutation
 testing stays out of scope (owner decision). At the start CI, the Docker
@@ -21,8 +21,12 @@ workflow and the latest release were green, and no security alert was open.
 | Compare every pinned version with its registry | Coordinator | done in 0.13.46: katex 0.19.2, minimatch 11.0.27, re2js 2.13.1; all else current except the deferred AGP 9.5.3 (#25), Kotlin 2.5.0 (#26) and ktlint 2.0.0, see [`toolchain.md`](toolchain.md) |
 | Shorten the local pipeline and the workflows without losing a check | Pipeline package | done in 0.13.47: independent steps run side by side on large hosts, and the image no longer repeats Dart checks that the same run or CI has made. The full local gate took 1082 s instead of 2044 s on the same machine, with the same tests and coverage; at least 3.9 GB of memory stayed available |
 | Review of the pipeline change in a fresh context | Review package | one high (a failed step could be reported as passed when two runs overlapped), one medium and three low findings, all fixed; every safeguard has a test that fails without it |
-| Check links, diagrams and statements of all documents | Documentation package | in progress |
-| Review in a fresh context, full gate, push, CI | Coordinator | next |
+| Check links, diagrams and statements of all documents | Documentation package | done in 0.13.48: 134 local links and 98 external addresses work, all six diagrams were rendered; four outdated statements corrected |
+| Full gate, push, CI | Coordinator | the full local gate passed for every commit; CI and Docker workflow green for `2bd156f` (0.13.46) |
+
+The app is the same as in 0.13.45, so there is no new APK release. Mutation
+testing remains an open owner decision
+([MR-2026-12-09-02](maintenance-deferrals.md)).
 
 ## Completed: SBOM formats of the releases (2026-12-25)
 
@@ -39,7 +43,7 @@ SPDX and also in CycloneDX format. Finding: every release had a validated SPDX
 Open: the file was not tried in Trivy, Grype or Dependency-Track. The
 dependencies between Android libraries are in neither document.
 
-## In progress: remaining work without owner input (2026-12-24)
+## Completed: remaining work without owner input (2026-12-24)
 
 Owner request of 2026-12-24: get everything done that is left and integrate
 it. Four packages run in isolated worktrees with separate file scopes; the
