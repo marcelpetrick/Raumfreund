@@ -224,6 +224,8 @@ Individual steps can be selected while developing:
 ./localPipeline.sh --only format,analyze,test,coverage
 ```
 
+Large hosts run independent steps side by side; `--sequential` turns this off.
+
 Prerequisites, host limitations, Docker use and artifact locations are in
 [`docs/building.md`](docs/building.md). Only commands actually run count as
 evidence; the presence of this script is not proof of a green result.

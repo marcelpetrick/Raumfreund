@@ -5,12 +5,16 @@
 # docker_check.sh – build the Docker image and verify that it really works.
 #
 # Usage:   tool/docker_check.sh [--no-build] [--image <name:tag>]
+#                               [--skip-dart-gates]
 #
 # Builds the image (unless --no-build), starts a container on a free port and
 # checks: the health endpoint answers, the download page shows the version
 # from pubspec.yaml, the linked APK downloads, matches its SHA-256 from
 # SHA256SUMS and is a valid APK (contains AndroidManifest.xml and classes.dex).
 # The image's GIT_COMMIT is HEAD, with "-dirty" for uncommitted changes.
+# The image build runs the Dart gates (format, analyze, tests, coverage) unless
+# --skip-dart-gates is given; localPipeline.sh does so after its own steps for
+# them passed in the same run.
 # The container is always removed afterwards.
 #
 # Exit codes: 0 all checks passed, 1 a check failed, 2 usage error/no docker.
@@ -21,6 +25,7 @@ root_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 source "${root_dir}/tool/lib/build_provenance.sh"
 image="raumfreund:local"
 build=1
+dart_gates=run
 container=""
 work="$(mktemp -d)"
 
@@ -40,7 +45,8 @@ parse_args() {
 		case "$1" in
 		--no-build) build=0 ;;
 		--image) image="${2:?--image needs a value}" && shift ;;
-		*) echo "usage: $0 [--no-build] [--image <name:tag>]" >&2 && exit 2 ;;
+		--skip-dart-gates) dart_gates=skip ;;
+		*) echo "usage: $0 [--no-build] [--image <name:tag>] [--skip-dart-gates]" >&2 && exit 2 ;;
 		esac
 		shift
 	done
@@ -56,6 +62,7 @@ build_image() {
 	# to report the host's uncommitted changes.
 	commit="$(build_commit_id "${root_dir}" "$(git -C "${root_dir}" rev-parse --short=12 HEAD)")"
 	DOCKER_BUILDKIT=1 docker build --build-arg "GIT_COMMIT=${commit}" \
+		--build-arg "DART_GATES=${dart_gates}" \
 		-f "${root_dir}/docker/Dockerfile" -t "${image}" "${root_dir}"
 }
 

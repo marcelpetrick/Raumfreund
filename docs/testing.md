@@ -26,6 +26,33 @@ are refused. The step `sbom`
 generates and validates the real documents of every release build.
 `tool/tests/test_pipeline_steps.sh` fails when CI does not run a pipeline step.
 
+## Order of the pipeline steps
+
+On a host with at least 8 cores and about 24 GB of memory, 12 GiB of it
+available, `./localPipeline.sh` runs
+
+1. `toolchain`, `tools`, `deps`, `format`, `analyze` and `secrets`,
+2. side by side the static checks, the Flutter tests with their coverage gate,
+   and `native`, `apk`, `privacy`, `sbom`,
+3. `docker`.
+
+Smaller hosts, GitHub's runners among them, and runs with `--sequential` or
+`--verbose` do one step after another. Every step keeps its log and its line in
+the summary. A step whose needed step did not pass is not run and reported as
+`SKIP`; the run fails. A large host with too little available memory says so and
+stays sequential. A checkout allows one run at a time; a second one ends at once
+with exit code 3.
+
+`flutter test` and the `flutter assemble` of a Gradle build both write
+`.dart_tool/flutter_build/dart_plugin_registrant.dart` without a lock, and
+`flutter assemble` rewrites `lib/l10n/generated/`, which the tests compile.
+Beside Gradle the tests therefore run in a copy of the sources,
+`build/pipeline-test`. Gradle and the image build never run at the same time.
+
+The image build repeats the Dart gates only when they were not selected or did
+not all pass in the same run. `tool/tests/test_pipeline_lanes.sh` and
+`tool/tests/test_docker_gates.sh` test these rules.
+
 Automated tests cover the alarm state machine, measurement/session races,
 permission outcomes, stale events, settings migrations, channel payloads,
 phone/tablet widgets, Settings and About. For the four UI languages
@@ -173,9 +200,9 @@ tool measures their branches reliably, and line coverage from bash's trace
 needs a mapping that has not been built (see
 [`maintenance-deferrals.md`](maintenance-deferrals.md), MR-2026-12-09-02).
 No shell test runs `build_alarm_sound.sh`, `check_function_length.sh`,
-`docker_check.sh`, `generate_coverage_imports.sh`, `kotlin_lint.sh`,
+`generate_coverage_imports.sh`, `kotlin_lint.sh`,
 `render_screenshots.sh` or `demo/record_demo.sh` (the last one has a pytest
-test).
+test); of `docker_check.sh` only the arguments of the image build are tested.
 
 ## Checking the alarm sound and vibration on a device
 

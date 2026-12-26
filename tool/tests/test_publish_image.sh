@@ -12,6 +12,7 @@ set -euo pipefail
 
 root_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 script="${root_dir}/tool/publish_image.sh"
+workflow="${root_dir}/.github/workflows/docker.yml"
 python="${root_dir}/.toolchain/venv/bin/python"
 work="$(mktemp -d)"
 trap 'rm -rf "${work}"' EXIT
@@ -161,11 +162,11 @@ test_usage() {
 	ok "usage errors and unusable tag lists are rejected before any push"
 }
 
-# The order of the workflow steps is what keeps an unchecked tag, a commit with
-# failed CI or an unattested image away from the registry.
-test_workflow() {
-	[[ -x "${python}" ]] || fail "project venv missing (run tool/install_tools.sh)"
-	"${python}" -I - "${root_dir}/.github/workflows/docker.yml" <<'EOF' || fail "docker.yml"
+# check_workflow <docker.yml>: the order of the workflow steps is what keeps an
+# unchecked tag, a commit with failed CI or an unattested image away from the
+# registry. The build skips the Dart gates, so the wait for CI stands in for them.
+check_workflow() {
+	"${python}" -I - "$1" <<'EOF'
 import sys
 
 import yaml
@@ -195,15 +196,86 @@ order = [
 ]
 assert order == sorted(order), f"wrong step order: {order}"
 assert find("cache-to") == find("target: toolchain"), "only the toolchain step exports the cache"
-for step in steps[find("tool/wait_for_ci.sh") :]:
+wait = find("tool/wait_for_ci.sh")
+assert steps[wait]["run"] == 'tool/wait_for_ci.sh "${GITHUB_SHA}"', "the wait can be passed over"
+assert "continue-on-error" not in yaml.safe_dump(jobs), "a failed wait would not stop the job"
+for step in steps[:wait]:
+    options = step.get("with") or {}
+    assert not options.get("push"), f"push before the wait: {step}"
+    assert options.get("outputs", "type=cacheonly") == "type=cacheonly", f"output: {step}"
+for step in steps[wait:]:
     condition = step.get("if")
     assert condition == "github.event_name != 'pull_request'", f"condition of {step}"
+arguments = steps[find("load: true")]["with"]["build-args"].split()
+assert "DART_GATES=skip" in arguments, "the build repeats the gates of CI"
 permissions = jobs["image"]["permissions"]
 assert permissions.get("actions") == "read", "the wait cannot read the CI runs"
 metadata = steps[find("docker/metadata-action")]["with"]
 assert metadata["flavor"].split() == ["latest=false"], "version tags must not move latest"
 EOF
+}
+
+# check_ci <ci.yml>: with continue-on-error or a condition GitHub reports a run as
+# successful although a gate failed or did not run; the wait would accept it.
+check_ci() {
+	"${python}" -I - "$1" <<'EOF'
+import re
+import sys
+
+import yaml
+
+with open(sys.argv[1], encoding="utf-8") as handle:
+    jobs = yaml.safe_load(handle)["jobs"]
+assert "continue-on-error" not in yaml.safe_dump(jobs), "a failed gate would not fail CI"
+for name, job in jobs.items():
+    assert "if" not in job, f"job {name} can be skipped"
+    gates = [step for step in job["steps"] if "localPipeline.sh" in step.get("run", "")]
+    assert gates, f"job {name} runs no gate"
+    for step in gates:
+        assert "if" not in step, f"a gate of job {name} can be skipped"
+        command = step["run"].strip()
+        assert re.fullmatch(r"\./localPipeline\.sh --only [a-z,]+", command), command
+EOF
+}
+
+# expect_refused <check> <file> <what> <sed expression>: the check must refuse
+# the changed workflow.
+expect_refused() {
+	sed -E "$4" "$2" >"${work}/changed.yml"
+	! cmp -s "$2" "${work}/changed.yml" || fail "$3: the workflow was not changed"
+	if "$1" "${work}/changed.yml" 2>/dev/null; then fail "$3 was not noticed"; fi
+}
+
+test_ci_result() {
+	local ci="${root_dir}/.github/workflows/ci.yml" gate='^( *)run: .*deps,test,coverage$'
+	check_ci "${ci}" || fail "ci.yml"
+	expect_refused check_ci "${ci}" "a tolerated CI job" 's/^  test:$/&\n    continue-on-error: true/'
+	expect_refused check_ci "${ci}" "a conditional CI job" 's/^  test:$/&\n    if: false/'
+	expect_refused check_ci "${ci}" "a tolerated gate" "s/${gate}/&\n\1continue-on-error: true/"
+	expect_refused check_ci "${ci}" "a conditional gate" "s/${gate}/&\n\1if: false/"
+	expect_refused check_ci "${ci}" "an ignored gate" "s/${gate}/& || true/"
+	ok "a CI run cannot succeed with a failed or skipped gate"
+}
+
+test_workflow() {
+	local others
+	[[ -x "${python}" ]] || fail "project venv missing (run tool/install_tools.sh)"
+	check_workflow "${workflow}" || fail "docker.yml"
 	ok "the workflow checks, builds, verifies, waits for CI, pushes, attests, then moves latest"
+
+	expect_refused check_workflow "${workflow}" "a missing wait for CI" \
+		's/run: tool\/wait_for_ci\.sh.*/run: "true"/'
+	expect_refused check_workflow "${workflow}" "an ignored wait for CI" \
+		's/(run: tool\/wait_for_ci\.sh .*)/\1 || true/'
+	expect_refused check_workflow "${workflow}" "a tolerated failure of the wait" \
+		's/^( *)run: tool\/wait_for_ci.*/&\n\1continue-on-error: true/'
+	expect_refused check_workflow "${workflow}" "a push by the build step" \
+		's/^( *)load: true/&\n\1push: true/'
+	ok "a workflow that could publish without the wait for CI is refused"
+
+	others="$(grep -lE 'packages: *write|write-all' "${root_dir}"/.github/workflows/*.yml)"
+	[[ "${others}" == "${workflow}" ]] || fail "other workflows may publish images: ${others}"
+	ok "only docker.yml may write packages"
 }
 
 write_shims
@@ -215,4 +287,5 @@ test_latest
 test_latest_push_failure
 test_usage
 test_workflow
+test_ci_result
 echo "all publish_image tests passed"

@@ -236,8 +236,9 @@ flowchart LR
    succeeded for the same commit.
    A version tag must first pass the release version check; `latest` follows
    the head of `main` only.
-   Docker's build stage runs Dart checks and builds an APK; its final nginx
-   image serves a download page and artifacts. This server is separate from the
+   Docker's build stage builds an APK, after the Dart checks unless the caller
+   ran them (the local pipeline) or waits for them (this workflow); its final
+   nginx image serves a download page and artifacts. This server is separate from the
    offline Android app.
 3. For a **debug release**, after a clean pushed commit and green checks,
    `tool/release_debug.sh --dry-run` builds and verifies locally. The normal

@@ -15,7 +15,12 @@ tools into ignored `.toolchain/` directories.
 tool/build_apk.sh
 ```
 
-The second command writes a release-mode APK, checksum and version into
+On a host with at least 8 cores and about 24 GB of memory, 12 GiB of it
+available, the pipeline runs independent steps side by side; `--sequential`
+turns this off and `--parallel` turns it on elsewhere (see
+[Testing](testing.md#order-of-the-pipeline-steps)).
+
+The second command, `tool/build_apk.sh`, writes a release-mode APK, checksum and version into
 `dist/`. It embeds the 12-character `HEAD` commit (or the value of
 `--commit <sha>`) and appends `-dirty` when the checkout has uncommitted or
 untracked, non-ignored changes, so the About page and the Docker image never
@@ -29,4 +34,7 @@ Run `docker build -f docker/Dockerfile -t raumfreund .` to create the nginx
 download image, or `tool/docker_check.sh` to build and exercise its health
 page, APK and checksum; it passes `HEAD`, marked `-dirty` on the host, as
 `GIT_COMMIT`. The Docker route is the portable choice on hosts without a local
-Android SDK.
+Android SDK. Both run the Dart gates (format, analysis, tests, coverage) inside
+the image build. `--build-arg DART_GATES=skip` or
+`tool/docker_check.sh --skip-dart-gates` leaves them out; use it only for
+sources that have already passed them.

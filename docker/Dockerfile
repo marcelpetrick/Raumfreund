@@ -9,7 +9,8 @@
 #              and 36, build-tools 36.0.0, platform-tools 37.0.4, NDK 28.2,
 #              CMake 3.22.1) and Flutter (.flutter-version)
 #   build      runs the Dart quality gates (format, analyze, tests, coverage)
-#              and builds the release APK via tool/build_apk.sh
+#              unless DART_GATES=skip, and builds the release APK via
+#              tool/build_apk.sh
 #   runtime    unprivileged nginx serving a download page + APK on port 8080
 #
 # Build:  docker build -f docker/Dockerfile -t raumfreund .
@@ -80,8 +81,16 @@ RUN tool/flutter.sh pub get --enforce-lockfile
 COPY . .
 ARG GIT_COMMIT=unknown
 # Same gates as ./localPipeline.sh for the Dart side; shell and Kotlin linters
-# run in the regular pipeline/CI because they need extra tools.
-RUN ./localPipeline.sh --only toolchain,deps,format,analyze,test,coverage
+# run in the regular pipeline/CI because they need extra tools. A plain build
+# runs the gates. Only two callers skip them: localPipeline.sh after they passed
+# in the same run, and docker.yml, which publishes nothing before the CI run of
+# the same commit has succeeded.
+ARG DART_GATES=run
+RUN case "${DART_GATES}" in \
+    run) ./localPipeline.sh --only toolchain,deps,format,analyze,test,coverage ;; \
+    skip) echo "Dart gates skipped, the caller has to run them" ;; \
+    *) echo "DART_GATES must be run or skip" >&2; exit 1 ;; \
+    esac
 RUN --mount=type=cache,target=/root/.gradle \
     --mount=type=secret,id=keystore_properties,required=false \
     --mount=type=secret,id=keystore,required=false \

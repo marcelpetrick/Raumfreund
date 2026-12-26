@@ -38,18 +38,32 @@
 #   sbom        SPDX and CycloneDX SBOMs of that release APK, checked with the
 #               official validators (tool/build_sbom.sh), into reports/sbom/;
 #               needs the output of the tools, deps and privacy steps
-#   docker      build the Docker image and verify it (tool/docker_check.sh)
+#   docker      build the Docker image and verify it (tool/docker_check.sh); the
+#               image repeats the Dart gates unless they passed in this run
+#
+# On a host with at least 8 cores and about 24 GB of memory, 12 GiB of it
+# available, the steps run in lanes:
+# first toolchain, tools, deps, format, analyze and secrets, then side by side
+# the static checks, the Flutter tests and the Android builds, at last docker.
+# So never more than one Gradle or image build runs. The test lane works on a
+# copy of the sources (build/pipeline-test), because Gradle's "flutter assemble"
+# rewrites generated files that "flutter test" writes or reads, without a lock.
+# A step whose needed step did not pass is not run; the run then fails anyway.
 #
 # Usage:
 #   ./localPipeline.sh                 run all steps
 #   ./localPipeline.sh --only analyze,test
 #   ./localPipeline.sh --skip apk
-#   ./localPipeline.sh --verbose       stream command output instead of logging
+#   ./localPipeline.sh --verbose       stream command output (implies --sequential)
+#   ./localPipeline.sh --sequential    run one step after another on every host
+#   ./localPipeline.sh --parallel      run the lanes on every host
 #   ./localPipeline.sh --list          print step names
 #
 # Logs of each step go to reports/pipeline/<step>.log; on failure the log is
-# printed. Exit codes: 0 all selected steps passed, 1 at least one step failed,
-# 2 invalid arguments.
+# printed. A checkout allows one run at a time, because runs share build output
+# and logs. Exit codes: 0 all selected steps passed, 1 at least one step failed,
+# 2 invalid arguments, 3 another run is active or the run cannot be set up,
+# 130 interrupted while the lanes ran.
 set -uo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -62,11 +76,22 @@ COVERAGE_DIR="${ROOT_DIR}/reports/coverage"
 COVERAGE_MIN_LINE_PERCENT="99.0"
 COVERAGE_MIN_BRANCH_PERCENT="99.0"
 ALL_STEPS=(toolchain tools deps format analyze fnlen shell python tooltests docs licenses yaml secrets vulns kotlin native test coverage apk privacy sbom docker)
+# The lanes; every step is in exactly one list (tool/tests/test_pipeline_lanes.sh).
+# secrets runs before them: it archives tracked files that Gradle rewrites.
+FIRST_STEPS=(toolchain tools deps format analyze secrets)
+STATIC_LANE=(fnlen shell python tooltests docs licenses yaml vulns kotlin)
+TEST_LANE=(test coverage)
+ANDROID_LANE=(native apk privacy sbom)
+LAST_STEPS=(docker)
+LANES_MIN_CORES=8
+LANES_MIN_TOTAL_GIB=22 # a "24 GB" host reports a little less than 24 GiB
+LANES_MIN_AVAILABLE_GIB=12
+TEST_ROOT="${ROOT_DIR}"
+RESULT_DIR="" # private to this run, set by main
+PARALLEL=auto
 VERBOSE=0
 ONLY=""
 SKIP=""
-FAILED=0
-declare -a SUMMARY_LINES=()
 
 print_usage() {
 	sed -n '5,/^set -uo/p' "${BASH_SOURCE[0]}" | sed '$d; s/^# \{0,1\}//'
@@ -75,14 +100,42 @@ print_usage() {
 info() { printf '[INFO] %s\n' "$*"; }
 error() { printf '[ERROR] %s\n' "$*" >&2; }
 
-mark_result() {
-	SUMMARY_LINES+=("$(printf '%-10s : %-4s %s' "$1" "$2" "$3")")
+# locked <command…>: keeps the output of several lanes apart.
+locked() {
+	{
+		flock 9
+		"$@"
+	} 9>"${RESULT_DIR}/output.lock"
 }
 
+# The lanes are processes of their own, so results are passed in files. A result
+# that cannot be written is missing in the summary and fails the run.
+mark_result() { printf '%s\t%s\n' "$2" "$3" >"${RESULT_DIR}/$1"; }
+
+# Prints PASS, FAIL or SKIP; nothing for a step without a result.
+status_of() {
+	[[ ! -f "${RESULT_DIR}/$1" ]] || cut -f 1 "${RESULT_DIR}/$1"
+}
+
+# Prints the results in the order of ALL_STEPS; fails unless every selected
+# step passed and every step has a result (a lane may die, a disk may be full).
 print_summary() {
+	local step status text failed=0
 	printf '\n========== Local Pipeline Summary ==========\n'
-	printf '%s\n' "${SUMMARY_LINES[@]}"
+	for step in "${ALL_STEPS[@]}"; do
+		status="" text=""
+		IFS=$'\t' read -r status text 2>/dev/null <"${RESULT_DIR}/${step}"
+		[[ -n "${status}" ]] || { status=FAIL text="did not finish" failed=1; }
+		printf '%-10s : %-4s %s\n' "${step}" "${status}" "${text}"
+		if selected "${step}" && [[ "${status}" != PASS ]]; then failed=1; fi
+	done
 	printf '============================================\n'
+	return "${failed}"
+}
+
+print_failure() {
+	error "$1 failed. Captured output ($2):"
+	sed 's/^/  | /' "$2" >&2
 }
 
 # run_logged <step> <command…>: run a command, logging to reports/pipeline.
@@ -96,8 +149,7 @@ run_logged() {
 	if "$@" >>"${log}" 2>&1; then
 		return 0
 	fi
-	error "${step} failed. Captured output (${log}):"
-	sed 's/^/  | /' "${log}" >&2
+	locked print_failure "${step}" "${log}"
 	return 1
 }
 
@@ -196,11 +248,27 @@ step_shell() {
 		run_logged shell "${TOOLS}/shfmt" -d "${scripts[@]}"
 }
 
-step_tooltests() {
-	local test_script status=0
-	for test_script in "${ROOT_DIR}"/tool/tests/test_*.sh; do
-		run_logged tooltests "${test_script}" || status=1
+# Runs the script tests side by side (each works in its own temporary folder)
+# and prints their output one after another.
+run_script_tests() {
+	local logs log status=0
+	logs="$(mktemp -d)" || return 1
+	# shellcheck disable=SC2016 # expanded by the inner shell
+	printf '%s\0' "${ROOT_DIR}"/tool/tests/test_*.sh |
+		xargs -0 -P "$(nproc)" -I '{}' bash -c \
+			'"$1" >"$2/${1##*/}.log" 2>&1 || { echo "FAILED: $1" >>"$2/${1##*/}.log"; exit 1; }' \
+			_ '{}' "${logs}" || status=1
+	for log in "${logs}"/*.log; do
+		printf '== %s\n' "$(basename "${log}" .log)"
+		cat "${log}"
 	done
+	rm -rf "${logs}"
+	return "${status}"
+}
+
+step_tooltests() {
+	local status=0
+	run_logged tooltests run_script_tests || status=1
 	# A failed run must not leave an older report for the gate to accept.
 	rm -f "${COVERAGE_DIR}/function_length_dart.lcov"
 	(cd "${CHECKER_DIR}" && run_logged tooltests "$("${FLUTTER}" --ensure)/bin/dart" analyze --fatal-infos .) || status=1
@@ -213,10 +281,30 @@ step_tooltests() {
 	return "${status}"
 }
 
+# Copies the tracked and new source files for the test lane.
+copy_test_sources() {
+	local copy="${ROOT_DIR}/build/pipeline-test"
+	rm -rf "${copy}" && mkdir -p "${copy}" || return 1
+	git -C "${ROOT_DIR}" ls-files --cached --others --exclude-standard -z |
+		while IFS= read -r -d '' path; do
+			# A file deleted without "git rm" is still listed.
+			if [[ -e "${ROOT_DIR}/${path}" ]]; then printf '%s\0' "${path}"; fi
+		done |
+		tar -C "${ROOT_DIR}" --null -cf - --files-from=- |
+		tar -xf - -C "${copy}"
+}
+
 step_test() {
 	rm -f "${ROOT_DIR}/coverage/lcov.info"
-	"${ROOT_DIR}/tool/generate_coverage_imports.sh" &&
+	(
+		cd "${TEST_ROOT}" && tool/generate_coverage_imports.sh || exit 1
+		if [[ "${TEST_ROOT}" != "${ROOT_DIR}" ]]; then
+			run_logged test "${FLUTTER}" pub get --enforce-lockfile || exit 1
+		fi
 		run_logged test "${FLUTTER}" test --coverage --branch-coverage --reporter expanded
+	) || return 1
+	[[ "${TEST_ROOT}" == "${ROOT_DIR}" ]] ||
+		{ mkdir -p "${ROOT_DIR}/coverage" && cp "${TEST_ROOT}/coverage/lcov.info" "${ROOT_DIR}/coverage/"; }
 }
 
 step_coverage() {
@@ -253,7 +341,14 @@ step_sbom() {
 		--output "${ROOT_DIR}/reports/sbom/raumfreund-${version%+*}.spdx.json"
 }
 
-step_docker() { run_logged docker "${ROOT_DIR}/tool/docker_check.sh"; }
+# The image repeats the Dart gates unless all of them passed in this run.
+step_docker() {
+	local step options=(--skip-dart-gates)
+	for step in toolchain deps format analyze test coverage; do
+		[[ "$(status_of "${step}")" == PASS ]] || options=()
+	done
+	run_logged docker "${ROOT_DIR}/tool/docker_check.sh" "${options[@]}"
+}
 
 # Explicit dispatch (instead of calling "step_${step}") keeps every call
 # visible to static analysis and makes typos fail loudly.
@@ -314,6 +409,8 @@ parse_args() {
 		--only) ONLY="${2:?--only needs steps}" && shift ;;
 		--skip) SKIP="${2:?--skip needs steps}" && shift ;;
 		--verbose) VERBOSE=1 ;;
+		--sequential) PARALLEL=0 ;;
+		--parallel) PARALLEL=1 ;;
 		--list) printf '%s\n' "${ALL_STEPS[@]}" && exit 0 ;;
 		-h | --help) print_usage && exit 0 ;;
 		*) error "Unknown argument '$1'" && print_usage >&2 && exit 2 ;;
@@ -324,22 +421,127 @@ parse_args() {
 	validate_steps "${SKIP}"
 }
 
+# Prints the steps whose result or output a step uses.
+step_needs() {
+	case "$1" in
+	deps | format) echo toolchain ;;
+	analyze | native | test | apk | privacy) echo toolchain deps ;;
+	fnlen | tooltests) echo toolchain tools ;;
+	shell | python | docs | yaml | secrets | vulns | kotlin) echo tools ;;
+	coverage) echo test ;;
+	sbom) echo tools deps privacy ;;
+	esac
+}
+
+# Prints the first selected step that the given one needs and that did not pass.
+missing_need() {
+	local need
+	for need in $(step_needs "$1"); do
+		if selected "${need}" && [[ "$(status_of "${need}")" != PASS ]]; then
+			echo "${need}"
+			return
+		fi
+	done
+}
+
 run_step() {
-	local step="$1" started duration
+	local step="$1" started need
 	if ! selected "${step}"; then
 		mark_result "${step}" "SKIP" "not selected"
 		return
 	fi
-	info "Running ${step} …"
+	need="$(missing_need "${step}")"
+	if [[ -n "${need}" ]]; then
+		mark_result "${step}" "SKIP" "needs ${need}, which did not pass"
+		return
+	fi
+	locked info "Running ${step} …"
 	: >"${REPORT_DIR}/${step}.log"
 	started=${SECONDS}
 	if dispatch_step "${step}"; then
-		duration=$((SECONDS - started))
-		mark_result "${step}" "PASS" "${duration}s$(step_details "${step}")"
+		mark_result "${step}" "PASS" "$((SECONDS - started))s$(step_details "${step}")"
 	else
-		FAILED=1
 		mark_result "${step}" "FAIL" "see ${REPORT_DIR#"${ROOT_DIR}"/}/${step}.log"
 	fi
+}
+
+run_steps() {
+	local step
+	for step in "$@"; do run_step "${step}"; done
+}
+
+any_selected() {
+	local step
+	for step in "$@"; do
+		if selected "${step}"; then return 0; fi
+	done
+	return 1
+}
+
+# memory_gib <MemTotal|MemAvailable>
+memory_gib() { awk -v key="$1:" '$1 == key { print int($2 / 1048576) }' /proc/meminfo; }
+
+# Lanes need a large host and at least two lanes with work. The heap of Gradle
+# alone may grow to 8 GB, so GitHub's runners (4 cores, 16 GB) stay sequential.
+use_lanes() {
+	local lanes=0 available
+	[[ ${VERBOSE} -eq 0 && "${PARALLEL}" != 0 ]] || return 1
+	if any_selected "${STATIC_LANE[@]}"; then lanes=$((lanes + 1)); fi
+	if any_selected "${TEST_LANE[@]}"; then lanes=$((lanes + 1)); fi
+	if any_selected "${ANDROID_LANE[@]}"; then lanes=$((lanes + 1)); fi
+	[[ ${lanes} -ge 2 ]] || return 1
+	[[ "${PARALLEL}" != 1 ]] || return 0
+	[[ "$(nproc)" -ge ${LANES_MIN_CORES} && "$(memory_gib MemTotal)" -ge ${LANES_MIN_TOTAL_GIB} ]] || return 1
+	available="$(memory_gib MemAvailable)"
+	[[ "${available}" -lt ${LANES_MIN_AVAILABLE_GIB} ]] || return 0
+	info "Running one step after another: ${available} GiB of memory available, lanes need ${LANES_MIN_AVAILABLE_GIB} GiB."
+	return 1
+}
+
+# signal_lanes <signal> <lane>…: succeeds while a process of a lane exists.
+signal_lanes() {
+	local signal="$1" lane status=1
+	shift
+	for lane in "$@"; do
+		if kill "-${signal}" -- "-${lane}" 2>/dev/null; then status=0; fi
+	done
+	return "${status}"
+}
+
+# Every lane leads a process group, so its tools end with it. They get five
+# seconds after TERM; further signals to this script are ignored meanwhile.
+stop_lanes() {
+	local attempt lanes=()
+	trap '' INT TERM HUP
+	error "Interrupted, stopping the lanes."
+	mapfile -t lanes <<<"$(jobs -pr)"
+	signal_lanes TERM "${lanes[@]}"
+	for ((attempt = 0; attempt < 50; attempt++)); do
+		signal_lanes 0 "${lanes[@]}" || break
+		sleep 0.1
+	done
+	signal_lanes KILL "${lanes[@]}"
+	exit 130
+}
+
+run_lanes() {
+	run_steps "${FIRST_STEPS[@]}"
+	# Two lanes must not install a missing SDK at the same time.
+	selected toolchain || "${FLUTTER}" --ensure >/dev/null
+	if selected test; then
+		TEST_ROOT="${ROOT_DIR}/build/pipeline-test"
+		# Without the copy the test step fails; a partial one must not pass.
+		copy_test_sources || { error "Cannot copy the sources for the tests." && rm -rf "${TEST_ROOT}"; }
+	fi
+	trap stop_lanes INT TERM HUP
+	set -m # a process group per lane
+	run_steps "${STATIC_LANE[@]}" </dev/null &
+	run_steps "${TEST_LANE[@]}" </dev/null &
+	run_steps "${ANDROID_LANE[@]}" </dev/null &
+	set +m
+	wait
+	trap - INT TERM HUP
+	run_steps "${LAST_STEPS[@]}"
 }
 
 step_details() {
@@ -350,16 +552,26 @@ step_details() {
 	esac
 }
 
-main() {
-	parse_args "$@"
-	cd "${ROOT_DIR}" || exit 1
-	mkdir -p "${REPORT_DIR}" "${COVERAGE_DIR}"
-	local step
-	for step in "${ALL_STEPS[@]}"; do
-		run_step "${step}"
-	done
-	print_summary
-	exit "${FAILED}"
+run_selected() {
+	if use_lanes; then
+		run_lanes
+	else
+		run_steps "${ALL_STEPS[@]}"
+	fi
 }
 
-main "$@"
+main() {
+	parse_args "$@"
+	cd "${ROOT_DIR}" && mkdir -p "${REPORT_DIR}" "${COVERAGE_DIR}" || exit 3
+	exec 8<"${ROOT_DIR}"
+	flock --nonblock 8 || { error "Another pipeline run is active in ${ROOT_DIR}." && exit 3; }
+	RESULT_DIR="$(mktemp -d)" || { error "Cannot create a folder for the results." && exit 3; }
+	trap 'rm -rf "${RESULT_DIR}"' EXIT
+	# Tools get no copy of the lock: a Gradle daemon would hold it after the run.
+	run_selected 8<&-
+	print_summary
+	exit $?
+}
+
+# Sourced by tool/tests/test_pipeline_lanes.sh, which replaces the steps.
+if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then main "$@"; fi

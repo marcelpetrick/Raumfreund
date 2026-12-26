@@ -32,6 +32,9 @@ pipeline is green: Kotlin 2.4.21 is a patch release of the template's 2.4.20.
 `android.builtInKotlin` and `android.newDsl` to `true` instead of `false`,
 because the opt-outs are deprecated and AGP 10 removes them. The lines must
 stay, because `flutter build` adds a missing flag again as `false`.
+The Gradle build cache and parallel projects stay off as in the template.
+Flutter's own compile task cannot use the cache, a gain has not been measured,
+and a release build would take compiled classes from earlier builds.
 Gradle follows the newest release of the major version the pinned AGP
 supports (9.x for AGP 9.3.3), again only after a green pipeline.
 For this reason the proposals for AGP 9.5.3 and Kotlin 2.5.0 (pull
@@ -72,7 +75,8 @@ change the expected revision in `docker/Dockerfile`.
 
 The Docker workflow builds and checks the image, then waits until the CI
 workflow has succeeded for the same commit (`tool/wait_for_ci.sh`). If CI fails
-or is missing, nothing is published. This also holds for a version tag, whose
+or is missing, nothing is published. The build therefore skips the Dart gates,
+which CI runs (`DART_GATES=skip`). The wait also holds for a version tag, whose
 commit is on `main`; its image does not depend on the signed release.
 
 The workflow then pushes the version and commit tags, attests their

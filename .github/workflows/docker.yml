@@ -1,11 +1,11 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # Copyright (C) 2026 Marcel Petrick <mail@marcelpetrick.it>
 #
-# Builds the Docker image (which itself runs the Dart gates and builds the
-# APK), verifies it with tool/docker_check.sh (same as the local pipeline's
-# "docker" step) and publishes it to GHCR for pushes to main and version tags,
-# but only after the CI workflow has succeeded for the same commit: it holds the
-# checks this build does not run (privacy, JNI symbols, Kotlin, vulnerabilities).
+# Builds the Docker image with its APK, verifies it with tool/docker_check.sh
+# (same as the local pipeline's "docker" step) and publishes it to GHCR for
+# pushes to main and version tags, but only after the CI workflow has succeeded
+# for the same commit. CI holds all other checks, also the Dart gates, which a
+# plain "docker build" runs and this build skips (DART_GATES=skip).
 # Without a CI run on main, for example for a manual run on another branch, the
 # job fails and publishes nothing.
 # A version tag must first pass the consistency check of the release workflow.
@@ -93,7 +93,10 @@ jobs:
             raumfreund:local
             ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
-          build-args: GIT_COMMIT=${{ github.sha }}
+          # CI runs these gates; nothing is published before it has succeeded.
+          build-args: |
+            GIT_COMMIT=${{ github.sha }}
+            DART_GATES=skip
           cache-from: type=gha
       - name: Verify image (same check as localPipeline.sh docker step)
         run: tool/docker_check.sh --no-build --image raumfreund:local

@@ -173,3 +173,4 @@ these lines (see docs/releasing.md).
 * v0.13.44 adds minus and plus buttons to the microphone correction, like those of the limits
 * v0.13.45 adds a CycloneDX 1.6 software bill of materials beside the SPDX one to every release, checked with the official validator
 * v0.13.46 updates three packages of the lint tools (katex, minimatch, re2js)
+* v0.13.47 runs independent steps of the local pipeline side by side on large hosts and no longer repeats the Dart checks inside the Docker image

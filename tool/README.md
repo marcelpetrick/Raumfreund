@@ -45,7 +45,7 @@ platform for downloads: **Linux x86_64** only.
 | `publish_release.sh` | Creates one GitHub Release from verified notes and artifacts; only `vX.Y.Z` tags, prerelease tags (`vX.Y.Z-rc.1`) are rejected before `gh` runs. | `gh` status; 1 missing files; 2 usage/invalid tag/tool missing |
 | `wait_for_ci.sh` | Waits until the CI workflow has succeeded on `main` for one commit: `wait_for_ci.sh <full commit SHA>`. Asks GitHub every 30 s for at most 60 minutes; needs `gh` with `GH_TOKEN`. Used by the Docker workflow before it publishes. | 0 CI succeeded; 1 CI failed, is missing, took too long or cannot be read; 2 usage |
 | `publish_image.sh` | Pushes the verified Docker image, three attempts per request. `versioned <image>` pushes every tag except `latest` and prints the digest to attest; `latest <image> <commit>` then moves `latest` if the commit is still the head of `main`. Tags come from standard input. Used by the Docker workflow. | 0 published, or `latest` left alone on purpose; 1 request failed or digest unknown; 2 usage or unusable tags |
-| `docker_check.sh` | Builds/starts the APK server and verifies health, version, download, checksum and APK structure. | 0 success; 1 failed check; 2 usage/Docker missing |
+| `docker_check.sh` | Builds/starts the APK server and verifies health, version, download, checksum and APK structure. `--skip-dart-gates` leaves the Dart gates out of the image build; the pipeline step `docker` passes it after they passed in the same run. | 0 success; 1 failed check; 2 usage/Docker missing |
 
 Typical first run:
 
@@ -64,7 +64,9 @@ fingerprints in `config/` for the debug and the production signature checks.
 appends `-dirty` to a build commit for `build_apk.sh`, `build_sbom.sh` and
 `docker_check.sh`.
 The tests in `tests/` use fake `git`, `gh`, `flutter`, `curl` and SDK commands
-or temporary repositories; they never publish, push, download or install.
+or temporary repositories; they never publish, push, download or install. The
+pipeline runs them side by side, so a test may write only to a temporary folder
+of its own.
 
 ## Pinned binary tools
 

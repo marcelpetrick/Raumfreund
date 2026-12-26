@@ -19,7 +19,8 @@ workflow and the latest release were green, and no security alert was open.
 | Work | Owner | Status |
 | --- | --- | --- |
 | Compare every pinned version with its registry | Coordinator | done in 0.13.46: katex 0.19.2, minimatch 11.0.27, re2js 2.13.1; all else current except the deferred AGP 9.5.3 (#25), Kotlin 2.5.0 (#26) and ktlint 2.0.0, see [`toolchain.md`](toolchain.md) |
-| Shorten the local pipeline and the workflows without losing a check | Pipeline package | in progress; the full local gate took about 35 minutes on 2026-12-25, one step after another |
+| Shorten the local pipeline and the workflows without losing a check | Pipeline package | done in 0.13.47: independent steps run side by side on large hosts, and the image no longer repeats Dart checks that the same run or CI has made. The full local gate took 1082 s instead of 2044 s on the same machine, with the same tests and coverage; at least 3.9 GB of memory stayed available |
+| Review of the pipeline change in a fresh context | Review package | one high (a failed step could be reported as passed when two runs overlapped), one medium and three low findings, all fixed; every safeguard has a test that fails without it |
 | Check links, diagrams and statements of all documents | Documentation package | in progress |
 | Review in a fresh context, full gate, push, CI | Coordinator | next |
 
